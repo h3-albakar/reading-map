@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "reading-map": {
+      "type": "http",
+      "url": "https://reading-map-mcp.<account>.workers.dev/mcp"
+    }
+  }
+}

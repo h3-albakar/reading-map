@@ -1,0 +1,8 @@
+{
+  "name": "reading-map",
+  "displayName": "Reading map",
+  "version": "1.0.0",
+  "description": "Helps you use the public reading map: find reads, build a path to a goal, fit saved links in, and get one link that changes your map or shares a path. Bundles the reading-map-helper skill and the reading-map connector. Stores nothing.",
+  "license": "MIT",
+  "keywords": ["reading", "learning", "mcp"]
+}

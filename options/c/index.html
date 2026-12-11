@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading map: inbox to queue</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main>
+<h1>Your saved links, in order</h1>
+<p class="lead">Paste what you saved. Get a short queue, next to a curated map.</p>
+
+<label for="paste"><b>Paste your saved links, or a whole post that has links in it</b></label>
+<textarea id="paste" placeholder="Paste anything: a LinkedIn post, a list, notes. I will find the links."></textarea>
+<div id="parsed"></div>
+<p id="msg" role="status"></p>
+
+<h2>Your queue</h2>
+<ol id="queue"></ol>
+<div class="row"><button id="more" hidden></button></div>
+
+<h2>Curated roads</h2>
+<p class="hint">Tap roads to focus the queue on them. Tap again to remove.</p>
+<div class="roads" id="roads"></div>
+<div class="row"><button id="mapbtn">See it as a map</button><button id="clear" hidden>Clear roads</button></div>
+
+<h2>Take your progress with you</h2>
+<p class="hint" id="explain"></p>
+<div class="row">
+<button class="pri" id="qr">Send to my phone (QR)</button>
+<button id="copy">Copy my link</button>
+</div>
+<div id="backup"></div>
+
+<footer><a href="https://github.com/h3-albakar/reading-map">Fork this map: edit map.json</a></footer>
+</main>
+
+<div id="overlay" hidden>
+<header><b id="ovt">Map</b><button id="close">Close</button></header>
+<div id="graph"></div>
+</div>
+<div id="toast" hidden></div>
+
+<script type="module">
+import { loadMap } from "../../core.js";
+import { mountGraph } from "../../graph.js";
+import { initSharing, showQR, copyLink, backupControls, renderParsed, EXPLAIN } from "../../share-ui.js";
+const RM = await loadMap("../../map.json");
+const $ = id => document.getElementById(id);
+const chosen = new Set();
+let showAll = false;
+
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3000)}
+const norm = u => { try{const x=new URL(u);return x.hostname.replace(/^www\./,"").toLowerCase()+x.pathname.replace(/\/+$/,"")}catch{return u} };
+const mapUrls = new Set(RM.data.items.filter(i=>i.kind!=="saved").map(i=>norm(i.url)));
+const roadColor = id => `var(--r-${id},var(--acc))`;
+const host = u => { try{return new URL(u).hostname.replace(/^www\./,"")}catch{return ""} };
+function titleFor(u){const x=new URL(u);const tail=decodeURIComponent(x.pathname.split("/").filter(Boolean).pop()||"").replace(/[-_]+/g," ").trim();return x.hostname.replace(/^www\./,"")+(tail?" / "+tail:"")}
+
+let pasteT;
+const showParsed = () => { $("msg").textContent = ""; renderParsed(RM, $("parsed"), $("paste").value, { toast, onJump: id => { const it = RM.data.byId[id]; if (!it) return; chosen.clear(); chosen.add(it.road); render(); openMap([it.road], id); } }); };
+$("paste").addEventListener("input", () => { clearTimeout(pasteT); pasteT = setTimeout(showParsed, 150); });
+$("paste").addEventListener("paste", () => setTimeout(showParsed, 0));
+
+function row(it){
+  const li=document.createElement("li"); li.className="q"; li.style.setProperty("--c",roadColor(it.road));
+  const h=document.createElement("h3"); h.textContent=it.title;
+  const m=document.createElement("p"); m.className="meta";
+  const road=RM.data.roadById?.[it.road]||RM.data.roads.find(r=>r.id===it.road);
+  m.textContent=[it.author||host(it.url),road?.name,it.kind].filter(Boolean).join(" · ");
+  li.append(h,m);
+  if(it.why){const w=document.createElement("p");w.className="why";w.textContent=it.why;li.append(w)}
+  const r=document.createElement("div"); r.className="row";
+  const o=document.createElement("a"); o.className="btn"; o.href=it.url; o.target="_blank"; o.rel="noopener noreferrer"; o.textContent="Open";
+  const d=document.createElement("button"); d.className="pri"; d.textContent="Done"; d.onclick=()=>RM.tick(it.id,true);
+  const s=document.createElement("button"); s.textContent="Skip"; s.onclick=()=>RM.skip(it.id,true);
+  r.append(o,d,s);
+  if(it.kind==="saved"){const e=document.createElement("button");e.textContent="Rename";e.onclick=()=>{const t=prompt("Title",it.title);if(t&&t.trim()){RM.removeLink(it.id);RM.addLink({url:it.url,title:t.trim(),why:it.why})}};r.append(e)}
+  li.append(r); return li;
+}
+
+function renderQueue(){
+  const roads=chosen.size?[...chosen]:undefined;
+  const all=RM.nextUp({n:showAll?40:6,roads});
+  const list=all.slice(0,showAll?40:5);
+  const q=$("queue"); q.replaceChildren();
+  if(!list.length){const p=document.createElement("li");p.className="empty";p.textContent="Nothing ready here. Paste some links or pick another road.";q.append(p)}
+  list.forEach(i=>q.append(row(i)));
+  const more=$("more");
+  more.hidden = !(showAll || all.length>5);
+  more.textContent = showAll?"Show fewer":"Show the rest";
+}
+$("more").onclick=()=>{showAll=!showAll;renderQueue()};
+
+function renderRoads(){
+  const box=$("roads"); box.replaceChildren();
+  for(const r of RM.data.roads){
+    const items=RM.data.items.filter(i=>i.road===r.id&&i.role==="stop");
+    const done=items.filter(i=>RM.isDone(i.id)).length;
+    const b=document.createElement("button"); b.className="road"; b.style.setProperty("--c",roadColor(r.id));
+    b.setAttribute("aria-pressed",chosen.has(r.id));
+    const pct=items.length?Math.round(100*done/items.length):0;
+    b.innerHTML=`<b></b><small></small><div class="bar"><i style="width:${pct}%"></i></div><span class="n">${done}/${items.length} done</span>`;
+    b.querySelector("b").textContent=r.name; b.querySelector("small").textContent=r.q;
+    b.onclick=()=>{chosen.has(r.id)?chosen.delete(r.id):chosen.add(r.id);render()};
+    box.append(b);
+  }
+  $("clear").hidden=!chosen.size;
+}
+$("clear").onclick=()=>{chosen.clear();render()};
+function render(){renderQueue();renderRoads()}
+RM.on(render);
+
+let g=null;
+$("mapbtn").onclick=()=>openMap();
+function openMap(only,focusId){
+  $("overlay").hidden=false; document.body.style.overflow="hidden";
+  const roads=only||(chosen.size?[...chosen]:RM.data.roads.map(r=>r.id));
+  $("ovt").textContent=chosen.size?"Your chosen roads":"All roads";
+  g?.destroy();
+  g=mountGraph($("graph"),RM,{roads,onTap:it=>toast(it.title)});
+  g.highlight(chosen.size?RM.pathIds([...chosen]):[]);
+  if(focusId) setTimeout(()=>g.focus(focusId),200);
+}
+$("close").onclick=()=>{$("overlay").hidden=true;document.body.style.overflow="";g?.destroy();g=null};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("overlay").hidden)$("close").click()});
+
+$("explain").textContent=EXPLAIN;
+$("qr").onclick=()=>showQR(RM,toast);
+$("copy").onclick=()=>copyLink(RM,toast);
+$("backup").append(backupControls(RM,toast));
+
+render();
+initSharing(RM,{toast,onFocus:f=>{chosen.clear();f.roads.slice(0,3).forEach(r=>chosen.add(r));render()}});
+</script>
+</body></html>

@@ -1,0 +1,5 @@
+{"v":1,"name":"Trees, then build them","by":"Ana","note":"Read, then code each step.","repo":"ana/trees",
+ "items":["mlu-decision-trees","mlu-bias-variance","mlu-random-forest"],"links":[],
+ "checkpoints":[{"after":"mlu-decision-trees","title":"Write a decision tree","url":"https://github.com/ana/trees/tree/main/checkpoints/01-decision-tree"},
+ {"after":"mlu-random-forest","title":"Grow a forest","url":"https://github.com/ana/trees/tree/main/checkpoints/02-forest","build":"build-ml-from-scratch-numpy"},
+ {"after":"no-such-read","title":"Ghost","url":"https://github.com/ana/trees/tree/main/ghost"}]}

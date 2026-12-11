@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reading map: map first</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="graph"></div>
+<div class="top"><div class="chips" id="chips" role="group" aria-label="Roads"></div><button class="ib" id="menuBtn" aria-label="Menu" aria-expanded="false">⋯</button></div>
+<div class="pill" id="pill"></div>
+<div class="menu" id="menu" hidden>
+  <button id="mQR">Send to my phone (QR)</button>
+  <button id="mCopy">Copy my link</button>
+  <small id="explain"></small>
+  <div id="backup"></div>
+  <button id="mFit">Fit view</button>
+  <a href="https://github.com/h3-albakar/reading-map" target="_blank" rel="noopener">Fork this map</a>
+</div>
+<button class="fab" id="fab" aria-label="Add a link">+</button>
+<section class="sheet" id="sheet" aria-live="polite">
+  <div class="grab" id="grab" role="button" tabindex="0" aria-label="Expand or collapse details"></div>
+  <div class="lab" id="lab">Read this next</div>
+  <h2 id="ttl"></h2>
+  <div class="meta" id="meta"></div>
+  <div class="det" id="det"></div>
+  <div class="acts" id="acts"></div>
+</section>
+<div class="dlg" id="dlg" hidden><form id="form">
+  <b>Add a link</b>
+  <label>URL<input name="url" type="url" required placeholder="https://" inputmode="url" autocomplete="off"></label>
+  <label>Title (optional)<input name="title" autocomplete="off"></label>
+  <label>Why you saved it (optional)<textarea name="why" rows="2"></textarea></label>
+  <label>Or paste a post or a list with links<textarea name="bulk" rows="3" placeholder="Paste text with links in it"></textarea></label>
+  <div id="parsed"></div>
+  <div class="row"><button type="button" id="cancel">Close</button><button class="pri" type="submit">Add this link</button></div>
+</form></div>
+<div class="toast" id="toast" hidden></div>
+<script type="module">
+import { loadMap } from "../../core.js";
+import { mountGraph } from "../../graph.js";
+import { initSharing, showQR, copyLink, backupControls, renderParsed, EXPLAIN } from "../../share-ui.js";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const RM = await loadMap("../../map.json");
+const toast = m => { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2600); };
+
+const hasRoad = id => RM.data.roads.some(r => r.id === id);
+let chosen = ["feed", "ml"].filter(hasRoad);
+if (!chosen.length) chosen = [RM.data.roads[0].id];
+let sel = null;           // tapped item id, else the suggested next read
+const shown = () => RM.data.items.some(i => i.road === "mine") ? [...chosen, "mine"] : chosen;
+
+const g = mountGraph($("graph"), RM, { roads: shown(), height: "100%", onTap: it => { sel = it.id; render(true); } });
+
+function chips() {
+  $("chips").innerHTML = RM.data.roads.filter(r => r.id !== "mine").map(r =>
+    `<button class="chip" data-r="${esc(r.id)}" style="--c:var(--r-${esc(r.id)})" aria-pressed="${chosen.includes(r.id)}"><i></i>${esc(r.name)}</button>`).join("");
+}
+$("chips").onclick = e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  const id = b.dataset.r, i = chosen.indexOf(id);
+  if (i >= 0) { if (chosen.length > 1) chosen.splice(i, 1); else return toast("Keep at least one road"); }
+  else { if (chosen.length >= 3) chosen.shift(); chosen.push(id); }
+  sel = null; chips(); g.setRoads(shown()); render(true);
+};
+const pool = () => RM.data.items.filter(i => i.role === "stop" && shown().includes(i.road));
+const nextItem = () => RM.nextUp({ n: 1, roads: chosen })[0] || null;
+const curItem = () => (sel && RM.data.byId[sel]) || nextItem();
+
+let lastFocus = null;
+function render(focus) {
+  const it = curItem(), p = pool();
+  const dn = p.filter(i => RM.isDone(i.id)).length;
+  $("pill").textContent = `${dn} of ${p.length} read`;
+  g.highlight(RM.pathIds(chosen));
+  const sh = $("sheet");
+  if (!it) {
+    $("lab").textContent = "All caught up"; $("ttl").textContent = "Nothing left on these roads"; $("meta").textContent = "Pick another road or add a link.";
+    $("det").innerHTML = ""; $("acts").innerHTML = "";
+  } else {
+    const isNext = !sel || it.id === (nextItem() || {}).id;
+    const st = RM.status(it), done = RM.isDone(it.id);
+    $("lab").textContent = done ? "Read" : isNext ? "Read this next" : "Selected read";
+    $("ttl").textContent = it.title;
+    $("meta").textContent = [it.author, it.kind, RM.data.roadById[it.road]?.name].filter(Boolean).join(" · ");
+    const rf = RM.readFirst(it), un = RM.unlocks(it);
+    $("det").innerHTML = (it.why ? `<p>${esc(it.why)}</p>` : "") +
+      (un ? `<p class="rf">Unlocks <b>${un}</b> more read${un > 1 ? "s" : ""}.</p>` : "") +
+      (rf.length ? `<p class="rf">Reads better after: ${rf.map(r => r.teacher ? `<a href="#" data-go="${esc(r.teacher.id)}" style="color:var(--acc)">${esc(r.teacher.title)}</a> <span>(${esc(RM.data.ideaName(r.idea))})</span>` : `<b>${esc(RM.data.ideaName(r.idea))}</b>`).join("; ")}</p>` : "");
+    $("acts").innerHTML = `<a class="go" href="${esc(it.url)}" target="_blank" rel="noopener" id="aOpen">Open</a>` +
+      `<button class="done" id="aDone">${done ? "Undo" : "Done"}</button>` + (done ? "" : `<button id="aSkip">Skip</button>`);
+    $("aDone").onclick = () => { if (done) RM.tick(it.id, false); else { RM.tick(it.id); sel = null; } };
+    if ($("aSkip")) $("aSkip").onclick = () => { RM.skip(it.id); sel = null; };
+    if (focus || lastFocus !== it.id) { lastFocus = it.id; requestAnimationFrame(() => g.focus(it.id)); }
+  }
+  requestAnimationFrame(() => document.documentElement.style.setProperty("--sh", sh.offsetHeight + "px"));
+}
+$("det").onclick = e => { const a = e.target.closest("[data-go]"); if (a) { e.preventDefault(); sel = a.dataset.go; render(true); } };
+RM.on(() => { g.setRoads(shown()); render(false); });
+
+// sheet expand: tap or drag the handle
+const sheet = $("sheet"), grab = $("grab");
+const setOpen = o => { sheet.classList.toggle("open", o); setTimeout(() => document.documentElement.style.setProperty("--sh", sheet.offsetHeight + "px"), 250); };
+grab.onclick = () => setOpen(!sheet.classList.contains("open"));
+grab.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); grab.click(); } };
+let y0 = null;
+grab.onpointerdown = e => { y0 = e.clientY; grab.setPointerCapture(e.pointerId); };
+grab.onpointerup = e => { if (y0 === null) return; const d = e.clientY - y0; y0 = null; if (Math.abs(d) > 24) { setOpen(d < 0); grab.dataset.dragged = 1; setTimeout(() => delete grab.dataset.dragged, 50); } };
+grab.addEventListener("click", e => { if (grab.dataset.dragged) e.stopImmediatePropagation(); }, true);
+
+// menu
+const menu = $("menu");
+$("menuBtn").onclick = () => { menu.hidden = !menu.hidden; $("menuBtn").setAttribute("aria-expanded", !menu.hidden); };
+document.addEventListener("pointerdown", e => { if (!menu.hidden && !e.target.closest("#menu,#menuBtn")) menu.hidden = true; });
+$("mFit").onclick = () => { g.fit(); menu.hidden = true; };
+$("explain").textContent = EXPLAIN;
+$("mQR").onclick = () => { menu.hidden = true; showQR(RM, toast); };
+$("mCopy").onclick = () => { menu.hidden = true; copyLink(RM, toast); };
+$("backup").append(backupControls(RM, toast));
+
+// add link
+$("fab").onclick = () => { $("form").reset(); $("form").url.required = true; $("dlg").hidden = false; $("parsed").replaceChildren(); $("form").url.focus(); };
+let pasteT;
+const showParsed = () => renderParsed(RM, $("parsed"), $("form").bulk.value, { toast, onJump: id => { $("dlg").hidden = true; sel = id; render(true); } });
+$("form").bulk.addEventListener("input", () => { clearTimeout(pasteT); pasteT = setTimeout(showParsed, 150); $("form").url.required = !$("form").bulk.value.trim(); });
+$("form").bulk.addEventListener("paste", () => setTimeout(showParsed, 0));
+$("cancel").onclick = () => $("dlg").hidden = true;
+$("dlg").onpointerdown = e => { if (e.target === $("dlg")) $("dlg").hidden = true; };
+$("form").onsubmit = e => {
+  e.preventDefault(); const f = e.target;
+  if (!f.url.value.trim()) { $("dlg").hidden = true; return; }
+  try {
+    const it = RM.addLink({ url: f.url.value.trim(), title: f.title.value.trim() || undefined, why: f.why.value.trim() || undefined });
+    f.reset(); $("dlg").hidden = true; sel = null; g.setRoads(shown()); chips(); render(true);
+    setTimeout(() => g.focus(it.id), 400); toast("Added. It is your next read.");
+  } catch { toast("That needs an http(s) link."); }
+};
+chips(); render(true); window.__rm = { RM, g };
+initSharing(RM, { toast, onFocus: f => { chosen = f.roads.filter(hasRoad).slice(0, 3); if (!chosen.length) return; sel = null; chips(); g.setRoads(shown()); render(true); } });
+</script>
+</body></html>

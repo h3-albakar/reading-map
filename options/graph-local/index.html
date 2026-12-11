@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reading map: local focus</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="app">
+  <header class="top">
+    <div class="sr">
+      <input type="search" id="q" placeholder="Search a read, person, idea or road" aria-label="Search" autocomplete="off" enterkeyhint="search">
+      <button class="btn" id="add" aria-label="Add links">+ Link</button>
+    </div>
+    <div class="res" id="res" hidden role="listbox"></div>
+    <div class="row" id="ctl">
+      <button class="btn sm pri" id="next">My next read</button>
+      <button class="btn sm" id="mine" hidden>My links</button>
+      <button class="btn sm" id="path" aria-pressed="false">Path to here</button>
+      <button class="btn sm" id="depth" aria-pressed="false">Depth 1</button>
+      <button class="btn sm" id="fbtn" aria-expanded="false" aria-controls="flt">Filters</button>
+    </div>
+    <div class="row crumbs" id="crumbs" aria-label="Recent centres"></div>
+    <div class="flt" id="flt" hidden>
+      <div class="grp">
+        <div class="lbl">Roads</div><div class="row" id="froads"></div>
+        <div class="lbl">Format</div><div class="row" id="fkinds"></div>
+        <div class="lbl">Status</div><div class="row" id="fstat"></div>
+      </div>
+    </div>
+  </header>
+  <main id="gwrap"><div id="graph"></div></main>
+  <aside class="card" id="card" aria-live="polite"></aside>
+</div>
+<dialog id="dlg"><form method="dialog">
+  <b>Add links</b><p style="margin:4px 0 8px;color:var(--mut);font-size:13px">One URL per line. They appear under My links.</p>
+  <textarea id="bulk" placeholder="https://"></textarea>
+  <div class="row2"><button class="btn" value="x" formnovalidate>Cancel</button><button class="btn pri" id="save" value="ok">Add</button></div>
+</form></dialog>
+<script type="module">
+import { loadMap } from "../../core.js";
+import { mountLocalGraph, findThings } from "../../graph-local.js";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const RM = await loadMap("../../map.json");
+RM.takeHash();
+const D = RM.data;
+const filters = { roads: [], kinds: [], status: [] };
+let cur = null, hist = [];
+
+const G = mountLocalGraph($("#graph"), RM, { onCenter: onCenter, onOpen: it => window.open(it.url, "_blank", "noopener") });
+window.G = G; window.RM = RM;
+
+// ---------- card ----------
+const STAT = { done: "Done", ready: "Ready", needs: "Needs reads first" };
+function onCenter(p) {
+  cur = p;
+  const k = p.key;
+  if (!hist.length || hist[hist.length - 1].key !== k) { hist = hist.filter(h => h.key !== k); hist.push({ key: k, title: p.title, spec: p.kind === "item" ? p.item.id : p.kind === "idea" ? { idea: p.idea.id } : p.kind === "person" ? { person: p.person.name } : { road: p.road.id } }); hist = hist.slice(-6); }
+  renderCrumbs(); renderCard();
+}
+function renderCrumbs() {
+  $("#crumbs").innerHTML = hist.map((h, i) => `${i ? '<span class="sep">›</span>' : ""}<button class="crumb" data-i="${i}" ${i === hist.length - 1 ? 'aria-current="true"' : ""}>${esc(h.title)}</button>`).join("");
+  const last = $("#crumbs").lastElementChild; last && last.scrollIntoView({ inline: "end", block: "nearest" });
+}
+$("#crumbs").onclick = e => { const b = e.target.closest(".crumb"); if (b) G.center(hist[+b.dataset.i].spec); };
+function renderCard() {
+  const p = cur, el = $("#card"); if (!p) return;
+  const col = id => `var(--r-${id},#888)`;
+  let h = "";
+  const hid = p.hidden ? `<span class="tag">${p.hidden} hidden by filters</span>` : "";
+  if (p.kind === "item") {
+    const it = p.item, st = RM.status(it), mine = it.kind === "saved", u = RM.unlocks(it), first = RM.readFirst(it);
+    h += `<p class="eyebrow"><i style="--c:${col(it.road)}"></i>${esc((D.roadById[it.road] || {}).name || it.road)} · ${esc(it.kind)}</p><h2>${esc(it.title)}</h2>`;
+    if (it.author) h += `<p class="by">${esc(it.author)}</p>`;
+    if (it.why) h += `<p class="why">${esc(it.why)}</p>`;
+    h += `<div class="meta"><span class="tag ${st === "ready" ? "ok" : ""}">${STAT[st]}</span>${u ? `<span class="tag">unlocks ${u}</span>` : ""}${st === "needs" ? `<span class="tag">first: ${esc(first.map(f => D.ideaName(f.idea)).slice(0, 2).join(", "))}</span>` : ""}${hid}</div>`;
+    h += `<div class="acts"><a class="btn pri open" href="${esc(it.url)}" target="_blank" rel="noopener">Open</a><button class="btn" id="tick" aria-pressed="${st === "done"}">${st === "done" ? "Undo done" : "Mark done"}</button>${mine ? '<button class="btn" id="rm">Remove</button>' : ""}</div>`;
+  } else if (p.kind === "road") {
+    const r = p.road, its = D.items.filter(i => i.road === r.id && (r.id === "mine" || i.role === "stop")), dn = its.filter(i => RM.isDone(i.id)).length;
+    h += `<p class="eyebrow"><i style="--c:${col(r.id)}"></i>Road</p><h2>${esc(r.name)}</h2><p class="why">${esc(r.q || "")}</p><div class="meta"><span class="tag">${dn}/${its.length} done</span>${hid}</div>`;
+    const nx = RM.nextUp({ n: 4, roads: [r.id] }).find(x => x.road === r.id);
+    h += `<div class="acts">${nx ? `<button class="btn pri" id="gonext">Next here: ${esc(nx.title.slice(0, 28))}</button>` : ""}${r.id === "mine" ? "" : `<button class="btn" id="gopath" aria-pressed="${p.path}">Path to this goal</button>`}</div>`;
+  } else if (p.kind === "idea") {
+    const i = p.idea, tn = D.items.filter(x => (x.covers || []).includes(i.id)).length, nn = D.items.filter(x => (x.needs || []).includes(i.id) && !(x.covers || []).includes(i.id)).length;
+    h += `<p class="eyebrow">Idea</p><h2>${esc(i.name)}</h2><div class="meta"><span class="tag">${tn} read${tn === 1 ? "" : "s"} teach it</span><span class="tag">${nn} need it</span>${hid}</div><div class="acts"><button class="btn" id="gopath" aria-pressed="${p.path}">Path to this idea</button></div>`;
+  } else {
+    const q = p.person; h += `<p class="eyebrow">Person</p><h2>${esc(q.name)}</h2><div class="meta"><span class="tag">${q.items.length} read${q.items.length === 1 ? "" : "s"}</span><span class="tag">${[...new Set(q.items.map(i => i.road))].length} road${[...new Set(q.items.map(i => i.road))].length === 1 ? "" : "s"}</span>${hid}</div>`;
+  }
+  if (p.note) h += `<p class="by" style="margin-top:8px;font-size:12.5px">${esc(p.note)}</p>`;
+  el.innerHTML = h;
+  $("#path").setAttribute("aria-pressed", String(!!p.path));
+  $("#depth").textContent = "Depth " + p.depth; $("#depth").setAttribute("aria-pressed", String(p.depth === 2));
+  $("#path").disabled = p.kind === "person";
+  const t = $("#tick"); if (t) t.onclick = () => RM.tick(p.item.id, !RM.isDone(p.item.id));
+  const rm = $("#rm"); if (rm) rm.onclick = () => { RM.removeLink(p.item.id); G.center("next"); };
+  const gn = $("#gonext"); if (gn) gn.onclick = () => G.center(RM.nextUp({ n: 4, roads: [p.road.id] }).find(x => x.road === p.road.id).id);
+  const gp = $("#gopath"); if (gp) gp.onclick = () => G.setPath(!p.path);
+}
+RM.on(() => { if (cur && cur.kind === "item") renderCard(); else if (cur) renderCard(); syncMine(); });
+
+// ---------- controls ----------
+$("#next").onclick = () => G.center("next");
+$("#mine").onclick = () => G.center({ road: "mine" });
+$("#path").onclick = () => G.setPath(!G.getPath());
+$("#depth").onclick = () => G.setDepth(cur && cur.depth === 2 ? 1 : 2);
+$("#fbtn").onclick = () => { const f = $("#flt"); f.hidden = !f.hidden; $("#fbtn").setAttribute("aria-expanded", String(!f.hidden)); };
+$("#card").onclick = e => { if (e.target.closest("h2")) $("#card").classList.toggle("full"); };
+function syncMine() { $("#mine").hidden = !D.roads.some(r => r.id === "mine"); }
+syncMine();
+
+// ---------- search ----------
+let hl = -1;
+function runSearch() {
+  const q = $("#q").value.trim(), box = $("#res");
+  if (!q) { box.hidden = true; return; }
+  const res = findThings(RM, q);
+  box.innerHTML = res.length ? res.map((r, i) => `<button role="option" data-i="${i}"><span class="ty">${r.type === "item" ? "read" : r.type}</span><span class="tt"><b>${esc(r.label)}</b><small>${esc(r.sub)}</small></span></button>`).join("") : `<button disabled><span class="tt"><b>Nothing found</b><small>Try fewer words</small></span></button>`;
+  box.hidden = false; box._res = res;
+}
+function pick(r) {
+  $("#res").hidden = true; $("#q").value = ""; $("#q").blur();
+  if (r.type === "item") G.center(r.id);
+  else if (r.type === "person") G.center({ person: r.name });
+  else if (r.type === "idea") G.center({ idea: r.id }, { path: true });
+  else G.center({ road: r.id }, { path: true });
+}
+$("#q").oninput = runSearch;
+$("#q").onkeydown = e => { if (e.key === "Enter") { const r = $("#res")._res; if (r && r[0]) pick(r[0]); } if (e.key === "Escape") { $("#res").hidden = true; } };
+$("#res").onclick = e => { const b = e.target.closest("button[data-i]"); if (b) pick($("#res")._res[+b.dataset.i]); };
+document.addEventListener("pointerdown", e => { if (!e.target.closest("#res") && e.target !== $("#q")) $("#res").hidden = true; });
+
+// ---------- filters ----------
+const KINDS = [...new Set(D.items.map(i => i.kind))].filter(k => k !== "saved").sort();
+function chips(host, items, key) {
+  host.innerHTML = items.map(([v, l, c]) => `<button class="chip" data-v="${esc(v)}" aria-pressed="false">${c ? `<i style="--c:${c}"></i>` : ""}${esc(l)}</button>`).join("");
+  host.onclick = e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    const v = b.dataset.v, a = filters[key], i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1);
+    b.setAttribute("aria-pressed", String(i < 0)); G.setFilters(filters); sum();
+  };
+}
+chips($("#froads"), D.roads.map(r => [r.id, r.name, `var(--r-${r.id})`]), "roads");
+chips($("#fkinds"), KINDS.map(k => [k, k]), "kinds");
+chips($("#fstat"), [["ready", "Ready"], ["needs", "Needs first"], ["done", "Done"]], "status");
+function sum() { const n = filters.roads.length + filters.kinds.length + filters.status.length; $("#fbtn").textContent = n ? `Filters (${n})` : "Filters"; $("#fbtn").setAttribute("aria-pressed", String(!!n)); }
+
+// ---------- add links ----------
+$("#add").onclick = () => $("#dlg").showModal();
+$("#dlg").addEventListener("close", () => {
+  if ($("#dlg").returnValue !== "ok") return;
+  let added = [];
+  $("#bulk").value.split(/\s+/).filter(Boolean).forEach(u => { try { added.push(RM.addLink({ url: u })); } catch (e) {} });
+  $("#bulk").value = ""; syncMine();
+  if (added.length) G.center({ road: "mine" });
+});
+
+// start: the next read
+const startId = new URLSearchParams(location.search).get("c");
+G.center(startId || "next");
+</script>
+</body></html>

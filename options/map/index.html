@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reading map</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="app" id="app" data-mode="atlas">
+  <header class="top">
+    <div class="sr">
+      <input type="search" id="q" placeholder="Search a read, person, idea or road" aria-label="Search" autocomplete="off" enterkeyhint="search">
+      <button class="btn" id="add" aria-label="Add links">+ Link</button>
+      <button class="btn" id="paths" aria-label="My paths">Paths</button>
+    </div>
+    <div class="res" id="res" hidden role="listbox"></div>
+    <div class="ctl" id="ctl">
+      <button class="btn sm" id="ov" hidden>&lsaquo; Overview</button>
+      <button class="btn sm pri" id="next">Next read</button>
+      <button class="btn sm" id="fbtn" aria-expanded="false" aria-controls="flt">Filters</button>
+      <button class="btn sm" id="path" aria-pressed="false" hidden>Path to here</button>
+      <button class="btn sm" id="depth" aria-pressed="false" hidden>Depth 1</button>
+    </div>
+    <div class="flt" id="flt" hidden>
+      <div class="lbl">Roads</div><div class="chips" id="froads"></div>
+      <div class="lbl">Format</div><div class="chips" id="fkinds"></div>
+      <div class="lbl">Status</div><div class="chips" id="fstat"></div>
+    </div>
+  </header>
+  <div class="banner" id="banner" hidden></div>
+  <div class="strip" id="strip" hidden></div>
+  <main id="stage">
+    <div id="atlas" class="view on"></div>
+    <div id="local" class="view"></div>
+  </main>
+  <aside class="card" id="card" aria-live="polite" hidden></aside>
+</div>
+
+<dialog id="dlg-add"><div class="dlg">
+  <h3>Add links</h3>
+  <p class="mut">Paste a post, a list or a few URLs. Each link found gets a row. They appear under My saved links.</p>
+  <textarea id="bulk" placeholder="https://" rows="4"></textarea>
+  <div id="parsed"></div>
+  <div class="acts"><button class="btn pri" id="add-done">Done</button></div>
+</div></dialog>
+
+<dialog id="dlg-paths"><div class="dlg">
+  <h3>My paths</h3>
+  <div class="acts" style="margin:0 0 8px"><button class="btn" id="browse">Browse shared paths</button></div>
+  <div class="ptabs" id="ptabs"></div>
+  <div id="pbody"></div>
+</div></dialog>
+
+<dialog id="dlg-share"><div class="dlg" id="share"></div></dialog>
+<dialog id="dlg-repo"><div class="dlg" id="repo"></div></dialog>
+<dialog id="dlg-gallery"><div class="dlg" id="gallery"></div></dialog>
+
+<script type="module" src="app.js"></script>
+</body></html>

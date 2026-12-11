@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atlas: structured fluid map</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>Reading atlas</h1>
+    <div class="sbox">
+      <input id="q" type="search" placeholder="Search reads, people, ideas, roads" autocomplete="off" aria-label="Search">
+      <div class="sres" id="sres" hidden></div>
+    </div>
+    <button class="btn pri" id="next" title="Fly to the read to do next">Next</button>
+    <button class="btn fbtn" id="fbtn" aria-expanded="false">Filter</button>
+  </header>
+  <div class="fbar collapsed mobile" id="fbar" aria-label="Filters"></div>
+  <div class="stage">
+    <div id="atlas"></div>
+    <div class="card" id="card" hidden></div>
+  </div>
+  <aside class="side" id="side">
+    <div class="fside" id="fside"></div>
+    <div class="leg"><span><i class="d"></i>done</span><span><i class="r"></i>ready</span><span><i class="n"></i>needs a read first</span></div>
+    <div id="sidecard"></div>
+    <details class="addbox"><summary>Add a link to my pile</summary><form id="addf" style="display:flex;gap:6px;margin-top:6px"><input type="url" id="addu" placeholder="https://" required><button class="btn sm pri">Add</button></form></details>
+  </aside>
+</div>
+<script type="module">
+import { loadMap } from "../../core.js";
+import { mountAtlas } from "../../graph-atlas.js";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const RM = await loadMap("../../map.json");
+RM.takeHash();
+const D = RM.data;
+const wide = () => matchMedia("(min-width:900px)").matches;
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+let sel = null, goalInfo = null;
+const F = { kinds: new Set(), status: "all", main: true };
+
+const atlas = mountAtlas($("#atlas"), RM, { onOpen: it => { sel = it; renderCard(); }, onGoal: g => { goalInfo = g; renderCard(); } });
+window.atlas = atlas; window.RM = RM;
+
+// ---------- filters (shared markup for the phone bar and the side panel) ----------
+const KINDS = [...new Set(D.items.filter(i => i.kind !== "saved").map(i => i.kind))].sort();
+function filterHTML() {
+  const k = KINDS.map(x => `<button class="chip" data-kind="${x}" aria-pressed="${F.kinds.has(x)}">${x}</button>`).join("");
+  const st = [["all", "All"], ["unread", "To read"], ["ready", "Ready"], ["done", "Done"]].map(([v, l]) => `<button class="chip" data-st="${v}" aria-pressed="${F.status === v}">${l}</button>`).join("");
+  const m = `<button class="chip" data-main="1" aria-pressed="${F.main}">Main stops</button><button class="chip" data-main="0" aria-pressed="${!F.main}">Everything</button>`;
+  return { m, st, k };
+}
+function renderFilters() {
+  const { m, st, k } = filterHTML();
+  $("#fbar").innerHTML = `${m}<span class="sep"></span>${st}<span class="sep"></span>${k}`;
+  $("#fside").innerHTML = `<h5>Show</h5><div class="row">${m}</div><h5>Status</h5><div class="row">${st}</div><h5>Format</h5><div class="row">${k}</div>`;
+}
+function applyFilters() { atlas.setFilters({ kinds: [...F.kinds], status: F.status, main: F.main }); renderFilters(); }
+document.addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b || !b.closest("#fbar,#fside")) return;
+  if (b.dataset.kind) { F.kinds.has(b.dataset.kind) ? F.kinds.delete(b.dataset.kind) : F.kinds.add(b.dataset.kind); }
+  else if (b.dataset.st) F.status = b.dataset.st;
+  else if (b.dataset.main != null) F.main = b.dataset.main === "1";
+  applyFilters();
+});
+$("#fbtn").onclick = () => { const f = $("#fbar"), on = f.classList.toggle("collapsed"); $("#fbtn").setAttribute("aria-expanded", String(!on)); };
+
+// ---------- next ----------
+function nextItem() { return RM.nextUp({ n: 1 })[0]; }
+function updateNext() { const n = nextItem(); $("#next").disabled = !n; $("#next").title = n ? "Next: " + n.title : ""; }
+$("#next").onclick = () => { const n = nextItem(); if (n) atlas.flyTo(n.id); };
+RM.on(() => { updateNext(); renderCard(); });
+updateNext();
+
+// ---------- card ----------
+function toast(m) { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2200); }
+function cardHTML() {
+  if (sel && D.byId[sel.id]) {
+    const it = D.byId[sel.id], st = RM.status(it), road = D.roadById[it.road], rf = RM.readFirst(it), u = RM.unlocks(it);
+    const rfh = rf.length ? `<ul class="rf">${rf.map(x => `<li>Read first: <b>${esc(D.ideaName(x.idea))}</b>${x.teacher ? ` <button data-fly="${esc(x.teacher.id)}">${esc(x.teacher.title)} (${esc((D.roadById[x.teacher.road] || {}).name || "")})</button>` : " (no read yet)"}</li>`).join("")}</ul>` : "";
+    const mine = it.kind === "saved";
+    return `<h3>${esc(it.title)}</h3><p class="by">${esc(it.author || host(it.url))}</p>
+      <div class="tags"><span class="tag st-${st}">${st === "needs" ? "read first" : st}</span><span class="tag">${esc(it.kind)}</span><span class="tag">${esc(road ? road.name : "")}</span>${it.role !== "stop" ? `<span class="tag">${esc(it.role)}</span>` : ""}${u ? `<span class="tag">unlocks ${u}</span>` : ""}</div>
+      ${it.why ? `<p class="why">${esc(it.why)}</p>` : ""}${rfh}
+      <div class="acts"><a class="btn pri" href="${esc(it.url)}" target="_blank" rel="noopener" data-open>Open</a>
+      <button class="btn" data-done>${RM.isDone(it.id) ? "Not done" : "Done"}</button>
+      ${mine ? "" : `<button class="btn" data-goal="${esc(it.id)}">Goal: path to this</button>`}
+      ${mine ? `<button class="btn" data-rm>Remove</button>` : ""}</div>`;
+  }
+  if (goalInfo) {
+    const steps = goalInfo.path.map(i => `<li class="${RM.isDone(i.id) ? "done" : ""}"><button data-fly="${esc(i.id)}">${esc(i.title.length > 38 ? i.title.slice(0, 37) + "…" : i.title)}</button></li>`).join("");
+    const nxt = goalInfo.path.find(i => !RM.isDone(i.id) && RM.status(i) === "ready");
+    return `<div class="gl"><b>Goal: ${esc(goalInfo.label)}</b></div>
+      <p class="by">${goalInfo.path.length ? goalInfo.path.length + " reads, basics first, across " + goalInfo.roads.length + " road" + (goalInfo.roads.length > 1 ? "s" : "") : "Nothing left to read for this goal."}${goalInfo.gaps.length ? " No read yet for: " + esc(goalInfo.gaps.join(", ")) : ""}</p>
+      <ol class="steps">${steps}</ol>
+      <div class="acts">${nxt ? `<button class="btn pri" data-fly="${esc(nxt.id)}">Start: ${esc(nxt.title.slice(0, 30))}</button>` : ""}<button class="btn" data-clear>Clear goal</button></div>`;
+  }
+  return "";
+}
+function renderCard() {
+  const h = cardHTML(), c = wide() ? $("#sidecard") : $("#card");
+  $("#card").hidden = true; $("#sidecard").innerHTML = "";
+  if (!h) { atlas.setInsets({}); return; }
+  c.innerHTML = (c === $("#card") ? `<button class="x" data-x aria-label="Close">×</button>` : "") + h;
+  if (c === $("#card")) { c.hidden = false; c.classList.add("card"); }
+  else c.querySelectorAll("h3").forEach(x => x.style.marginTop = "0");
+  if (c === $("#sidecard")) c.className = "card";
+  requestAnimationFrame(() => atlas.setInsets(wide() ? {} : { bottom: c.hidden ? 0 : Math.min(c.offsetHeight + 16, innerHeight * 0.5) }));
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("button,a"); if (!t) return;
+  if (t.dataset.fly) atlas.flyTo(t.dataset.fly);
+  else if (t.dataset.goal) atlas.goal(t.dataset.goal);
+  else if (t.hasAttribute("data-clear")) atlas.collapse();
+  else if (t.hasAttribute("data-x")) { sel = null; goalInfo ? renderCard() : (atlas.collapse && void 0, renderCard()); atlas.setInsets({}); }
+  else if (t.hasAttribute("data-done") && sel) { const was = RM.isDone(sel.id); RM.tick(sel.id, !was); toast(was ? "Marked not done" : "Marked done"); }
+  else if (t.hasAttribute("data-rm") && sel) { RM.removeLink(sel.id); sel = null; atlas.collapse(); renderCard(); toast("Removed"); }
+});
+matchMedia("(min-width:900px)").addEventListener("change", renderCard);
+
+// ---------- search: reads, people, ideas, roads ----------
+const people = () => { const m = new Map(); for (const i of D.items) for (const raw of String(i.author || "").split(/,|&| and /)) { const n = raw.replace(/\(.*?\)/g, "").trim(); if (n.length > 2) (m.get(n) ?? m.set(n, []).get(n)).push(i.id); } return m; };
+function results(q) {
+  q = q.trim().toLowerCase(); if (!q) return [];
+  const out = [];
+  for (const r of D.roads) if (r.name.toLowerCase().includes(q)) out.push({ g: "Roads", t: r.name, s: "open road", c: r.id, run: () => atlas.expandRoad(r.id) });
+  for (const [n, ids] of people()) if (n.toLowerCase().includes(q)) out.push({ g: "People", t: n, s: ids.length + " read" + (ids.length > 1 ? "s" : ""), c: D.byId[ids[0]].road, run: () => atlas.showReads(ids) });
+  for (const i of D.ideas) if (i.name.toLowerCase().includes(q)) out.push({ g: "Ideas", t: i.name, s: "goal: build to it", c: "", run: () => atlas.goal(i.id) });
+  for (const i of RM.search(q).slice(0, 8)) out.push({ g: "Reads", t: i.title, s: (D.roadById[i.road] || {}).name || "", c: i.road, run: () => atlas.flyTo(i.id) });
+  const cap = { Roads: 3, People: 4, Ideas: 4, Reads: 8 }, n = {};
+  return out.filter(o => (n[o.g] = (n[o.g] || 0) + 1) <= cap[o.g]);
+}
+let rs = [];
+function showResults() {
+  rs = results($("#q").value); const box = $("#sres");
+  if (!rs.length) { box.hidden = !$("#q").value.trim(); box.innerHTML = `<h4>No match</h4>`; return; }
+  let g = "", h = "";
+  rs.forEach((o, i) => { if (o.g !== g) { g = o.g; h += `<h4>${g}</h4>`; } h += `<button data-i="${i}">${o.c ? `<span class="i" style="--c:var(--r-${o.c},var(--acc))"></span>` : `<span class="i" style="background:var(--fg)"></span>`}<span>${esc(o.t)}</span><small>${esc(o.s)}</small></button>`; });
+  box.innerHTML = h; box.hidden = false;
+}
+$("#q").addEventListener("input", showResults);
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter" && rs[0]) { pick(0); } if (e.key === "Escape") { $("#sres").hidden = true; } });
+$("#sres").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(+b.dataset.i); });
+function pick(i) { $("#sres").hidden = true; $("#q").blur(); rs[i].run(); }
+document.addEventListener("pointerdown", e => { if (!e.target.closest(".sbox")) $("#sres").hidden = true; });
+
+// ---------- add link (scenario 6) ----------
+$("#addf").addEventListener("submit", e => { e.preventDefault(); try { RM.addLink({ url: $("#addu").value }); $("#addu").value = ""; toast("Added to my pile"); } catch { toast("Not a valid link"); } });
+
+renderFilters();
+</script>
+</body>
+</html>

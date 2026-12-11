@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Read this next</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top"><h1 id="maptitle">Reading map</h1><button class="btn sm" id="add">+ Add a link</button></header>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="next" aria-selected="true">Next</button>
+    <button role="tab" data-tab="map" aria-selected="false">Map</button>
+    <button role="tab" data-tab="all" aria-selected="false">All</button>
+    <button role="tab" data-tab="sync" aria-selected="false">Sync</button>
+  </nav>
+  <div class="chips" id="chips" aria-label="Paths"></div>
+
+  <main>
+    <section id="p-next"></section>
+    <section id="p-map" hidden>
+      <p class="hint">The thick line is your path. Tap a dot for details.</p>
+      <div id="graph"></div>
+      <div id="mapcard"></div>
+    </section>
+    <section id="p-all" hidden>
+      <input type="search" id="q" placeholder="Search all reads (title, author, topic)" aria-label="Search">
+      <ul class="list" id="list"></ul>
+    </section>
+    <section id="p-sync" hidden>
+      <div class="panel">
+        <h3>Take your progress with you</h3>
+        <p id="explain"></p>
+        <div class="acts"><button class="btn pri" id="qr">Send to my phone (QR)</button><button class="btn" id="copy">Copy my link</button></div>
+        <div id="backup"></div>
+      </div>
+    </section>
+  </main>
+  <footer><a href="https://github.com/h3-albakar/reading-map" target="_blank" rel="noopener">Fork this map: edit map.json</a></footer>
+</div>
+
+<dialog id="sheet">
+  <form method="dialog" id="addform">
+    <h3>Add a link</h3>
+    <p class="hint">It goes to the top of your queue.</p>
+    <label for="f-url">URL</label><input type="url" id="f-url" placeholder="https://" required>
+    <label for="f-title">Title (optional)</label><input type="text" id="f-title">
+    <label for="f-why">Why read it (one line, optional)</label><input type="text" id="f-why">
+    <label for="f-bulk">Or paste a post or a list with links</label><textarea id="f-bulk" placeholder="Paste text with links in it"></textarea>
+    <div id="parsed"></div>
+    <div class="row"><button class="btn ghost" value="cancel" formnovalidate>Close</button><button class="btn pri" id="save" value="ok">Add this link</button></div>
+  </form>
+</dialog>
+<div id="toasts"></div>
+
+<script type="module">
+import { loadMap } from "../../core.js";
+import { mountGraph } from "../../graph.js";
+import { initSharing, showQR, copyLink, backupControls, renderParsed, EXPLAIN } from "../../share-ui.js";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RM = await loadMap("../../map.json");
+const D = RM.data;
+$("#maptitle").textContent = RM.data.title || "Reading map";
+
+function toast(msg, action) {
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status");
+  t.innerHTML = `<span>${esc(msg)}</span>`;
+  if (action) { const b = document.createElement("button"); b.textContent = action.label; b.onclick = () => { action.fn(); t.remove(); }; t.append(b); }
+  $("#toasts").replaceChildren(t);
+  setTimeout(() => t.remove(), action ? 6000 : 2800);
+}
+
+const itemsOf = r => D.items.filter(i => i.road === r);
+let sel = JSON.parse(sessionStorage.getItem("rmA.sel") || "null");
+const known = id => D.roads.some(r => r.id === id);
+sel = (sel || []).filter(known);
+if (!sel.length) sel = [D.roads.some(r => r.id === "feed") && itemsOf("feed").length ? "feed" : D.roads[0].id];
+let tab = "next", graph = null, mapSel = null;
+const color = id => `var(--r-${id}, var(--acc))`;
+const realRoads = () => sel.filter(r => r !== "mine");
+
+function queue() {
+  const q = RM.nextUp({ n: 500, roads: sel });
+  return q.filter(i => RM.status(i) !== "done" && RM.status(i) !== "needs");
+}
+function scope() { return D.items.filter(i => sel.includes(i.road) || (i.road === "mine")); }
+
+function renderChips() {
+  const roads = D.roads;
+  $("#chips").innerHTML = roads.map(r => `<button class="chip" style="--c:${color(r.id)}" data-r="${esc(r.id)}" aria-pressed="${sel.includes(r.id)}"><i></i>${esc(r.name)}</button>`).join("");
+}
+$("#chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  const id = b.dataset.r, on = sel.includes(id);
+  if (on) { if (sel.length > 1) sel = sel.filter(x => x !== id); }
+  else if (sel.length >= 3) { sel = [...sel.slice(1), id]; toast("Up to 3 paths: dropped the oldest"); }
+  else sel = [...sel, id];
+  sessionStorage.setItem("rmA.sel", JSON.stringify(sel));
+  renderAll();
+});
+
+function nextCard() {
+  const q = queue(), box = $("#p-next");
+  const all = scope(), doneN = all.filter(i => RM.isDone(i.id)).length;
+  if (!q.length) {
+    box.innerHTML = `<div class="empty"><h2>${doneN ? "Nothing ready on this path" : "No reads here yet"}</h2><p class="hint">${doneN ? "You have finished what is ready. Try another path, or add a link." : "Pick another path above, or add a link."}</p><button class="btn pri" id="add2">+ Add a link</button></div>${progress(0, doneN, all.length)}`;
+    $("#add2").onclick = openSheet; return;
+  }
+  const it = q[0], road = D.roadById ? D.roadById[it.road] : null;
+  const rname = (D.roads.find(r => r.id === it.road) || {}).name || "";
+  const u = RM.unlocks(it);
+  box.innerHTML = `<article class="next" style="--c:${color(it.road)}" data-id="${esc(it.id)}">
+    <p class="eyebrow">Read this next</p>
+    <h2>${esc(it.title)}</h2>
+    <p class="by">${esc(it.author || host(it.url))}</p>
+    <div class="meta"><span class="tag">${esc(it.kind)}</span><span class="tag">${esc(rname)}</span>${u ? `<span class="tag unl">unlocks ${u} more</span>` : ""}</div>
+    ${it.why ? `<p class="why">${esc(it.why)}</p>` : ""}
+    <div class="acts">
+      <a class="btn pri open" href="${esc(it.url)}" target="_blank" rel="noopener">Open</a>
+      <button class="btn done" id="done">Done</button>
+      <button class="btn skip" id="skip">Skip</button>
+    </div></article>${progress(q.length - 1, doneN, all.length)}`;
+  $("#done").onclick = () => { RM.tick(it.id); toast("Marked done", { label: "Undo", fn: () => RM.tick(it.id, false) }); };
+  $("#skip").onclick = () => { RM.skip(it.id); toast("Skipped for now", { label: "Undo", fn: () => RM.skip(it.id, false) }); };
+}
+function progress(more, d, t) {
+  return `<div class="then"><span>then: ${more} more ready</span><span>${d} of ${t} done</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${d}"><b style="width:${t ? Math.round(100 * d / t) : 0}%"></b></div>`;
+}
+function host(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } }
+
+function ensureGraph() {
+  if (!graph) graph = mountGraph($("#graph"), RM, { roads: sel, onTap: showMapCard });
+  else graph.setRoads(sel);
+  graph.highlight(RM.pathIds(realRoads()));
+  const q = queue();
+  if (q[0] && q[0].road !== "mine") setTimeout(() => graph.focus(q[0].id), 150);
+}
+function showMapCard(it) {
+  mapSel = it.id;
+  const st = RM.status(it);
+  $("#mapcard").innerHTML = `<div class="mapcard"><h3>${esc(it.title)}</h3><p>${esc(it.author || host(it.url))} · ${esc(it.kind)} · ${st}${it.why ? "<br>" + esc(it.why) : ""}</p>
+    <div class="acts"><a class="btn pri sm" href="${esc(it.url)}" target="_blank" rel="noopener">Open</a>
+    <button class="btn sm" id="mdone">${RM.isDone(it.id) ? "Mark not done" : "Done"}</button></div></div>`;
+  $("#mdone").onclick = () => { RM.tick(it.id, !RM.isDone(it.id)); };
+}
+
+function renderAll() {
+  renderChips(); nextCard(); renderList();
+  if (tab === "map") ensureGraph();
+  if (mapSel && D.byId[mapSel]) showMapCard(D.byId[mapSel]);
+}
+function renderList() {
+  const q = $("#q").value.trim();
+  const rows = q ? RM.search(q) : D.items.filter(i => sel.includes(i.road));
+  $("#list").innerHTML = rows.slice(0, 300).map(i => {
+    const s = RM.status(i);
+    return `<li style="--c:${color(i.road)}"><div class="t"><b>${esc(i.title)}</b><span>${esc(i.author || host(i.url))} · ${esc(i.kind)}</span></div><span class="st ${s}">${s}</span><a class="btn sm" href="${esc(i.url)}" target="_blank" rel="noopener">Open</a></li>`;
+  }).join("") || `<li>Nothing found.</li>`;
+}
+$("#q").addEventListener("input", renderList);
+
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  for (const k of ["next", "map", "all", "sync"]) $("#p-" + k).hidden = k !== t;
+  if (t === "map") ensureGraph();
+  window.scrollTo(0, 0);
+}
+document.querySelector("nav.tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setTab(b.dataset.tab); });
+
+const sheet = $("#sheet");
+function openSheet() { $("#addform").reset(); $("#parsed").replaceChildren(); sheet.showModal(); $("#f-url").focus(); }
+$("#add").onclick = openSheet;
+$("#addform").addEventListener("submit", e => {
+  if (e.submitter && e.submitter.value !== "ok") return;
+  if (!$("#f-url").value.trim()) return;   // only pasted rows: just close
+  try { RM.addLink({ url: $("#f-url").value.trim(), title: $("#f-title").value.trim() || undefined, why: $("#f-why").value.trim() || undefined }); toast("Added 1"); setTab("next"); }
+  catch { toast("That needs an http(s) link"); }
+});
+// pasted text: show what was found, one row per link
+let pasteT;
+const showParsed = () => renderParsed(RM, $("#parsed"), $("#f-bulk").value, { toast, onJump: id => { sheet.close(); $("#q").value = D.byId[id]?.title || ""; setTab("all"); renderList(); } });
+$("#f-bulk").addEventListener("input", () => { clearTimeout(pasteT); pasteT = setTimeout(showParsed, 150); $("#f-url").required = !$("#f-bulk").value.trim(); });
+$("#f-bulk").addEventListener("paste", () => setTimeout(showParsed, 0));
+
+$("#explain").textContent = EXPLAIN;
+$("#qr").onclick = () => showQR(RM, toast);
+$("#copy").onclick = () => copyLink(RM, toast);
+$("#backup").append(backupControls(RM, toast));
+
+function applyFocus(f) {
+  sel = f.roads.filter(known).slice(0, 3); if (!sel.length) return;
+  sessionStorage.setItem("rmA.sel", JSON.stringify(sel)); mapSel = null; setTab("next"); renderAll();
+}
+RM.on(renderAll);
+renderAll();
+initSharing(RM, { toast, onFocus: applyFocus });
+</script>
+</body>
+</html>

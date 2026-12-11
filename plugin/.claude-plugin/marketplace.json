@@ -1,0 +1,11 @@
+{
+  "name": "reading-map",
+  "owner": { "name": "Reading map maintainers" },
+  "plugins": [
+    {
+      "name": "reading-map",
+      "source": "./reading-map",
+      "description": "Reading map helper: a skill plus the reading-map connector (search the map, suggest paths, place links, build share links)."
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+:root{color-scheme:light dark;--bg:#f6f5f1;--fg:#1d1d1b;--card:#fff;--mut:#6b6a64;--line:#e2e0d8;--acc:#2f6f5e;--accfg:#fff;--soft:#eef3f0;
+--r-ml:#c0562f;--r-prob:#7a4fb5;--r-fc:#2b7fb8;--r-gb:#b8860b;--r-tab:#3b8a4f;--r-pytorch:#d1432f;--r-sys:#546e7a;--r-side:#8a6d3b;--r-web:#0f8b8d;--r-git:#a0522d;--r-maths:#6a5acd;--r-dl:#c2185b;--r-python:#3776ab;--r-mlops:#2e7d32;--r-feed:#e07a1f;--r-mine:#2f6f5e}
+@media (prefers-color-scheme:dark){:root{--bg:#141513;--fg:#ecebe5;--card:#1e201d;--mut:#a09f96;--line:#33362f;--acc:#7cc6af;--accfg:#10201a;--soft:#222b27;
+--r-ml:#e8845e;--r-prob:#b393e0;--r-fc:#6cb4e4;--r-gb:#e0b84a;--r-tab:#6cc283;--r-pytorch:#f07a68;--r-sys:#8fa8b3;--r-side:#cfae78;--r-web:#52c4c6;--r-git:#d4916a;--r-maths:#9d92f0;--r-dl:#ee6fa0;--r-python:#6aa9dd;--r-mlops:#72c477;--r-feed:#f2a558;--r-mine:#7cc6af}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mut{color:var(--mut);font-size:14px}
+[hidden]{display:none!important}
+
+/* ---- layout: header, optional banner and strip, stage, card ---- */
+.app{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"top" "banner" "strip" "stage" "card";max-width:1280px;margin:0 auto}
+.top{grid-area:top;min-width:0;padding:8px 10px 4px;display:flex;flex-direction:column;gap:6px;position:relative;z-index:8}
+.banner{grid-area:banner}.strip{grid-area:strip}
+#stage{grid-area:stage;position:relative;min-height:0;min-width:0;margin:2px 10px 6px}
+.card{grid-area:card;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.06);max-height:40dvh;overflow:auto;min-width:0}
+.card[hidden],.banner[hidden],.strip[hidden]{display:none}
+
+/* ---- the two views share the stage; one is shown, the other waits (it keeps its place) ---- */
+.view,#stage>.view{position:absolute;inset:0;border-radius:14px;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,transform .35s ease,visibility 0s .35s}
+.view.on,#stage>.view.on{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .35s ease,transform .35s ease}
+#atlas{transform:scale(1.07);border:1px solid var(--line)}
+#local{transform:scale(.95)}
+#atlas.on,#local.on{transform:none}
+@media (prefers-reduced-motion:reduce){.view,.view.on{transition:none}}
+
+/* ---- header ---- */
+.sr{display:flex;gap:8px;min-width:0}
+.sr input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--fg);white-space:nowrap;min-width:0}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.btn[aria-pressed=true]{background:var(--soft);border-color:var(--acc);font-weight:650}
+.btn.pri[aria-pressed=true]{background:var(--acc);color:var(--accfg)}
+.btn.sm{min-height:40px;padding:0 11px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.wrap{white-space:normal;text-align:center;line-height:1.2;padding-top:6px;padding-bottom:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px}
+.res{position:absolute;left:10px;right:10px;top:58px;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:60vh;overflow:auto}
+.res button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;min-height:48px;padding:6px 12px;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer}
+.res button:last-child{border:0}
+.res button:hover,.res button:focus{background:var(--soft)}
+.res .ty{flex:none;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);width:48px}
+.res .tt{flex:1;min-width:0}
+.res .tt b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res .tt small{color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flt{position:absolute;left:10px;right:10px;top:100%;z-index:25;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:60vh;overflow:auto}
+.flt[hidden]{display:none}
+.flt .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:6px 2px 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--acc))}
+.chip[aria-pressed=true]{border-color:var(--acc);background:var(--soft);font-weight:650}
+
+/* ---- incoming path banner and followed-path strip ---- */
+.banner{margin:2px 10px 4px;padding:10px 12px;border:1px solid var(--acc);border-radius:12px;background:var(--soft);display:flex;flex-direction:column;gap:6px}
+.banner b{font-weight:650}
+.banner .acts{margin:0}
+.strip{margin:0 10px 2px;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;min-height:44px}
+.strip::-webkit-scrollbar{display:none}
+.strip .lab{flex:none;font-size:13px;font-weight:650;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step{flex:none;min-height:36px;max-width:190px;padding:0 10px 0 6px;border-radius:18px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--fg);color:var(--card);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.step.done{color:var(--mut);text-decoration:line-through}
+.step.done b{background:var(--acc);color:var(--accfg)}
+.step.next{border-color:var(--acc);font-weight:650}
+.step span{overflow:hidden;text-overflow:ellipsis}
+
+/* ---- the one card ---- */
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0 0 3px;display:flex;gap:8px;align-items:center}
+.eyebrow i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--acc))}
+.card h2{font-size:19px;line-height:1.2;margin:0 0 2px;font-weight:650}
+.by{color:var(--mut);margin:0 0 6px;font-size:14px}
+.why{margin:0 0 8px;font-size:14.5px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tag{font-size:12px;padding:3px 9px;border-radius:12px;background:var(--soft)}
+.tag.ok{background:var(--acc);color:var(--accfg)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{flex:1 1 auto}
+.acts .open{flex:2 1 40%}
+.steps{margin:0 0 8px;padding-left:24px;font-size:14px}
+.steps li{min-height:32px}
+.steps button{background:none;border:0;padding:4px 0;cursor:pointer;text-align:left;color:var(--fg);min-height:32px}
+.steps li.done button{color:var(--mut);text-decoration:line-through}
+@media (max-width:899px){
+  .card:not(.full) .why,.card:not(.full) .by{display:none}
+  .card h2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+  .card .steps{max-height:18dvh;overflow:auto}
+}
+@media (min-width:900px){
+  .app{grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"top top" "banner banner" "strip strip" "stage card"}
+  .card{border:1px solid var(--line);border-radius:14px;box-shadow:none;max-height:none;padding:16px;margin:2px 10px 10px 0}
+  .card[hidden]{display:block;visibility:hidden}
+  .card h2{font-size:22px}
+  .sr input{max-width:520px}
+  .res{max-width:560px;top:62px}
+  .flt{right:auto;width:640px}
+}
+
+/* ---- dialogs ---- */
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);width:min(94vw,460px);padding:16px;max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg h3{margin:0 0 6px;font-size:18px}
+.dlg textarea{width:100%;min-height:88px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px;font-size:16px}
+.dlg .acts{margin-top:12px}
+.ptabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.pname{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;font-weight:650}
+.plist{list-style:none;margin:10px 0 0;padding:0;max-height:40vh;overflow:auto}
+.plist li{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line);min-height:48px}
+.plist li .n{flex:none;width:24px;text-align:center;color:var(--mut);font-size:13px}
+.plist li .t{flex:1;min-width:0;text-align:left;background:none;border:0;cursor:pointer;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist li.done .t{color:var(--mut);text-decoration:line-through}
+.plist .ic{flex:none;width:40px;min-height:44px;background:none;border:0;cursor:pointer;font-size:17px;color:var(--mut)}
+.plist .ic[disabled]{opacity:.25;cursor:default}
+.share-link{width:100%;font:12px monospace;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.share-in{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;margin:4px 0}
+.qr{background:#fff;border-radius:8px;padding:4px;margin:10px auto;width:min(100%,260px)}
+.qr svg{display:block;width:100%;height:auto}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;max-width:90vw;text-align:center}
+
+/* ---- builds (coding checkpoints) are squares; repo paths; gallery ---- */
+i.sq,.eyebrow i.sq{border-radius:2px}
+.plist .t i.sq,.chip i.sq{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--acc);margin-right:6px;vertical-align:baseline;flex:none}
+.pairs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.pairs .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.step.bld b{border-radius:5px;background:var(--acc);color:var(--accfg)}
+.plist li.cpf{display:block;padding:8px 0;min-height:0}
+.plist li.cpf .acts{margin-top:6px}
+.plist .ic[data-cp]{width:48px;font-size:13px}
+#dlg-repo,#dlg-gallery{width:min(94vw,640px)}
+.dlg h4{margin:12px 0 4px;font-size:14px}
+.dlg code{font-size:13px;background:var(--soft);padding:1px 5px;border-radius:5px}
+.dlg textarea[readonly]{font:12px/1.35 ui-monospace,monospace;min-height:120px}
+.rsteps{margin:6px 0}
+.glist{margin:10px 0;max-height:52vh;overflow:auto}
+.grow{border-top:1px solid var(--line);padding:10px 0}
+.grow .gh{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.grow .gst{margin-left:auto;font-weight:650}
+.grow .acts{margin-top:6px}
+.warn{padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--acc);font-size:14px}
+.banner a:not(.btn){color:var(--acc)}
+@media (max-width:500px){.plist .ic{width:34px}.plist .ic[data-cp]{width:44px}}

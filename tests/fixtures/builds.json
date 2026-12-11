@@ -1,0 +1,4 @@
+{"version":"reading-map-builds/1","builds":[
+{"id":"build-decision-tree","title":"Build a decision tree from scratch","author":"Example Author","url":"https://github.com/example/ml-from-scratch/tree/main/decision-tree","repo":"example/ml-from-scratch","road":"ml","covers":["decision-tree"],"needs":[],"after":["mlu-decision-trees"],"lang":"python","why":"Splitting on entropy by hand makes the read stick.","kind":"build"},
+{"id":"build-random-forest","title":"Grow a random forest with numpy","author":"Example Author","url":"https://github.com/example/ml-from-scratch/tree/main/random-forest","repo":"example/ml-from-scratch","road":"ml","covers":["random-forest"],"needs":["decision-tree"],"after":["mlu-random-forest","mlu-bias-variance"],"lang":"python","why":"Bagging trees, then watching variance fall.","kind":"build"}
+]}

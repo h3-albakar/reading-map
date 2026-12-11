@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "reading-map-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "MAP_URL": "https://h3-albakar.github.io/reading-map/map.json",
+    "SITE_URL": "https://h3-albakar.github.io/reading-map/"
+  }
+}

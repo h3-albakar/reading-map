@@ -1,0 +1,1036 @@
+{
+ "version": "reading-map-builds/1",
+ "builds": [
+  {
+   "id": "build-ml-from-scratch-numpy",
+   "title": "ML-From-Scratch: trees, forests and k-means in NumPy",
+   "author": "Erik Linder-Nor\u00e9n",
+   "url": "https://github.com/eriklindernoren/ML-From-Scratch",
+   "repo": "eriklindernoren/ML-From-Scratch",
+   "road": "ml",
+   "covers": [
+    "decision-tree",
+    "random-forest",
+    "bagging"
+   ],
+   "needs": [
+    "supervised-learning",
+    "overfitting"
+   ],
+   "after": [
+    "mlu-decision-trees",
+    "mlu-random-forest"
+   ],
+   "lang": "python",
+   "why": "Short readable NumPy versions of the models you just read about; rewrite the decision tree and forest without looking, then diff.",
+   "kind": "build"
+  },
+  {
+   "id": "build-data-science-from-scratch",
+   "title": "Data Science from Scratch: code for k-nearest neighbours, naive Bayes and linear regression",
+   "author": "Joel Grus",
+   "url": "https://github.com/joelgrus/data-science-from-scratch",
+   "repo": "joelgrus/data-science-from-scratch",
+   "road": "ml",
+   "covers": [
+    "knn",
+    "naive-bayes",
+    "linear-regression"
+   ],
+   "needs": [
+    "supervised-learning"
+   ],
+   "after": [
+    "sq-knn",
+    "sk-naive-bayes"
+   ],
+   "lang": "python",
+   "why": "Plain Python, no libraries; each model is a page of code you can type in yourself.",
+   "kind": "build"
+  },
+  {
+   "id": "build-d2l-linear-scratch",
+   "title": "Linear regression implementation from scratch",
+   "author": "Aston Zhang, Zachary Lipton, Mu Li, Alex Smola (d2l.ai)",
+   "url": "https://d2l.ai/chapter_linear-regression/linear-regression-scratch.html",
+   "repo": null,
+   "road": "ml",
+   "covers": [
+    "linear-regression",
+    "gradient-descent",
+    "loss-functions"
+   ],
+   "needs": [
+    "supervised-learning"
+   ],
+   "after": [
+    "mlu-linear-regression"
+   ],
+   "lang": "python",
+   "why": "Write the data loader, the model, the loss and the gradient-descent step by hand, then watch the loss fall.",
+   "kind": "build"
+  },
+  {
+   "id": "build-d2l-softmax-scratch",
+   "title": "Softmax regression implementation from scratch",
+   "author": "Aston Zhang, Zachary Lipton, Mu Li, Alex Smola (d2l.ai)",
+   "url": "https://d2l.ai/chapter_linear-classification/softmax-regression-scratch.html",
+   "repo": null,
+   "road": "ml",
+   "covers": [
+    "logistic-regression",
+    "loss-functions"
+   ],
+   "needs": [
+    "gradient-descent"
+   ],
+   "after": [
+    "mlu-logistic-regression"
+   ],
+   "lang": "python",
+   "why": "Builds a classifier with cross-entropy loss and a hand-written training loop on a real image set.",
+   "kind": "build"
+  },
+  {
+   "id": "build-cs231n-assignment1",
+   "title": "CS231n Assignment 1: k-NN, SVM, softmax and a two-layer net",
+   "author": "Stanford CS231n staff",
+   "url": "https://cs231n.github.io/assignments2024/assignment1/",
+   "repo": null,
+   "road": "ml",
+   "covers": [
+    "knn",
+    "svm",
+    "regularisation"
+   ],
+   "needs": [
+    "gradient-descent",
+    "loss-functions"
+   ],
+   "after": [
+    "sq-knn",
+    "popkes-svm",
+    "explained-regularization"
+   ],
+   "lang": "python",
+   "why": "Public Stanford assignment: vectorised NumPy classifiers with gradient checks, the standard way to learn these by building them.",
+   "kind": "build"
+  },
+  {
+   "id": "build-pca-step-by-step",
+   "title": "Implementing a Principal Component Analysis in Python, step by step",
+   "author": "Sebastian Raschka",
+   "url": "https://sebastianraschka.com/Articles/2014_pca_step_by_step.html",
+   "repo": null,
+   "road": "ml",
+   "covers": [
+    "clustering-pca",
+    "eigenvectors"
+   ],
+   "needs": [
+    "linear-regression"
+   ],
+   "after": [
+    "setosa-pca",
+    "sq-pca"
+   ],
+   "lang": "python",
+   "why": "Covariance matrix, eigenvectors, projection: PCA built from NumPy calls you can check against scikit-learn.",
+   "kind": "build"
+  },
+  {
+   "id": "build-kaggle-data-leakage",
+   "title": "Kaggle Learn: Data Leakage exercise",
+   "author": "Alexis Cook (Kaggle Learn)",
+   "url": "https://www.kaggle.com/code/alexisbcook/data-leakage",
+   "repo": null,
+   "road": "ml",
+   "covers": [
+    "data-leakage",
+    "train-test-split"
+   ],
+   "needs": [
+    "supervised-learning"
+   ],
+   "after": [
+    "mlu-train-test",
+    "x-google-mlcc-split"
+   ],
+   "lang": "python",
+   "why": "A short notebook where you find leaking columns in a real table and see the score drop once they are removed.",
+   "kind": "build"
+  },
+  {
+   "id": "build-norvig-spell-corrector",
+   "title": "How to Write a Spelling Corrector",
+   "author": "Peter Norvig",
+   "url": "https://norvig.com/spell-correct.html",
+   "repo": null,
+   "road": "prob",
+   "covers": [
+    "bayes-theorem"
+   ],
+   "needs": [
+    "conditional-probability"
+   ],
+   "after": [
+    "countbayesie-lego",
+    "betterexplained-bayes"
+   ],
+   "lang": "python",
+   "why": "Bayes' theorem as 20 lines of working code: the most probable correction given the word you typed.",
+   "kind": "build"
+  },
+  {
+   "id": "build-norvig-probability",
+   "title": "A Concrete Introduction to Probability (using Python)",
+   "author": "Peter Norvig",
+   "url": "https://github.com/norvig/pytudes/blob/main/ipynb/Probability.ipynb",
+   "repo": "norvig/pytudes",
+   "road": "prob",
+   "covers": [
+    "probability-basics",
+    "conditional-probability"
+   ],
+   "needs": [],
+   "after": [
+    "seeing-theory-basic",
+    "prob-seeing-compound"
+   ],
+   "lang": "python",
+   "why": "Cards, dice and Monty Hall settled by counting outcomes in code, so you check your own answers.",
+   "kind": "build"
+  },
+  {
+   "id": "build-thinkstats-resampling",
+   "title": "Think Stats (3rd edition): code and exercises",
+   "author": "Allen B. Downey",
+   "url": "https://github.com/AllenDowney/ThinkStats",
+   "repo": "AllenDowney/ThinkStats",
+   "road": "prob",
+   "covers": [
+    "permutation-test",
+    "bootstrap",
+    "hypothesis-testing"
+   ],
+   "needs": [
+    "distributions"
+   ],
+   "after": [
+    "prob-downey-still-one-test",
+    "prob-thinkstats3-hypothesis"
+   ],
+   "lang": "python",
+   "why": "Run a permutation test and a bootstrap yourself; the notebooks are free and each ends with exercises.",
+   "kind": "build"
+  },
+  {
+   "id": "build-thinkbayes-notebooks",
+   "title": "Think Bayes (2nd edition): notebooks",
+   "author": "Allen B. Downey",
+   "url": "https://allendowney.github.io/ThinkBayes2/",
+   "repo": null,
+   "road": "prob",
+   "covers": [
+    "bayesian-inference",
+    "sequential-bayes"
+   ],
+   "needs": [
+    "bayes-theorem"
+   ],
+   "after": [
+    "prob-thinkbayes-ch2",
+    "prob-bayesrules-ch4"
+   ],
+   "lang": "python",
+   "why": "Update a belief one observation at a time with a few lines of pandas; run in the browser on Colab.",
+   "kind": "build"
+  },
+  {
+   "id": "build-conformal-notebooks",
+   "title": "Conformal prediction: example notebooks",
+   "author": "Anastasios Angelopoulos and Stephen Bates",
+   "url": "https://github.com/aangelopoulos/conformal-prediction",
+   "repo": "aangelopoulos/conformal-prediction",
+   "road": "prob",
+   "covers": [
+    "conformal-prediction",
+    "calibration"
+   ],
+   "needs": [
+    "confidence-intervals"
+   ],
+   "after": [
+    "prob-conformal-gentle",
+    "prob-conformal-allen"
+   ],
+   "lang": "python",
+   "why": "Wrap any classifier or regressor in a prediction set with a coverage guarantee, then check the coverage on held-out data.",
+   "kind": "build"
+  },
+  {
+   "id": "build-kaggle-time-series",
+   "title": "Kaggle Learn: Time Series course",
+   "author": "Ryan Holbrook (Kaggle Learn)",
+   "url": "https://www.kaggle.com/learn/time-series",
+   "repo": null,
+   "road": "fc",
+   "covers": [
+    "time-series-basics",
+    "global-models"
+   ],
+   "needs": [
+    "linear-regression"
+   ],
+   "after": [
+    "fpp3",
+    "fpp3-simple-methods"
+   ],
+   "lang": "python",
+   "why": "Six short notebooks: trend, seasonality, lag features, then forecasting many series with one model.",
+   "kind": "build"
+  },
+  {
+   "id": "build-fpp3-exponential-smoothing-exercises",
+   "title": "fpp3 exercises: exponential smoothing",
+   "author": "Rob J Hyndman and George Athanasopoulos",
+   "url": "https://otexts.com/fpp3/expsmooth-exercises.html",
+   "repo": null,
+   "road": "fc",
+   "covers": [
+    "exponential-smoothing"
+   ],
+   "needs": [
+    "baseline-forecasts"
+   ],
+   "after": [
+    "fpp3-ses",
+    "fpp3-holt"
+   ],
+   "lang": "r",
+   "why": "Fit and compare simple, Holt and damped methods on real series, then write simple smoothing by hand to check it.",
+   "kind": "build"
+  },
+  {
+   "id": "build-ml-from-scratch-gradient-boosting",
+   "title": "Gradient boosting classifier and regressor in NumPy (ML-From-Scratch)",
+   "author": "Erik Linder-Nor\u00e9n",
+   "url": "https://github.com/eriklindernoren/ML-From-Scratch/blob/master/mlfromscratch/supervised_learning/gradient_boosting.py",
+   "repo": "eriklindernoren/ML-From-Scratch",
+   "road": "gb",
+   "covers": [
+    "gradient-boosting",
+    "boosting",
+    "regression-tree"
+   ],
+   "needs": [
+    "regression-tree"
+   ],
+   "after": [
+    "gb-explainedai-l2",
+    "gb-explainedai-descent"
+   ],
+   "lang": "python",
+   "why": "Under 100 lines: fit each new tree to the residuals. Rewrite it for squared error, then compare with scikit-learn.",
+   "kind": "build"
+  },
+  {
+   "id": "build-kaggle-xgboost",
+   "title": "Kaggle Learn: XGBoost",
+   "author": "Alexis Cook (Kaggle Learn)",
+   "url": "https://www.kaggle.com/code/alexisbcook/xgboost",
+   "repo": null,
+   "road": "gb",
+   "covers": [
+    "xgboost",
+    "gradient-boosting",
+    "hyperparameter-tuning"
+   ],
+   "needs": [
+    "gradient-boosting"
+   ],
+   "after": [
+    "gb-xgboost-docs-intro",
+    "gb-xgb-tuning-notes"
+   ],
+   "lang": "python",
+   "why": "Fit XGBoost on a house-price table and see what n_estimators and learning_rate do to the score.",
+   "kind": "build"
+  },
+  {
+   "id": "build-gaussian-process-roelants",
+   "title": "Gaussian processes from scratch",
+   "author": "Peter Roelants",
+   "url": "https://peterroelants.github.io/posts/gaussian-process-tutorial/",
+   "repo": null,
+   "road": "tab",
+   "covers": [
+    "gaussian-process"
+   ],
+   "needs": [
+    "distributions"
+   ],
+   "after": [
+    "tab-gp-distill",
+    "tab-gp-cost-gundersen"
+   ],
+   "lang": "python",
+   "why": "Build the kernel, the conditioning step and the posterior samples in NumPy, then see where the cost comes from.",
+   "kind": "build"
+  },
+  {
+   "id": "build-micrograd-notebook",
+   "title": "micrograd lecture notebook: build an autograd engine",
+   "author": "Andrej Karpathy",
+   "url": "https://github.com/karpathy/nn-zero-to-hero/blob/master/lectures/micrograd/micrograd_lecture_first_half_roughly.ipynb",
+   "repo": "karpathy/nn-zero-to-hero",
+   "road": "pytorch",
+   "covers": [
+    "autograd",
+    "backprop",
+    "chain-rule"
+   ],
+   "needs": [
+    "derivative"
+   ],
+   "after": [
+    "x-karpathy-micrograd",
+    "pytorch-autograd"
+   ],
+   "lang": "python",
+   "why": "Code the Value class and backward pass along with the lecture, then close it and rebuild from memory.",
+   "kind": "build"
+  },
+  {
+   "id": "build-minitorch",
+   "title": "MiniTorch: build a tensor and autograd library",
+   "author": "Sasha Rush",
+   "url": "https://minitorch.github.io/",
+   "repo": "minitorch/minitorch",
+   "road": "pytorch",
+   "covers": [
+    "autograd",
+    "tensor-ops",
+    "broadcasting"
+   ],
+   "needs": [
+    "backprop"
+   ],
+   "after": [
+    "pytorch-tensor",
+    "pytorch-nd-loops"
+   ],
+   "lang": "python",
+   "why": "Four public modules take you from scalars to tensors with broadcasting, autograd and a CNN.",
+   "kind": "build"
+  },
+  {
+   "id": "build-makemore",
+   "title": "makemore: character-level language models",
+   "author": "Andrej Karpathy",
+   "url": "https://github.com/karpathy/makemore",
+   "repo": "karpathy/makemore",
+   "road": "pytorch",
+   "covers": [
+    "language-model",
+    "embeddings",
+    "training-loop"
+   ],
+   "needs": [
+    "backprop"
+   ],
+   "after": [
+    "x-karpathy-makemore1",
+    "x-karpathy-makemore2"
+   ],
+   "lang": "python",
+   "why": "Train a bigram model, then an MLP, on a names list; the small data lets you rerun everything in minutes.",
+   "kind": "build"
+  },
+  {
+   "id": "build-tinygrad",
+   "title": "tinygrad: a PyTorch-style library you can read",
+   "author": "George Hotz and contributors",
+   "url": "https://github.com/tinygrad/tinygrad",
+   "repo": "tinygrad/tinygrad",
+   "road": "pytorch",
+   "covers": [
+    "autograd",
+    "tensor-ops"
+   ],
+   "needs": [
+    "backprop"
+   ],
+   "after": [
+    "pytorch-autograd",
+    "pytorch-tensoriterator"
+   ],
+   "lang": "python",
+   "why": "Small enough to read end to end; add an op with its backward to see how a framework fits together.",
+   "kind": "build"
+  },
+  {
+   "id": "build-gpu-puzzles",
+   "title": "GPU Puzzles",
+   "author": "Sasha Rush",
+   "url": "https://github.com/srush/GPU-Puzzles",
+   "repo": "srush/GPU-Puzzles",
+   "road": "pytorch",
+   "covers": [
+    "tensor-ops"
+   ],
+   "needs": [
+    "broadcasting"
+   ],
+   "after": [
+    "pytorch-gpu",
+    "x-tensor-puzzles"
+   ],
+   "lang": "python",
+   "why": "Write 14 small CUDA kernels in a notebook (map, zip, reduce, matmul) with no GPU of your own needed.",
+   "kind": "build"
+  },
+  {
+   "id": "build-fastai-matmul",
+   "title": "fast.ai Part 2: matrix multiplication from the foundations",
+   "author": "Jeremy Howard",
+   "url": "https://github.com/fastai/course22p2/blob/master/nbs/01_matmul.ipynb",
+   "repo": "fastai/course22p2",
+   "road": "pytorch",
+   "covers": [
+    "tensor-ops",
+    "broadcasting"
+   ],
+   "needs": [],
+   "after": [
+    "x-numpy-broadcast",
+    "x-vdp-broadcast"
+   ],
+   "lang": "python",
+   "why": "Matmul in pure Python, then with broadcasting, then einsum: each step is timed so you see why it matters.",
+   "kind": "build"
+  },
+  {
+   "id": "build-nanogpt",
+   "title": "nanoGPT: train a GPT on text",
+   "author": "Andrej Karpathy",
+   "url": "https://github.com/karpathy/nanoGPT",
+   "repo": "karpathy/nanoGPT",
+   "road": "dl",
+   "covers": [
+    "transformer",
+    "attention",
+    "pretraining"
+   ],
+   "needs": [
+    "language-model",
+    "embeddings"
+   ],
+   "after": [
+    "x-karpathy-gpt",
+    "x-illustrated-transformer"
+   ],
+   "lang": "python",
+   "why": "About 300 lines each for the model and the training loop; train a small GPT on Shakespeare.",
+   "kind": "build"
+  },
+  {
+   "id": "build-minbpe",
+   "title": "minbpe: byte-pair encoding tokenizer",
+   "author": "Andrej Karpathy",
+   "url": "https://github.com/karpathy/minbpe",
+   "repo": "karpathy/minbpe",
+   "road": "dl",
+   "covers": [
+    "tokenization"
+   ],
+   "needs": [
+    "python-basics"
+   ],
+   "after": [
+    "x-karpathy-tokenizer",
+    "x-tiktokenizer"
+   ],
+   "lang": "python",
+   "why": "Write your own BPE trainer and encoder, then check it against GPT-4's tokenizer.",
+   "kind": "build"
+  },
+  {
+   "id": "build-gpt-numpy",
+   "title": "GPT in 60 lines of NumPy",
+   "author": "Jay Mody",
+   "url": "https://jaykmody.com/blog/gpt-from-scratch/",
+   "repo": "jaymody/picoGPT",
+   "road": "dl",
+   "covers": [
+    "transformer",
+    "attention",
+    "embeddings"
+   ],
+   "needs": [
+    "matrix-multiplication"
+   ],
+   "after": [
+    "x-3b1b-attention",
+    "x-illustrated-transformer"
+   ],
+   "lang": "python",
+   "why": "A forward pass of GPT-2 in plain NumPy loading real weights, so every matrix has a name you can print.",
+   "kind": "build"
+  },
+  {
+   "id": "build-d2l-mlp-scratch",
+   "title": "Implementation of multilayer perceptrons (the from-scratch section)",
+   "author": "Aston Zhang, Zachary Lipton, Mu Li, Alex Smola (d2l.ai)",
+   "url": "https://d2l.ai/chapter_multilayer-perceptrons/mlp-implementation.html",
+   "repo": null,
+   "road": "dl",
+   "covers": [
+    "neural-net-basics",
+    "training-loop"
+   ],
+   "needs": [
+    "gradient-descent"
+   ],
+   "after": [
+    "x-3b1b-dl1",
+    "x-3b1b-dl3"
+   ],
+   "lang": "python",
+   "why": "Make a one-hidden-layer network with raw tensors and write the update step yourself.",
+   "kind": "build"
+  },
+  {
+   "id": "build-llms-from-scratch-ch05",
+   "title": "LLMs-from-scratch, chapter 5: pretraining on unlabelled data",
+   "author": "Sebastian Raschka",
+   "url": "https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05",
+   "repo": "rasbt/LLMs-from-scratch",
+   "road": "dl",
+   "covers": [
+    "pretraining",
+    "language-model"
+   ],
+   "needs": [
+    "transformer"
+   ],
+   "after": [
+    "x-rasbt-llm-book",
+    "x-karpathy-deepdive"
+   ],
+   "lang": "python",
+   "why": "Write the loss, the generation loop with temperature and top-k, and load real GPT-2 weights.",
+   "kind": "build"
+  },
+  {
+   "id": "build-llm-c",
+   "title": "llm.c: LLM training in plain C",
+   "author": "Andrej Karpathy",
+   "url": "https://github.com/karpathy/llm.c",
+   "repo": "karpathy/llm.c",
+   "road": "dl",
+   "covers": [
+    "pretraining",
+    "backprop"
+   ],
+   "needs": [
+    "transformer"
+   ],
+   "after": [
+    "x-karpathy-gpt",
+    "x-karpathy-deepdive"
+   ],
+   "lang": "c",
+   "why": "GPT-2 training with hand-written forward and backward passes and no framework; read it to see what PyTorch hides.",
+   "kind": "build"
+  },
+  {
+   "id": "build-lora-from-scratch",
+   "title": "LLMs-from-scratch, appendix E: LoRA from scratch",
+   "author": "Sebastian Raschka",
+   "url": "https://github.com/rasbt/LLMs-from-scratch/tree/main/appendix-E",
+   "repo": "rasbt/LLMs-from-scratch",
+   "road": "side",
+   "covers": [
+    "lora",
+    "low-rank",
+    "fine-tuning"
+   ],
+   "needs": [
+    "transformer"
+   ],
+   "after": [
+    "lora-paper",
+    "raschka-lora-dora"
+   ],
+   "lang": "python",
+   "why": "Write a LoRA layer, swap it into a small classifier and train only the low-rank matrices.",
+   "kind": "build"
+  },
+  {
+   "id": "build-mamba-minimal",
+   "title": "mamba-minimal: Mamba in one PyTorch file",
+   "author": "John Ma",
+   "url": "https://github.com/johnma2006/mamba-minimal",
+   "repo": "johnma2006/mamba-minimal",
+   "road": "side",
+   "covers": [
+    "state-space-models"
+   ],
+   "needs": [
+    "rnn"
+   ],
+   "after": [
+    "maarten-mamba",
+    "olah-lstm"
+   ],
+   "lang": "python",
+   "why": "A single readable file of Mamba that matches the official outputs, to see the state-space update in code.",
+   "kind": "build"
+  },
+  {
+   "id": "build-makemoe",
+   "title": "makeMoE: a sparse mixture-of-experts language model from scratch",
+   "author": "Avinash Sooriyarachchi",
+   "url": "https://huggingface.co/blog/AviSoori1x/makemoe-from-scratch",
+   "repo": "AviSoori1x/makeMoE",
+   "road": "side",
+   "covers": [
+    "mixture-of-experts"
+   ],
+   "needs": [
+    "transformer"
+   ],
+   "after": [
+    "maarten-moe",
+    "hf-moe"
+   ],
+   "lang": "python",
+   "why": "Add a router and experts to a small character-level model and watch which experts get used.",
+   "kind": "build"
+  },
+  {
+   "id": "build-feast-quickstart",
+   "title": "Feast quickstart: build a feature store",
+   "author": "Feast contributors",
+   "url": "https://docs.feast.dev/getting-started/quickstart",
+   "repo": "feast-dev/feast",
+   "road": "sys",
+   "covers": [
+    "feature-store",
+    "training-serving-skew",
+    "online-inference"
+   ],
+   "needs": [
+    "ml-platform"
+   ],
+   "after": [
+    "doordash-feature-store",
+    "airbnb-chronon"
+   ],
+   "lang": "python",
+   "why": "Define features once, build a training set and read the same features online: the skew problem in miniature.",
+   "kind": "build"
+  },
+  {
+   "id": "build-metaflow-tutorials",
+   "title": "Metaflow tutorials",
+   "author": "Netflix and Outerbounds",
+   "url": "https://docs.metaflow.org/getting-started/tutorials",
+   "repo": "Netflix/metaflow",
+   "road": "sys",
+   "covers": [
+    "workflow-orchestration",
+    "ml-platform"
+   ],
+   "needs": [],
+   "after": [
+    "netflix-metaflow"
+   ],
+   "lang": "python",
+   "why": "Write a small training flow with steps, artifacts and a rerun from a failed step.",
+   "kind": "build"
+  },
+  {
+   "id": "build-tfrs-retrieval",
+   "title": "TensorFlow Recommenders: build a retrieval model",
+   "author": "TensorFlow team",
+   "url": "https://www.tensorflow.org/recommenders/examples/basic_retrieval",
+   "repo": "tensorflow/recommenders",
+   "road": "sys",
+   "covers": [
+    "recsys-two-stage",
+    "retrieval"
+   ],
+   "needs": [
+    "embeddings"
+   ],
+   "after": [
+    "google-recsys-overview",
+    "covington-youtube-recs"
+   ],
+   "lang": "python",
+   "why": "Train a two-tower model on movie ratings and serve nearest-neighbour candidates: the first stage of a recommender.",
+   "kind": "build"
+  },
+  {
+   "id": "build-odin-landing-page",
+   "title": "The Odin Project: Landing Page",
+   "author": "The Odin Project",
+   "url": "https://www.theodinproject.com/lessons/foundations-landing-page",
+   "repo": null,
+   "road": "web",
+   "covers": [
+    "flexbox",
+    "css-box-model",
+    "css-display"
+   ],
+   "needs": [
+    "html-basics"
+   ],
+   "after": [
+    "x-odin-box-model",
+    "x-odin-flexbox-intro"
+   ],
+   "lang": "html",
+   "why": "Build a page from a design mock-up using only what the Foundations lessons taught.",
+   "kind": "build"
+  },
+  {
+   "id": "build-odin-rock-paper-scissors",
+   "title": "The Odin Project: Rock Paper Scissors",
+   "author": "The Odin Project",
+   "url": "https://www.theodinproject.com/lessons/foundations-rock-paper-scissors",
+   "repo": null,
+   "road": "web",
+   "covers": [
+    "js-functions",
+    "js-conditionals",
+    "js-loops"
+   ],
+   "needs": [
+    "js-basics"
+   ],
+   "after": [
+    "x-odin-function-basics",
+    "x-odin-arrays-loops"
+   ],
+   "lang": "javascript",
+   "why": "A five-round console game that makes you use functions, conditions and loops together.",
+   "kind": "build"
+  },
+  {
+   "id": "build-odin-etch-a-sketch",
+   "title": "The Odin Project: Etch-a-Sketch",
+   "author": "The Odin Project",
+   "url": "https://www.theodinproject.com/lessons/foundations-etch-a-sketch",
+   "repo": null,
+   "road": "web",
+   "covers": [
+    "dom-events"
+   ],
+   "needs": [
+    "js-functions",
+    "flexbox"
+   ],
+   "after": [
+    "x-odin-dom-events",
+    "x-odin-rps-revisited"
+   ],
+   "lang": "javascript",
+   "why": "Make a grid of divs that reacts to the mouse: DOM creation and events with nothing else in the way.",
+   "kind": "build"
+  },
+  {
+   "id": "build-dnsguide",
+   "title": "dnsguide: write a DNS server in Rust",
+   "author": "Emil Hernvall",
+   "url": "https://github.com/EmilHernvall/dnsguide",
+   "repo": "EmilHernvall/dnsguide",
+   "road": "web",
+   "covers": [
+    "dns"
+   ],
+   "needs": [
+    "http"
+   ],
+   "after": [
+    "x-dns-life-of-query",
+    "x-dns-hierarchy"
+   ],
+   "lang": "rust",
+   "why": "Parse a DNS packet and then answer queries over UDP; the protocol stops being magic.",
+   "kind": "build"
+  },
+  {
+   "id": "build-mdn-django-library",
+   "title": "MDN: Django tutorial, the Local Library website",
+   "author": "MDN Web Docs",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/Django/Tutorial_local_library_website",
+   "repo": null,
+   "road": "web",
+   "covers": [
+    "web-frameworks"
+   ],
+   "needs": [
+    "http",
+    "python-basics"
+   ],
+   "after": [
+    "x-cs50w-3"
+   ],
+   "lang": "python",
+   "why": "Build a small database-backed site with models, views and templates, step by step.",
+   "kind": "build"
+  },
+  {
+   "id": "build-wyag",
+   "title": "Write yourself a Git!",
+   "author": "Thibault Polge",
+   "url": "https://wyag.thb.lt/",
+   "repo": null,
+   "road": "git",
+   "covers": [
+    "git-basics",
+    "git-branching"
+   ],
+   "needs": [
+    "command-line"
+   ],
+   "after": [
+    "x-pro-git",
+    "x-oh-my-git"
+   ],
+   "lang": "python",
+   "why": "Rebuild init, add, commit and checkout in Python on git's real object format; the repo stays readable by git itself.",
+   "kind": "build"
+  },
+  {
+   "id": "build-kilo-editor",
+   "title": "Build Your Own Text Editor (kilo)",
+   "author": "Paige Ruten",
+   "url": "https://viewsourcecode.org/snaptoken/kilo/",
+   "repo": null,
+   "road": "git",
+   "covers": [
+    "editor"
+   ],
+   "needs": [
+    "command-line"
+   ],
+   "after": [
+    "x-vim-primeagen"
+   ],
+   "lang": "c",
+   "why": "Write a small terminal editor in C, step by step, to learn what an editor does under your keystrokes.",
+   "kind": "build"
+  },
+  {
+   "id": "build-grus-linear-algebra",
+   "title": "Linear algebra from scratch (vectors, matrices, dot products)",
+   "author": "Joel Grus",
+   "url": "https://github.com/joelgrus/data-science-from-scratch/blob/master/scratch/linear_algebra.py",
+   "repo": "joelgrus/data-science-from-scratch",
+   "road": "maths",
+   "covers": [
+    "vectors",
+    "dot-product",
+    "matrix-multiplication"
+   ],
+   "needs": [],
+   "after": [
+    "x-3b1b-vectors",
+    "x-3b1b-dot",
+    "x-3b1b-matmul"
+   ],
+   "lang": "python",
+   "why": "Write vector and matrix operations as plain functions and see each 3Blue1Brown picture turn into a few lines.",
+   "kind": "build"
+  },
+  {
+   "id": "build-packaging-tutorial",
+   "title": "Packaging Python Projects",
+   "author": "Python Packaging Authority",
+   "url": "https://packaging.python.org/en/latest/tutorials/packaging-projects/",
+   "repo": null,
+   "road": "python",
+   "covers": [
+    "packaging",
+    "python-env"
+   ],
+   "needs": [
+    "python-imports"
+   ],
+   "after": [
+    "x-uv",
+    "x-rp-modules"
+   ],
+   "lang": "python",
+   "why": "Package a tiny library, build it and upload it to TestPyPI.",
+   "kind": "build"
+  },
+  {
+   "id": "build-fastapi-tutorial",
+   "title": "FastAPI tutorial: build an API",
+   "author": "Sebasti\u00e1n Ram\u00edrez",
+   "url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
+   "repo": "fastapi/fastapi",
+   "road": "python",
+   "covers": [
+    "web-frameworks",
+    "http"
+   ],
+   "needs": [
+    "python-basics"
+   ],
+   "after": [
+    "x-fastapi"
+   ],
+   "lang": "python",
+   "why": "Build a small API with typed inputs, validation and generated docs, and call it from curl.",
+   "kind": "build"
+  },
+  {
+   "id": "build-made-with-ml",
+   "title": "Made With ML: from notebook to production",
+   "author": "Goku Mohandas",
+   "url": "https://madewithml.com/",
+   "repo": "GokuMohandas/Made-With-ML",
+   "road": "mlops",
+   "covers": [
+    "ml-testing",
+    "drift-monitoring"
+   ],
+   "needs": [
+    "training-serving-skew"
+   ],
+   "after": [
+    "x-ml-test-score",
+    "x-evidently-course"
+   ],
+   "lang": "python",
+   "why": "A free end-to-end course: tests, CI, serving and monitoring added to one small ML project.",
+   "kind": "build"
+  },
+  {
+   "id": "build-evidently-quickstart",
+   "title": "Evidently quickstart: build a data drift report",
+   "author": "Evidently AI",
+   "url": "https://docs.evidentlyai.com/quickstart_ml",
+   "repo": "evidentlyai/evidently",
+   "road": "mlops",
+   "covers": [
+    "drift-monitoring"
+   ],
+   "needs": [
+    "psi"
+   ],
+   "after": [
+    "x-evidently-course"
+   ],
+   "lang": "python",
+   "why": "Compare a reference and a current table and generate a drift report in a few lines.",
+   "kind": "build"
+  }
+ ]
+}
