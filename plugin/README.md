@@ -5,7 +5,7 @@
 - `skill-upload/reading-map-helper/`: the skill alone, zip-ready for Claude (Customize, Skills, upload a zip of the `reading-map-helper` folder). `./sync.sh --zip` writes `reading-map-helper.zip`.
 - `sync.sh`: copies the canonical `../skill/reading-map-helper/SKILL.md` into both places. Run it after editing the skill.
 
-**Before use:** open `reading-map/.mcp.json` and replace `https://reading-map-mcp.<account>.workers.dev/mcp` with the URL printed by `wrangler deploy` (see `../connector/README.md`). Until then the plugin's skill still works by building links by hand.
+The connector is live at `https://reading-map-mcp.h3-albakar.workers.dev/mcp` (no sign-in, stores nothing). To use it in the Claude app: Customize → Connectors → Add custom connector, paste that URL. In ChatGPT (Plus and up, developer mode): add a custom MCP server with that URL and no auth.
 
 Install from this folder:
 

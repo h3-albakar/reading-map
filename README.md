@@ -28,3 +28,8 @@ I kept seeing "what you should read" posts, saved them, and never opened them ag
 3. Replace the roads in `map.js`. Open `index.html` to check it, then turn on GitHub Pages (Settings → Pages → deploy from the `main` branch, root folder).
 
 Every link points to the author's own site. The reads belong to their authors; this repo only orders them.
+
+
+## Use it from Claude or ChatGPT
+
+Add the connector `https://reading-map-mcp.h3-albakar.workers.dev/mcp` (no sign-in, stores nothing). In Claude: Customize → Connectors → Add custom connector. In ChatGPT (Plus and up, developer mode): add a custom MCP server, no auth. Then paste links, a screenshot or a goal and ask it to build you a path.
