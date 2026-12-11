@@ -77,7 +77,9 @@ button,input,textarea{font:inherit;color:inherit}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .tag{font-size:12px;padding:3px 9px;border-radius:12px;background:var(--soft)}
 .tag.ok{background:var(--acc);color:var(--accfg)}
-.tag.off{background:transparent;border:1px dashed currentColor;font-weight:600}   /* a read not in map.json */
+/* a read not in map.json */
+.tag.off{background:transparent;border:1px dashed currentColor;font-weight:600}
+.gw-head{display:block;margin:0 0 6px;font-size:13px}
 .offlist{margin:4px 0;padding-left:18px;font-size:13px}
 .offlist li{overflow-wrap:anywhere;margin:2px 0}
 .acts{display:flex;gap:8px;flex-wrap:wrap}

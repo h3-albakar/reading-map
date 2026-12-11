@@ -20,7 +20,8 @@ function toast(m) { const t = document.createElement("div"); t.className = "toas
 const MAPF = /^[\w-]+\.json$/.test(new URLSearchParams(location.search).get("map") || "") ? new URLSearchParams(location.search).get("map") : "map.json";   // ?map=map-v2.json compares another map file in the repo root
 const RM = await loadMap(new URL("../../" + MAPF, import.meta.url).href);   // also reads builds.json next to it, if there is one
 const D = RM.data;
-const BLOCKED = await loadBlocked(new URL("../../blocked.json", import.meta.url).href);   // hosts and URL prefixes the map hides
+// hosts and URL prefixes the map hides
+const BLOCKED = await loadBlocked(new URL("../../blocked.json", import.meta.url).href);
 const GH = bases(location.search, location.hostname);   // ?ghbase= and ?ghapi= swap in fake GitHub hosts, on localhost only (tests)
 const stars = {};
 let mode = "atlas", foc = null, cardKey = "", cardFull = false;
@@ -145,18 +146,26 @@ function pairsHTML(it) {   // the builds that pair with a read, or the reads a b
   return `<p class="by" style="display:block;margin:0 0 6px;font-size:13px">${isBuild(it) ? "Do it after reading" : "Build it after this"}:</p><div class="pairs">${ps.map(x => `<button class="chip${isBuild(x) ? " bq" : ""}" data-act="fly" data-id="${esc(x.id)}">${isBuild(x) ? '<i class="sq"></i>' : ""}${esc(trunc(x.title, 34))}</button>`).join("")}</div>`;
 }
 function openHTML(it) {   // the Open button, or a short note when the link's host is blocked
-  if (isOffMap(it) && isBlocked(it.url, BLOCKED)) return `<span class="tag">Link hidden: ${esc(hostOf(it.url))} is blocked on this map</span>`;
-  return `<a class="btn pri open" href="${esc(it.url)}" target="_blank" rel="noopener">${isBuild(it) ? "Build it" : "Open"}</a>`;
+  if (isOffMap(it) && isBlocked(it.url, BLOCKED)) {
+    return `<span class="tag">Link hidden: ${esc(hostOf(it.url))} is blocked on this map</span>`;
+  }
+  const label = isBuild(it) ? "Build it" : "Open";
+  const attrs = `class="btn pri open" href="${esc(it.url)}" target="_blank" rel="noopener"`;
+  return `<a ${attrs}>${label}</a>`;
 }
 function offMapHTML(it) {   // a clear badge on a read that is not in map.json
   if (!isOffMap(it)) return "";
-  return `<span class="tag off" title="Added by you or by a shared link; not checked by the map">not on the map · ${esc(hostOf(it.url))}</span>`;
+  const tip = "Added by you or by a shared link; not checked by the map";
+  return `<span class="tag off" title="${tip}">not on the map · ${esc(hostOf(it.url))}</span>`;
 }
-function goesWithHTML(it) {   // optional reads beside this one: helpful ideas and side reads, never required first
+// Optional reads beside this one: helpful ideas and side reads, never required first.
+function goesWithHTML(it) {
   const gw = RM.goesWith(it);
   if (!gw.length) return "";
-  const chips = gw.map(g => `<button class="chip" data-act="fly" data-id="${esc(g.item.id)}" title="${esc(g.why)}">${esc(trunc(g.item.title, 34))}</button>`).join("");
-  return `<p class="by" style="display:block;margin:0 0 6px;font-size:13px">Goes with (optional, not needed first):</p><div class="pairs">${chips}</div>`;
+  const attrs = g => `class="chip" data-act="fly" data-id="${esc(g.item.id)}" title="${esc(g.why)}"`;
+  const chip = g => `<button ${attrs(g)}>${esc(trunc(g.item.title, 34))}</button>`;
+  const head = `<p class="by gw-head">Goes with (optional, not needed first):</p>`;
+  return `${head}<div class="pairs">${gw.map(chip).join("")}</div>`;
 }
 function itemActs(it) {
   const st = RM.status(it), inP = inActivePath(it.id), ap = RM.paths.active();
@@ -343,16 +352,25 @@ function openShare(id) {
 }
 
 // ---------- an incoming path link: #path=... or ?path=gh:owner/repo ----------
-function checkIncoming() { const p = RM.pendingPath(); if (p) { incoming = guardPath(p, BLOCKED); showBanner(); } }
-function offMapListHTML(p) {   // the links in a shared path that are not on the map, each with its host, shown before anything is saved
+function checkIncoming() {
+  const p = RM.pendingPath();
+  if (p) { incoming = guardPath(p, BLOCKED); showBanner(); }
+}
+// The links in a shared path that are not on the map, each with its host,
+// shown before anything is saved.
+function offMapListHTML(p) {
   if (!p.links.length) return "";
-  const rows = p.links.slice(0, 8).map(l => `<li>${esc(trunc(l[1] || hostOf(l[0]), 60))} <span class="tag off">not on the map · ${esc(hostOf(l[0]))}</span></li>`).join("");
+  const badge = url => `<span class="tag off">not on the map · ${esc(hostOf(url))}</span>`;
+  const row = l => `<li>${esc(trunc(l[1] || hostOf(l[0]), 60))} ${badge(l[0])}</li>`;
+  const rows = p.links.slice(0, 8).map(row).join("");
   const more = p.links.length > 8 ? `<li>and ${p.links.length - 8} more</li>` : "";
   return `<ul class="mut offlist">${rows}${more}</ul>`;
 }
 function blockedNoteHTML(p) {
   if (!p.blocked) return "";
-  return `<div class="mut">${plural(p.blocked, "link")} hidden: ${p.blocked === 1 ? "its host is" : "their hosts are"} blocked on this map.</div>`;
+  const whose = p.blocked === 1 ? "its host is" : "their hosts are";
+  const text = `${plural(p.blocked, "link")} hidden: ${whose} blocked on this map.`;
+  return `<div class="mut">${text}</div>`;
 }
 const starTxt = slug => (stars[slug] == null ? "" : ` · ★ ${stars[slug]}`);
 function showBanner() {

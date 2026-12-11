@@ -123,16 +123,20 @@ function makeRM(map, buildsRaw) {
     const ids = [...new Set([...(r.helps || []), ...(r.covers || []).flatMap(x => (ideaById[x] || {}).helps || [])].map(canon))];
     return ids.filter(x => !c.has(x) && !miss.has(x) && !own.has(x)).map(idea => ({ idea, teacher: bestTeacher(idea, r.road) || null }));
   }
-  function sideReads(r) {   // side reads that hang off a stop: same road, and they teach or need an idea the stop teaches
+  // Side reads that hang off a stop: same road, and they teach or need an idea the stop teaches.
+  function sideReads(r) {
     if (r.role !== "stop") return [];
     const own = new Set(r.covers || []);
     const hangsOff = x => [...(x.covers || []), ...(x.needs || [])].some(c => own.has(c));
-    return reads.filter(x => x.role === "side" && x.road === r.road && hangsOff(x)).sort((a, b) => rank(a) - rank(b));
+    const sides = reads.filter(x => x.role === "side" && x.road === r.road && hangsOff(x));
+    return sides.sort((a, b) => rank(a) - rank(b));
   }
-  function goesWith(r, n = 4) {   // optional reads beside a read, never gates: teachers of its `helps` ideas, then its side reads
+  // Optional reads beside a read, never gates: teachers of its `helps` ideas, then its side reads.
+  function goesWith(r, n = 4) {
     const out = [];
     for (const h of helpsFirst(r)) {
-      if (h.teacher && h.teacher.id !== r.id) out.push({ item: h.teacher, why: "helps: " + ideaName(h.idea) });
+      if (!h.teacher || h.teacher.id === r.id) continue;
+      out.push({ item: h.teacher, why: "helps: " + ideaName(h.idea) });
     }
     for (const x of sideReads(r)) out.push({ item: x, why: "side read" });
     const kept = [];

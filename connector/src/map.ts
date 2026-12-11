@@ -209,10 +209,12 @@ function sideReads(ix: MapIndex, r: Item): Item[] {
   if (r.role !== "stop") return [];
   const own = new Set(r.covers || []);
   const hangsOff = (x: Item) => [...(x.covers || []), ...(x.needs || [])].some((c) => own.has(c));
-  return ix.items.filter((x) => x.role === "side" && x.road === r.road && hangsOff(x)).sort((a, b) => rank(a) - rank(b));
+  const sides = ix.items.filter((x) => x.role === "side" && x.road === r.road && hangsOff(x));
+  return sides.sort((a, b) => rank(a) - rank(b));
 }
 
-/** Ideas a read's `helps` (and its ideas' `helps`) name: suggestions only. Skips what it teaches, needs or the person knows. */
+/** Ideas a read's `helps` (and its ideas' `helps`) name: suggestions only.
+ *  Skips what it teaches, needs or the person knows. */
 function helpIdeas(ix: MapIndex, r: Item, known: Set<string>): string[] {
   const fromIdeas = (r.covers || []).flatMap((c) => ix.ideaById.get(c)?.helps || []);
   const all = [...(r.helps || []), ...fromIdeas].map((x) => canonIdea(ix.raw, x));
@@ -220,7 +222,8 @@ function helpIdeas(ix: MapIndex, r: Item, known: Set<string>): string[] {
   return [...new Set(all)].filter((x) => !skip.has(x));
 }
 
-/** Optional reads beside a read: the best teacher of each helpful idea, then its side reads. `skip` = read ids to leave out. */
+/** Optional reads beside a read: the best teacher of each helpful idea, then its side reads.
+ *  `skip` = read ids to leave out. */
 export function goesWith(
   ix: MapIndex, r: Item, known: Set<string> = new Set(), skip: Set<string> = new Set(), n = 3,
 ) {
@@ -229,7 +232,9 @@ export function goesWith(
   const add = (x: Item | undefined, why: string) => {
     if (x && !taken(x)) out.push({ id: x.id, title: x.title, url: x.url, why });
   };
-  for (const idea of helpIdeas(ix, r, known)) add(bestTeacher(ix, idea, r.road), `helps: ${ix.ideaName(idea)}`);
+  for (const idea of helpIdeas(ix, r, known)) {
+    add(bestTeacher(ix, idea, r.road), `helps: ${ix.ideaName(idea)}`);
+  }
   for (const x of sideReads(ix, r)) add(x, "side read");
   return out.slice(0, n);
 }
@@ -348,7 +353,9 @@ export function suggestPath(ix: MapIndex, goal: string, known: string[] = [], ma
     goal: clip(goal, LIMITS.query),
     resolved: { roads: g.roads.map((r) => ix.roadById.get(r)!.name), ideas: g.ideas.map(ix.ideaName), known_ideas: k.ideas.size },
     path, gaps: [...new Set(gaps)], note: note.join(" ") || undefined,
-    goes_with_note: "goes_with on a step lists optional reads beside it (helpful ideas, side reads). They are suggestions, not prerequisites: never put them before the step as required.",
+    goes_with_note:
+      "goes_with on a step lists optional reads beside it (helpful ideas, side reads). " +
+      "They are suggestions, not prerequisites: never put them before the step as required.",
     next: "Pass the ids to make_path_link to share it, or make_map_link with a focus op to set the person's own map path.",
   };
 }

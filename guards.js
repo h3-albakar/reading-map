@@ -1,6 +1,5 @@
-// guards.js: guards for links that come from outside the map (a shared path, or a link someone added).
-// Plain functions, no DOM. blocked.json lists hosts ("example.com") and URL prefixes ("example.com/bad/").
-// The input is untrusted, so bad URLs and a broken blocked.json are handled, never thrown.
+// guards.js: checks for links from outside the map (shared paths, links someone added).
+// Untrusted input: these never throw.
 
 export function hostOf(url) {
   try {
@@ -31,16 +30,18 @@ export async function loadBlocked(url) {
   }
 }
 
-/** A host entry blocks the host and its subdomains; an entry with a "/" blocks URLs that start with it. */
+/** "example.com" blocks the host and its subdomains;
+ *  "example.com/bad/" blocks URLs that start with it. */
 export function isBlocked(url, blocked) {
   const host = hostOf(url), full = bare(url);
-  const hit = entry => entry.includes("/") ? full.startsWith(entry) : host === entry || host.endsWith("." + entry);
+  const hitsHost = entry => host === entry || host.endsWith("." + entry);
+  const hit = entry => (entry.includes("/") ? full.startsWith(entry) : hitsHost(entry));
   return blocked.some(hit);
 }
 
-/** A read that is not in map.json or builds.json: a link the person added, or one a shared path brought in. */
+/** A read not in map.json or builds.json: added by the person or by a shared path. */
 export function isOffMap(item) {
-  return String(item.id).startsWith("me:") || item.kind === "saved";
+  return item.id.startsWith("me:") || item.kind === "saved";
 }
 
 /** A shared path without its blocked links and checkpoints; `blocked` counts what was taken out. */
