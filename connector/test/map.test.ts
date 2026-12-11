@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { b64d, b64e, chatgptFetch, chatgptSearch, cleanBuilds, getBuild, resolveGoal, resolveKnown, getRead, indexMap, listBuilds, makeMapLink, makePathLink, placeLinks, searchMap, shortHash, suggestPath, type RawMap } from "../src/map";
+import { b64d, b64e, chatgptFetch, chatgptSearch, cleanBuilds, getBuild, goesWith, resolveGoal, resolveKnown, getRead, indexMap, listBuilds, makeMapLink, makePathLink, placeLinks, searchMap, shortHash, suggestPath, type RawMap } from "../src/map";
 
 const raw = JSON.parse(readFileSync(new URL("../../map.json", import.meta.url), "utf8")) as RawMap;
 const ix = indexMap(raw);
@@ -240,4 +240,26 @@ describe("merged idea ids (idea_aliases)", () => {
   it("a build tagged with an old id counts for the merged idea", () => expect(ix.builds[0].covers).toEqual(["metrics"]));
   it("a goal given as an old id resolves", () => expect(resolveGoal(ix, "confusion-matrix").ideas).toEqual(["metrics"]));
   it("a known old id resolves", () => expect([...resolveKnown(ix, ["confusion-matrix"]).ideas]).toEqual(["metrics"]));
+});
+
+describe("goes with (optional neighbours)", () => {
+  it("suggest_path gives side reads as optional goes_with, never as steps of their own", () => {
+    const r = suggestPath(ix, "tds-finetune-guide");
+    const step = r.path.find((s) => s.id === "tds-finetune-guide")!;
+    expect(step.goes_with.some((g) => g.why === "side read")).toBe(true);
+    const sideIds = new Set(ix.items.filter((x) => x.role === "side").map((x) => x.id));
+    expect(step.goes_with.every((g) => !r.path.some((s) => s.id === g.id))).toBe(true);
+    expect(r.path.filter((s) => sideIds.has(s.id) && s.id !== "tds-finetune-guide").length).toBe(0);
+    expect(r.goes_with_note).toMatch(/not prerequisites/);
+  });
+  it("helpful ideas come as goes_with, not as needs", () => {
+    const r = getRead(ix, "x-karpathy-micrograd")!;
+    expect(r.needs_first.map((n) => n.idea)).not.toContain("derivative");
+    expect(r.goes_with.some((g) => g.why === "helps: Derivative")).toBe(true);
+  });
+  it("known ideas are not suggested again", () => {
+    const mg = ix.byId.get("x-karpathy-micrograd")!;
+    expect(goesWith(ix, mg).some((g) => g.why === "helps: Derivative")).toBe(true);
+    expect(goesWith(ix, mg, new Set(["derivative"])).some((g) => g.why === "helps: Derivative")).toBe(false);
+  });
 });

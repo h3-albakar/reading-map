@@ -1,0 +1,4 @@
+{
+ "comment": "Hosts (example.com, which also blocks its subdomains) or URL prefixes (example.com/some/path/) that the map hides, for links that arrive in shared paths or were added by hand. Map reads are never checked against this list.",
+ "blocked": []
+}

@@ -2,11 +2,11 @@
 // It mirrors the reading logic in the site's core.js (rank, focusPath, search, normUrl, the #do= ops cleaning).
 
 export interface Road { id: string; name: string; q?: string }
-export interface Idea { id: string; name: string; needs: string[] }
+export interface Idea { id: string; name: string; needs: string[]; helps?: string[] }
 export interface Item {
   id: string; title: string; author?: string; url: string; road: string;
   role: "stop" | "side" | "deep" | "extra"; order: number | null; kind: string;
-  covers?: string[]; needs?: string[]; why?: string; year?: number; venue?: string;
+  covers?: string[]; needs?: string[]; helps?: string[]; why?: string; year?: number; venue?: string;
 }
 /** A build is a coding checkpoint: build X yourself. `after` = reads it pairs with (do it after reading those). From the optional builds.json. */
 export interface Build {
@@ -198,8 +198,40 @@ export function getRead(ix: MapIndex, id: string) {
     unlocks: unlocksAlone.slice(0, 10).map(short),
     unlocks_note: "Reads whose only missing prerequisites are the ideas this read teaches.",
     also_helps: dependents.filter((x) => !unlocksAlone.includes(x)).slice(0, 5).map(short),
+    goes_with: goesWith(ix, r, new Set(), new Set(), 5),
     builds_after: buildsAfter(ix, r.id).map((b) => shortBuild(ix, b)),
   };
+}
+
+// ---------- goes with: optional neighbours, never prerequisites ----------
+/** Side reads that hang off a stop: same road, and they teach or need an idea the stop teaches. */
+function sideReads(ix: MapIndex, r: Item): Item[] {
+  if (r.role !== "stop") return [];
+  const own = new Set(r.covers || []);
+  const hangsOff = (x: Item) => [...(x.covers || []), ...(x.needs || [])].some((c) => own.has(c));
+  return ix.items.filter((x) => x.role === "side" && x.road === r.road && hangsOff(x)).sort((a, b) => rank(a) - rank(b));
+}
+
+/** Ideas a read's `helps` (and its ideas' `helps`) name: suggestions only. Skips what it teaches, needs or the person knows. */
+function helpIdeas(ix: MapIndex, r: Item, known: Set<string>): string[] {
+  const fromIdeas = (r.covers || []).flatMap((c) => ix.ideaById.get(c)?.helps || []);
+  const all = [...(r.helps || []), ...fromIdeas].map((x) => canonIdea(ix.raw, x));
+  const skip = new Set([...(r.covers || []), ...ownNeeds(r), ...known]);
+  return [...new Set(all)].filter((x) => !skip.has(x));
+}
+
+/** Optional reads beside a read: the best teacher of each helpful idea, then its side reads. `skip` = read ids to leave out. */
+export function goesWith(
+  ix: MapIndex, r: Item, known: Set<string> = new Set(), skip: Set<string> = new Set(), n = 3,
+) {
+  const out: { id: string; title: string; url: string; why: string }[] = [];
+  const taken = (x: Item) => x.id === r.id || skip.has(x.id) || out.some((o) => o.id === x.id);
+  const add = (x: Item | undefined, why: string) => {
+    if (x && !taken(x)) out.push({ id: x.id, title: x.title, url: x.url, why });
+  };
+  for (const idea of helpIdeas(ix, r, known)) add(bestTeacher(ix, idea, r.road), `helps: ${ix.ideaName(idea)}`);
+  for (const x of sideReads(ix, r)) add(x, "side read");
+  return out.slice(0, n);
 }
 
 // ---------- list_builds ----------
@@ -301,11 +333,14 @@ export function suggestPath(ix: MapIndex, goal: string, known: string[] = [], ma
   const gaps = full.filter((x): x is { gap: string } => "gap" in x).map((x) => ix.ideaName(x.gap));
   const cap = Math.max(1, Math.min(30, Math.floor(maxSteps) || 15));
   const seenIdeas = new Set(k.ideas);
+  const onPath = new Set(reads.map((r) => r.id));
   const path = reads.slice(0, cap).map((r, n) => {
     const fresh = (r.covers || []).filter((c) => !seenIdeas.has(c));
     (r.covers || []).forEach((c) => seenIdeas.add(c));
     const lead = ownNeeds(r).length ? `needs ${ownNeeds(r).slice(0, 3).map(ix.ideaName).join(", ")} first (earlier in this path or already known). ` : "";
-    return { step: n + 1, ...short(r), teaches: fresh.slice(0, 5).map(ix.ideaName), why: clip(`${lead}${r.why || ""}`, 220) };
+    const why = clip(`${lead}${r.why || ""}`, 220);
+    const step = { step: n + 1, ...short(r), teaches: fresh.slice(0, 5).map(ix.ideaName), why };
+    return { ...step, goes_with: goesWith(ix, r, k.ideas, onPath) };
   });
   if (reads.length > cap) note.push(`Showing the first ${cap} of ${reads.length} reads; ask for more or narrow the goal.`);
   if (k.unmatched.length) note.push(`Not recognised as map ideas or reads: ${k.unmatched.join("; ")}`);
@@ -313,6 +348,7 @@ export function suggestPath(ix: MapIndex, goal: string, known: string[] = [], ma
     goal: clip(goal, LIMITS.query),
     resolved: { roads: g.roads.map((r) => ix.roadById.get(r)!.name), ideas: g.ideas.map(ix.ideaName), known_ideas: k.ideas.size },
     path, gaps: [...new Set(gaps)], note: note.join(" ") || undefined,
+    goes_with_note: "goes_with on a step lists optional reads beside it (helpful ideas, side reads). They are suggestions, not prerequisites: never put them before the step as required.",
     next: "Pass the ids to make_path_link to share it, or make_map_link with a focus op to set the person's own map path.",
   };
 }

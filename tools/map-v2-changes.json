@@ -445,10 +445,6 @@
    "expectation-variance"
   ],
   [
-   "pca",
-   "vectors"
-  ],
-  [
    "pretraining",
    "language-model"
   ],
@@ -613,6 +609,10 @@
   [
    "pca",
    "eigenvectors"
+  ],
+  [
+   "pca",
+   "vectors"
   ],
   [
    "probabilistic-forecasts",
@@ -1005,6 +1005,18 @@
   "x-seeing-theory": "the whole site; its chapters are on the map as their own stops",
   "x-lilweng-wgan": "an article, was an extra, so GANs had no teacher"
  },
+ "soft_maths": [
+  [
+   "pca",
+   "vectors",
+   "the PCA reads show directions of spread with pictures; vector algebra helps but is not needed"
+  ],
+  [
+   "x-karpathy-micrograd",
+   "derivative",
+   "the video builds the derivative from scratch as a slope before using it"
+  ]
+ ],
  "counts": {
   "v1": {
    "roads": 14,
@@ -1014,8 +1026,8 @@
   "v2": {
    "roads": 15,
    "ideas": 206,
-   "hard_edges": 217,
-   "helpful_edges": 101,
+   "hard_edges": 216,
+   "helpful_edges": 102,
    "aliases": 11
   }
  }

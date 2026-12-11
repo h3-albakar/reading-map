@@ -286,11 +286,11 @@
    "name": "Principal component analysis (PCA)",
    "def": "Rotating data onto the few directions where it varies most.",
    "needs": [
-    "vectors",
     "expectation-variance"
    ],
    "helps": [
-    "eigenvectors"
+    "eigenvectors",
+    "vectors"
    ],
    "aliases": [
     "clustering-pca"
@@ -7829,10 +7829,11 @@
     "backprop",
     "autograd"
    ],
-   "needs": [
+   "needs": [],
+   "why": "Builds a small autograd engine and a neural net from nothing in two and a half hours.",
+   "helps": [
     "derivative"
-   ],
-   "why": "Builds a small autograd engine and a neural net from nothing in two and a half hours."
+   ]
   },
   {
    "id": "x-karpathy-micrograd-repo",

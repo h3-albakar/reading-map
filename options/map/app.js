@@ -8,6 +8,7 @@ import { qrSvg } from "../../qr.js";
 import { openSync } from "../../sync-ui.js";
 import { startSync } from "../../sync-run.js";
 import { takeCodeFromLink } from "../../sync-ui-code.js";
+import { hostOf, loadBlocked, isBlocked, isOffMap, guardPath } from "../../guards.js";
 import { bases, parseGh, repoPage, mapLink, fetchRepoPath, fetchStars, searchRepos, repoFiles, zipFiles, TOPIC, FILE } from "../../repo.js";
 
 const $ = s => document.querySelector(s);
@@ -19,6 +20,7 @@ function toast(m) { const t = document.createElement("div"); t.className = "toas
 const MAPF = /^[\w-]+\.json$/.test(new URLSearchParams(location.search).get("map") || "") ? new URLSearchParams(location.search).get("map") : "map.json";   // ?map=map-v2.json compares another map file in the repo root
 const RM = await loadMap(new URL("../../" + MAPF, import.meta.url).href);   // also reads builds.json next to it, if there is one
 const D = RM.data;
+const BLOCKED = await loadBlocked(new URL("../../blocked.json", import.meta.url).href);   // hosts and URL prefixes the map hides
 const GH = bases(location.search, location.hostname);   // ?ghbase= and ?ghapi= swap in fake GitHub hosts, on localhost only (tests)
 const stars = {};
 let mode = "atlas", foc = null, cardKey = "", cardFull = false;
@@ -142,9 +144,23 @@ function pairsHTML(it) {   // the builds that pair with a read, or the reads a b
   const ps = pairsOf(it); if (!ps.length) return "";
   return `<p class="by" style="display:block;margin:0 0 6px;font-size:13px">${isBuild(it) ? "Do it after reading" : "Build it after this"}:</p><div class="pairs">${ps.map(x => `<button class="chip${isBuild(x) ? " bq" : ""}" data-act="fly" data-id="${esc(x.id)}">${isBuild(x) ? '<i class="sq"></i>' : ""}${esc(trunc(x.title, 34))}</button>`).join("")}</div>`;
 }
+function openHTML(it) {   // the Open button, or a short note when the link's host is blocked
+  if (isOffMap(it) && isBlocked(it.url, BLOCKED)) return `<span class="tag">Link hidden: ${esc(hostOf(it.url))} is blocked on this map</span>`;
+  return `<a class="btn pri open" href="${esc(it.url)}" target="_blank" rel="noopener">${isBuild(it) ? "Build it" : "Open"}</a>`;
+}
+function offMapHTML(it) {   // a clear badge on a read that is not in map.json
+  if (!isOffMap(it)) return "";
+  return `<span class="tag off" title="Added by you or by a shared link; not checked by the map">not on the map · ${esc(hostOf(it.url))}</span>`;
+}
+function goesWithHTML(it) {   // optional reads beside this one: helpful ideas and side reads, never required first
+  const gw = RM.goesWith(it);
+  if (!gw.length) return "";
+  const chips = gw.map(g => `<button class="chip" data-act="fly" data-id="${esc(g.item.id)}" title="${esc(g.why)}">${esc(trunc(g.item.title, 34))}</button>`).join("");
+  return `<p class="by" style="display:block;margin:0 0 6px;font-size:13px">Goes with (optional, not needed first):</p><div class="pairs">${chips}</div>`;
+}
 function itemActs(it) {
   const st = RM.status(it), inP = inActivePath(it.id), ap = RM.paths.active();
-  return `<div class="acts"><a class="btn pri open" href="${esc(it.url)}" target="_blank" rel="noopener">${isBuild(it) ? "Build it" : "Open"}</a>
+  return `<div class="acts">${openHTML(it)}
     <button class="btn" data-act="tick" aria-pressed="${st === "done"}">${st === "done" ? "Undo done" : "Mark done"}</button>
     <button class="btn" data-act="addpath" aria-pressed="${inP}" title="${esc(ap ? ap.name : "Starts a new path")}">${inP ? "In my path ✓" : "Add to my path"}</button>
     ${mode === "atlas" ? '<button class="btn" data-act="focus">Focus</button>' : ""}
@@ -157,7 +173,7 @@ function cardHTML(v) {
     const bq = isBuild(it), meta = bq ? `${it.lang ? `<span class="tag">${esc(it.lang)}</span>` : ""}${it.repo ? `<a class="tag" href="https://github.com/${esc(it.repo)}" target="_blank" rel="noopener">${esc(it.repo)}</a>` : ""}` : "";
     return `<p class="eyebrow"><i class="${bq ? "sq" : ""}" style="--c:${col(it.road)}"></i>${esc((D.roadById[it.road] || {}).name || it.road)} · ${bq ? "build (code it yourself)" : esc(it.kind)}</p><h2>${esc(it.title)}</h2>
       ${it.author ? `<p class="by">${esc(it.author)}</p>` : ""}${it.why ? `<p class="why">${esc(it.why)}</p>` : ""}
-      <div class="meta"><span class="tag ${st === "ready" ? "ok" : ""}">${STAT[st]}</span>${meta}${u ? `<span class="tag">unlocks ${u}</span>` : ""}${st === "needs" ? `<span class="tag">first: ${esc(first.map(f => D.ideaName(f.idea)).slice(0, 2).join(", "))}</span>` : ""}${helps.length ? `<span class="tag" title="Helpful, not required">helps to know: ${esc(helps.map(f => D.ideaName(f.idea)).slice(0, 2).join(", "))}</span>` : ""}${hid}</div>${pairsHTML(it)}${itemActs(it)}${v.note ? `<p class="by" style="margin-top:8px;font-size:12.5px">${esc(v.note)}</p>` : ""}`;
+      <div class="meta"><span class="tag ${st === "ready" ? "ok" : ""}">${STAT[st]}</span>${offMapHTML(it)}${meta}${u ? `<span class="tag">unlocks ${u}</span>` : ""}${st === "needs" ? `<span class="tag">first: ${esc(first.map(f => D.ideaName(f.idea)).slice(0, 2).join(", "))}</span>` : ""}${helps.length ? `<span class="tag" title="Helpful, not required">helps to know: ${esc(helps.map(f => D.ideaName(f.idea)).slice(0, 2).join(", "))}</span>` : ""}${hid}</div>${goesWithHTML(it)}${pairsHTML(it)}${itemActs(it)}${v.note ? `<p class="by" style="margin-top:8px;font-size:12.5px">${esc(v.note)}</p>` : ""}`;
   }
   if (v.kind === "road") {
     const r = v.road, its = D.items.filter(i => i.road === r.id && (r.id === "mine" || i.role === "stop")), dn = its.filter(i => RM.isDone(i.id)).length, nx = nextRead();
@@ -327,7 +343,17 @@ function openShare(id) {
 }
 
 // ---------- an incoming path link: #path=... or ?path=gh:owner/repo ----------
-function checkIncoming() { const p = RM.pendingPath(); if (p) { incoming = p; showBanner(); } }
+function checkIncoming() { const p = RM.pendingPath(); if (p) { incoming = guardPath(p, BLOCKED); showBanner(); } }
+function offMapListHTML(p) {   // the links in a shared path that are not on the map, each with its host, shown before anything is saved
+  if (!p.links.length) return "";
+  const rows = p.links.slice(0, 8).map(l => `<li>${esc(trunc(l[1] || hostOf(l[0]), 60))} <span class="tag off">not on the map · ${esc(hostOf(l[0]))}</span></li>`).join("");
+  const more = p.links.length > 8 ? `<li>and ${p.links.length - 8} more</li>` : "";
+  return `<ul class="mut offlist">${rows}${more}</ul>`;
+}
+function blockedNoteHTML(p) {
+  if (!p.blocked) return "";
+  return `<div class="mut">${plural(p.blocked, "link")} hidden: ${p.blocked === 1 ? "its host is" : "their hosts are"} blocked on this map.</div>`;
+}
 const starTxt = slug => (stars[slug] == null ? "" : ` · ★ ${stars[slug]}`);
 function showBanner() {
   const p = incoming, el = $("#banner"); if (!p) { el.hidden = true; return; }
@@ -338,7 +364,7 @@ function showBanner() {
   const reads = p.items.length + p.links.length, cps = p.checkpoints.length;
   el.innerHTML = `<div><b>Path: ${esc(p.name)}</b> (${plural(reads, "read")}${cps ? `, ${plural(cps, "checkpoint")}` : ""})${p.by ? ` by ${esc(p.by)}` : ""}</div>
     ${p.repo ? `<div class="mut">From GitHub: <a href="${esc(repoPage(parseGh(p.repo) || { slug: p.repo }))}" target="_blank" rel="noopener">${esc(p.repo)}</a>${starTxt(p.repo)} <a class="btn sm" href="${esc(repoPage(parseGh(p.repo) || { slug: p.repo }))}" target="_blank" rel="noopener">★ Star on GitHub</a></div>` : ""}
-    ${p.note ? `<div class="mut">${esc(p.note)}</div>` : ""}${p.unknown.length ? `<div class="mut">${plural(p.unknown.length, "read")} in this link ${p.unknown.length === 1 ? "is" : "are"} not on this map and ${p.unknown.length === 1 ? "was" : "were"} skipped.</div>` : ""}
+    ${p.note ? `<div class="mut">${esc(p.note)}</div>` : ""}${offMapListHTML(p)}${blockedNoteHTML(p)}${p.unknown.length ? `<div class="mut">${plural(p.unknown.length, "read")} in this link ${p.unknown.length === 1 ? "is" : "are"} not on this map and ${p.unknown.length === 1 ? "was" : "were"} skipped.</div>` : ""}
     <div class="acts"><button class="btn pri" data-f ${p.count ? "" : "disabled"}>Follow</button><button class="btn" data-c ${p.count ? "" : "disabled"}>Make my copy</button><button class="btn" data-x>Close</button></div>`;
 }
 $("#banner").onclick = e => {
@@ -357,7 +383,7 @@ async function openRepoPath(spec) {
   try {
     const p = RM.parsePathObj(await fetchRepoPath(ref, { b: GH }));
     if (!p) throw new Error(`The path in ${ref.slug} has nothing that is on this map.`);
-    p.repo = ref.slug; RM.offerPath(p); incoming = p;
+    p.repo = ref.slug; RM.offerPath(p); incoming = guardPath(p, BLOCKED);
   } catch (e) { incoming = { error: e.message, ref }; }
   showBanner();
   fetchStars(ref, { b: GH }).then(n => { if (n != null) { stars[ref.slug] = n; if (incoming && !incoming.loading && !incoming.error) showBanner(); } });

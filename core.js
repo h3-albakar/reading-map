@@ -123,6 +123,25 @@ function makeRM(map, buildsRaw) {
     const ids = [...new Set([...(r.helps || []), ...(r.covers || []).flatMap(x => (ideaById[x] || {}).helps || [])].map(canon))];
     return ids.filter(x => !c.has(x) && !miss.has(x) && !own.has(x)).map(idea => ({ idea, teacher: bestTeacher(idea, r.road) || null }));
   }
+  function sideReads(r) {   // side reads that hang off a stop: same road, and they teach or need an idea the stop teaches
+    if (r.role !== "stop") return [];
+    const own = new Set(r.covers || []);
+    const hangsOff = x => [...(x.covers || []), ...(x.needs || [])].some(c => own.has(c));
+    return reads.filter(x => x.role === "side" && x.road === r.road && hangsOff(x)).sort((a, b) => rank(a) - rank(b));
+  }
+  function goesWith(r, n = 4) {   // optional reads beside a read, never gates: teachers of its `helps` ideas, then its side reads
+    const out = [];
+    for (const h of helpsFirst(r)) {
+      if (h.teacher && h.teacher.id !== r.id) out.push({ item: h.teacher, why: "helps: " + ideaName(h.idea) });
+    }
+    for (const x of sideReads(r)) out.push({ item: x, why: "side read" });
+    const kept = [];
+    for (const g of out) {
+      const dup = kept.some(k => k.item.id === g.item.id);
+      if (!dup && !S.done[g.item.id]) kept.push(g);
+    }
+    return kept.slice(0, n);
+  }
   function unlocks(r) {   // how many not-done reads become ready once this one is done
     if (S.done[r.id]) return 0;
     const c = new Set(covered()); (reads.includes(r) ? r.covers || [] : []).forEach(x => c.add(x));
@@ -545,7 +564,7 @@ function makeRM(map, buildsRaw) {
   return {
     data, KEY, progress,
     isDone: progress.isDone, tick: progress.tick, skip: progress.skip, doneCount: progress.doneCount, state: progress.state,
-    addLink, removeLink, status, missing, readFirst, helpsFirst, unlocks, nextUp, focusPath, pathIds, search,
+    addLink, removeLink, status, missing, readFirst, helpsFirst, goesWith, unlocks, nextUp, focusPath, pathIds, search,
     syncLink, takeHash, keepHash, exportFile, importFile, merge,
     applyOps, parseOps, pendingOps, clearPending, parseLinks, normUrl, isEmpty,
     paths, addPath, pathLink, pathObject, parsePath, parsePathObj, offerPath, pendingPath, clearPendingPath, addCheckpoint, buildsAfter, listBuilds,

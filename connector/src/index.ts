@@ -99,7 +99,7 @@ function createServer(env: Env) {
 
   server.registerTool("suggest_path", {
     title: "Suggest a reading path",
-    description: "Given a goal in plain words (e.g. 'understand gradient boosting'), or a road, idea or read id, returns an ordered basics-first list of reads with a one-line why each, plus gaps (ideas with no read on the map). Pass `known` (read ids, idea ids or idea names the person already has) to skip those parts, or `code` (their sync code, only if they gave it) to skip what their saved progress says they have read.",
+    description: "Given a goal in plain words (e.g. 'understand gradient boosting'), or a road, idea or read id, returns an ordered basics-first list of reads with a one-line why each, plus gaps (ideas with no read on the map). A step's goes_with lists optional reads beside it (helpful ideas, side reads): suggestions, never prerequisites. Pass `known` (read ids, idea ids or idea names the person already has) to skip those parts, or `code` (their sync code, only if they gave it) to skip what their saved progress says they have read.",
     inputSchema: z.object({
       goal: z.string().min(1).max(LIMITS.query),
       code: codeInput.optional(),

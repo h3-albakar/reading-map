@@ -70,3 +70,13 @@ test("v2 focus paths on every road and the five goals have no unmet hard needs",
   const goals = [...V2.roads.map(r => [r.id]), ["gradient-boosting"], ["transformer", "attention"], ["conformal-prediction"], ["fc"], ["containers", "web-frameworks", "model-serving"]];
   for (const g of goals) assert.deepEqual(violations(RM.focusPath(g)), [], g.join(","));
 });
+
+test("soft maths: PCA no longer needs vectors, and its path does not ask for them", async () => {
+  const pca = V2.ideas.find(i => i.id === "pca");
+  assert.ok(!pca.needs.includes("vectors") && pca.helps.includes("vectors"));
+  const RM = await fresh(), path = RM.focusPath(["pca"]).filter(x => x.id);
+  assert.ok(path.every(r => !(r.covers || []).every(c => c === "vectors")));
+  const log = read("tools/map-v2-changes.json").soft_maths;
+  assert.deepEqual(log.map(x => x.slice(0, 2)), [["pca", "vectors"], ["x-karpathy-micrograd", "derivative"]]);
+  assert.ok(log.every(x => x[2].length > 10));
+});

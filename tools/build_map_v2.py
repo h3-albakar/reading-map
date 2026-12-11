@@ -372,6 +372,22 @@ ITEM_EDITS = {
     "x-lilweng-wgan": dict(role="side", why="an article, was an extra, so GANs had no teacher"),
 }
 
+# ---------------------------------------------------------------- soft maths
+# (idea or item id, maths need) -> reason. A maths need stays hard only when the read cannot be followed without it.
+# Kept hard: backprop -> chain-rule (backprop is the chain rule), lora -> low-rank (the paper is about a low-rank update).
+SOFT_MATHS = {
+    ("pca", "vectors"): "the PCA reads show directions of spread with pictures; vector algebra helps but is not needed",
+    ("x-karpathy-micrograd", "derivative"): "the video builds the derivative from scratch as a slope before using it",
+}
+
+
+def soften(entry, key):
+    """Move each SOFT_MATHS need of this idea or item from needs to helps."""
+    for target, need in SOFT_MATHS:
+        if target == key and need in entry["needs"]:
+            entry["needs"].remove(need)
+            entry.setdefault("helps", []).append(need)
+
 
 def reduce_hard(ideas):
     """Transitive reduction of needs. Returns the dropped (idea, need) pairs."""
@@ -404,6 +420,7 @@ def main():
     ideas = {}
     for i, (name, d, needs, helps) in IDEAS.items():
         ideas[i] = {"id": i, "name": name, "def": d, "needs": list(needs), "helps": list(helps)}
+        soften(ideas[i], i)
     for old, (new, _) in ALIASES.items():
         ideas[new].setdefault("aliases", []).append(old)
     for v in ideas.values():
@@ -439,6 +456,7 @@ def main():
         for k, val in e.items():
             if k != "why":
                 o[k] = val
+        soften(o, it["id"])
         if not o.get("helps"):
             o.pop("helps", None)
         items.append(o)
@@ -463,6 +481,7 @@ def main():
         "new_ideas": sorted(set(ideas) - set(v1_ids)),
         "renamed": sorted((i, v1_by[i]["name"], ideas[i]["name"]) for i in ideas if i in v1_by and v1_by[i]["name"] != ideas[i]["name"]),
         "item_edits": {k: v["why"] for k, v in ITEM_EDITS.items()},
+        "soft_maths": sorted([a, b, why] for (a, b), why in SOFT_MATHS.items()),
         "counts": {"v1": {"roads": len(V1["roads"]), "ideas": len(V1["ideas"]), "hard_edges": len(edges_v1)},
                    "v2": {"roads": len(roads), "ideas": len(ideas), "hard_edges": len(edges_v2), "helpful_edges": len(helps_v2), "aliases": len(canon)}},
     }
