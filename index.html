@@ -1,144 +1,58 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Reading map: classical ML</title>
-<meta name="description" content="Saved articles turned into a road: trees, forests and boosting, basics first, from writers worth reading whole.">
-<style>
-:root{--bg:#fafafa;--fg:#1d1d1f;--mut:#65656b;--card:#fff;--line:#e2e2e7;--acc:#0a66c2;--p-trees:#2447D6;--p-boost:#6D3BD1;--p-elsewhere:#5B667A}
-@media (prefers-color-scheme:dark){:root{--bg:#131315;--fg:#ececee;--mut:#9d9da6;--card:#1c1c1f;--line:#34343a;--acc:#6aa9ff;--p-trees:#8AA5FF;--p-boost:#B79CFF;--p-elsewhere:#A3AEC2}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:720px;margin:0 auto;padding:28px 16px 60px}
-h1{font:700 1.9rem/1.15 ui-serif,Georgia,serif;margin:0 0 .3em}
-.lead{color:var(--mut);margin:0 0 1em}
-a{color:var(--acc)}
-.roads{position:sticky;top:0;z-index:5;display:flex;gap:8px;margin:18px -16px 0;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto}
-.roads button{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:99px;border:2px solid var(--pc);background:transparent;color:var(--fg);font:inherit;font-weight:600;cursor:pointer}
-.roads button[aria-pressed=true]{background:var(--pc);color:var(--bg)}
-.region{margin:16px -16px 6px;padding:14px 16px 10px;border-top:4px solid var(--pc);background:linear-gradient(color-mix(in srgb,var(--pc) 10%,transparent),transparent)}
-.region h2{margin:0;font:700 1.35rem ui-serif,Georgia,serif}
-.region p{margin:.2em 0 0;color:var(--mut);font-size:.93rem}
-.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--mut);margin-top:8px!important}
-.key i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2.5px solid var(--pc);margin-right:5px;vertical-align:-1px;background:var(--card)}
-.key i.sd{width:9px;height:9px}.key i.bd{border-radius:2px;transform:rotate(45deg) scale(.85)}.key i.dp{border-style:double;border-width:4px}
-.key i.ba{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--mut)}
-/* The trail: a line down the left, one node per stop. */
-.trail{list-style:none;margin:0;padding:0}
-.stop{position:relative;padding:10px 0 10px 58px;min-height:64px}
-.stop::before{content:"";position:absolute;left:22px;top:0;bottom:0;width:5px;border-radius:3px;background:var(--pc);opacity:.28}
-.stop:first-child::before{top:26px}.stop:last-child::before{bottom:calc(100% - 26px)}
-.node{position:absolute;left:14px;top:16px;width:21px;height:21px;border-radius:50%;border:3px solid var(--pc);background:var(--card)}
-.stop.side{padding-left:84px}
-.stop.side .node{left:46px;top:19px;width:15px;height:15px}
-.stop.side::after{content:"";position:absolute;left:27px;top:26px;width:19px;border-top:2.5px dotted var(--pc)}
-.stop.build .node{border-radius:3px;transform:rotate(45deg) scale(.9)}
-.stop.deep .node{border-style:double;border-width:5px}
-.stop.after .node{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--after,var(--mut))}
-details>summary{list-style:none;cursor:pointer;min-height:44px}
-details>summary::-webkit-details-marker{display:none}
-.t{display:block;font-weight:650;line-height:1.3}
-.stop.side .t{font-weight:550;font-size:.93rem}
-.m{display:block;font:500 .75rem/1.45 ui-monospace,Menlo,monospace;color:var(--mut);margin-top:2px}
-.m .ba{color:var(--fg)}
-.body{margin:8px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.93rem}
-.body p{margin:0 0 .5em}
-.mut{color:var(--mut)}
-.body .go{display:inline-block;margin-top:2px;font-weight:600}
-.body .pre a{font-weight:500}
-details[open] .m::after{content:" ▴"}details:not([open]) .m::after{content:" ▾"}
-.about{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--mut);font-size:.9rem}
-.about h3{color:var(--fg);font-size:1rem;margin:0 0 .3em}
-</style></head>
-<body><main>
-<h1>Reading map: classical ML</h1>
-<p class="lead">I kept saving "what you should read" posts and never opening them again. So the saved links became roads on a map: one subject per road, basics first, each stop one whole article by a writer worth reading. This is the classical ML part: trees, forests, then boosting.</p>
-<nav class="roads" id="roads" aria-label="Roads"></nav>
-<section id="road" aria-live="polite"></section>
-<div class="about">
-  <h3>How the map works</h3>
-  <p>Each read lists the ideas it teaches and the ideas it assumes. Order on a road comes from that: a read sits after the reads that teach what it needs. When what it needs is taught on another road, or off this map, the stop gets a ring and says which read to do first. Side stops go deeper on the stop above them and are optional. Diamonds are build-it-yourself stops, with a guide. The last stops on a road are the original papers, for when you want the source.</p>
-  <p>Want your own road from your own saved links? The <a href="README.md">README</a> explains the idea and <a href="skill/build-a-road/SKILL.md">the skill file</a> is the recipe.</p>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reading map</title>
+<meta name="claude:search" content="An interactive map of free articles, videos, courses and build-it-yourself coding projects for learning machine learning, data and web basics, laid out as roads with prerequisites. You zoom from an overview of all roads into one read, see what it needs and unlocks, tick reads done, add your own links and build a path. Looks like a fluid metro or knowledge graph.">
+<link rel="stylesheet" href="options/map/style.css">
+</head><body>
+<div class="app" id="app" data-mode="atlas">
+  <header class="top">
+    <div class="sr">
+      <input type="search" id="q" placeholder="Search a read, person, idea or road" aria-label="Search" autocomplete="off" enterkeyhint="search">
+      <button class="btn" id="add" aria-label="Add links">+ Link</button>
+      <button class="btn" id="paths" aria-label="My paths">Paths</button>
+    </div>
+    <div class="res" id="res" hidden role="listbox"></div>
+    <div class="ctl" id="ctl">
+      <button class="btn sm" id="ov" hidden>&lsaquo; Overview</button>
+      <button class="btn sm pri" id="next">Next read</button>
+      <button class="btn sm" id="fbtn" aria-expanded="false" aria-controls="flt">Filters</button>
+      <button class="btn sm" id="path" aria-pressed="false" hidden>Path to here</button>
+      <button class="btn sm" id="depth" aria-pressed="false" hidden>Depth 1</button>
+    </div>
+    <div class="flt" id="flt" hidden>
+      <div class="lbl">Roads</div><div class="chips" id="froads"></div>
+      <div class="lbl">Format</div><div class="chips" id="fkinds"></div>
+      <div class="lbl">Status</div><div class="chips" id="fstat"></div>
+    </div>
+  </header>
+  <div class="banner" id="banner" hidden></div>
+  <div class="strip" id="strip" hidden></div>
+  <main id="stage">
+    <div id="atlas" class="view on"></div>
+    <div id="local" class="view"></div>
+  </main>
+  <aside class="card" id="card" aria-live="polite" hidden></aside>
 </div>
-</main>
-<script src="map.js"></script>
-<script>
-const M = window.MAP;
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
 
-// Every read with the road it sits on ("elsewhere" for off-map reads), in map order.
-const all = [];
-M.roads.forEach(road => road.stops.forEach(s => s.id && all.push({...s, road: road.id})));
-M.elsewhere.forEach(s => all.push({...s, road: "elsewhere"}));
-const roadName = id => id === "elsewhere" ? "off this map" : M.roads.find(r => r.id === id).name;
+<dialog id="dlg-add"><div class="dlg">
+  <h3>Add links</h3>
+  <p class="mut">Paste a post, a list or a few URLs. Each link found gets a row. They appear under My saved links.</p>
+  <textarea id="bulk" placeholder="https://" rows="4"></textarea>
+  <div id="parsed"></div>
+  <div class="acts"><button class="btn pri" id="add-done">Done</button></div>
+</div></dialog>
 
-// "Reads better after": an idea this stop needs that no earlier stop on its own road teaches.
-// Point at the first read anywhere on the map that teaches it.
-function betterAfter(road, i) {
-  const s = road.stops[i], before = new Set(road.stops.slice(0, i).flatMap(x => x.covers || []));
-  const out = [];
-  for (const idea of s.needs || []) {
-    if (before.has(idea)) continue;
-    const teaches = r => r.id !== s.id && (r.covers || []).includes(idea);
-    const from = all.find(r => teaches(r) && r.road !== road.id) || all.find(teaches);  // another road first, else later on this one
-    if (from && !out.some(o => o.from.id === from.id)) out.push({idea, from});
-    else if (from) out.find(o => o.from.id === from.id).idea += ", " + idea;
-  }
-  return out;
-}
+<dialog id="dlg-paths"><div class="dlg">
+  <h3>My paths</h3>
+  <div class="acts" style="margin:0 0 8px"><button class="btn" id="browse">Browse shared paths</button></div>
+  <div class="ptabs" id="ptabs"></div>
+  <div id="pbody"></div>
+</div></dialog>
 
-let current = M.roads[0];
-function drawRoads() {
-  document.getElementById("roads").innerHTML = M.roads.map(r =>
-    `<button type="button" aria-pressed="${r === current}" data-road="${r.id}" style="--pc:var(--p-${r.id})">${esc(r.name)}</button>`).join("");
-}
+<dialog id="dlg-share"><div class="dlg" id="share"></div></dialog>
+<dialog id="dlg-repo"><div class="dlg" id="repo"></div></dialog>
+<dialog id="dlg-gallery"><div class="dlg" id="gallery"></div></dialog>
 
-function stopHtml(road, s, i) {
-  if (s.build) return `<li class="stop build"><span class="node"></span><details><summary><span class="t">Build it: ${esc(s.title)}</span>
-    <span class="m">optional · type it yourself as you read</span></summary>
-    <div class="body">${s.guides.map(g => `<p>Guide: <a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title)}</a>, ${esc(g.author)}</p>`).join("")}</div></details></li>`;
-  const ba = betterAfter(road, i);
-  const firstOther = ba[0] && ba[0].from.road;
-  const meta = [s.side ? "goes deeper, optional" : "", s.deep ? "the original" : "", s.kind, host(s.url)].filter(Boolean).join(" · ");
-  const pre = ba.map(b => `<p class="pre">Reads better after <a href="#${esc(b.from.id)}" data-jump="${esc(b.from.id)}">${esc(b.from.title)}</a> (${esc(roadName(b.from.road))}), for ${esc(b.idea.split(", ").map(x => M.ideas[x] || x).join(", "))}.</p>`).join("");
-  return `<li class="stop${s.side ? " side" : ""}${s.deep ? " deep" : ""}${ba.length ? " after" : ""}" id="${esc(s.id)}"${firstOther ? ` style="--after:var(--p-${firstOther})"` : ""}>
-    <span class="node"></span><details><summary><span class="t">${esc(s.title)}</span>
-    <span class="m">${ba.length ? `<span class="ba">better after ${esc(ba[0].from.title)}</span> · ` : ""}${esc(meta)}</span></summary>
-    <div class="body"><p>${esc(s.why)}</p><p class="mut">${esc(s.author)}</p>${pre}
-    <a class="go" href="${esc(s.url)}" target="_blank" rel="noopener">Open the article →</a></div></details></li>`;
-}
-
-function drawRoad() {
-  const r = current;
-  document.getElementById("road").innerHTML = `<div class="region" style="--pc:var(--p-${r.id})"><h2>${esc(r.name)}</h2><p>${esc(r.q)}</p>
-    <p class="key"><span><i></i>stop</span><span><i class="sd"></i>side stop, optional</span><span><i class="bd"></i>build it</span><span><i class="dp"></i>the original paper</span><span><i class="ba"></i>reads better after another</span></p></div>
-    <ol class="trail" style="--pc:var(--p-${r.id})">${r.stops.map((s, i) => stopHtml(r, s, i)).join("")}</ol>
-    ${r === M.roads[M.roads.length - 1] ? offMap() : ""}`;
-}
-
-// Reads this map leans on that sit on no road here.
-function offMap() {
-  return `<div class="region" style="--pc:var(--p-elsewhere)"><h2>Off this map</h2><p>Stops above build on these. They belong on a linear-models road that is not public yet.</p></div>
-    <ol class="trail" style="--pc:var(--p-elsewhere)">${M.elsewhere.map(s => `<li class="stop" id="${esc(s.id)}"><span class="node"></span><details><summary><span class="t">${esc(s.title)}</span>
-    <span class="m">${esc(s.kind)} · ${esc(host(s.url))}</span></summary><div class="body"><p>${esc(s.why)}</p><p class="mut">${esc(s.author)}</p>
-    <a class="go" href="${esc(s.url)}" target="_blank" rel="noopener">Open the article →</a></div></details></li>`).join("")}</ol>`;
-}
-
-function jump(id) {
-  const r = all.find(x => x.id === id);
-  if (!r) return;
-  if (r.road !== "elsewhere" && r.road !== current.id) { current = M.roads.find(x => x.id === r.road); drawRoads(); drawRoad(); }
-  if (r.road === "elsewhere" && current !== M.roads[M.roads.length - 1]) { current = M.roads[M.roads.length - 1]; drawRoads(); drawRoad(); }
-  const el = document.getElementById(id);
-  el.querySelector("details").open = true;
-  el.scrollIntoView({behavior: "smooth", block: "center"});
-}
-
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-road]");
-  if (b) { current = M.roads.find(r => r.id === b.dataset.road); drawRoads(); drawRoad(); return; }
-  const j = e.target.closest("[data-jump]");
-  if (j) { e.preventDefault(); jump(j.dataset.jump); }
-});
-drawRoads(); drawRoad();
-</script>
+<script type="module" src="options/map/app.js"></script>
 </body></html>

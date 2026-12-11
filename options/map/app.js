@@ -13,7 +13,7 @@ const trunc = (s, n) => (s = String(s ?? "")).length > n ? s.slice(0, n - 1) + "
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 function toast(m) { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2800); }
 
-const RM = await loadMap("../../map.json");   // also reads builds.json next to it, if there is one
+const RM = await loadMap(new URL("../../map.json", import.meta.url).href);   // also reads builds.json next to it, if there is one
 const D = RM.data;
 const GH = bases(location.search, location.hostname);   // ?ghbase= and ?ghapi= swap in fake GitHub hosts, on localhost only (tests)
 const stars = {};
@@ -397,7 +397,7 @@ async function openGallery() {
   $("#gopenb").onclick = () => openRepoPath($("#gopen").value);
   $("#gopen").onkeydown = e => { if (e.key === "Enter") openRepoPath($("#gopen").value); };
   if (!$("#dlg-gallery").open) $("#dlg-gallery").showModal();
-  if (featured === null) { try { const r = await fetch("featured.json"); featured = r.ok ? await r.json() : []; } catch (e) { featured = []; } if (!Array.isArray(featured)) featured = []; }
+  if (featured === null) { try { const r = await fetch(new URL("featured.json", import.meta.url)); featured = r.ok ? await r.json() : []; } catch (e) { featured = []; } if (!Array.isArray(featured)) featured = []; }
   const r = await searchRepos({ b: GH }), box = $("#glist"); if (!box) return;
   const rows = [], seen = new Set();
   for (const f of featured) { const ref = parseGh(f && f.repo); if (!ref || seen.has(ref.slug)) continue; seen.add(ref.slug); const hit = r.ok && r.repos.find(x => x.slug.toLowerCase() === ref.slug.toLowerCase()); rows.push({ slug: ref.slug, owner: ref.owner, name: ref.repo, stars: hit ? hit.stars : null, description: (f.description || (hit && hit.description) || ""), featured: true }); }
