@@ -290,9 +290,10 @@ export function focusPath(ix: MapIndex, goalRoads: string[], goalIdeas: string[]
   return path;
 }
 
-export function suggestPath(ix: MapIndex, goal: string, known: string[] = [], maxSteps = 15) {
+export function suggestPath(ix: MapIndex, goal: string, known: string[] = [], maxSteps = 15, knownIdeas: Set<string> = new Set()) {
   const g = resolveGoal(ix, goal);
   const k = resolveKnown(ix, known);
+  for (const idea of knownIdeas) k.ideas.add(idea); // ideas from saved progress (a sync code)
   const note: string[] = [];
   if (!g.roads.length && !g.ideas.length) return { goal: clip(goal, LIMITS.query), path: [], gaps: [], note: "Nothing on the map matched this goal. Try search_map with other words." };
   const full = focusPath(ix, g.roads, g.ideas, k.ideas);

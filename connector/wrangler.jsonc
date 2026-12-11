@@ -7,5 +7,15 @@
   "vars": {
     "MAP_URL": "https://h3-albakar.github.io/reading-map/map.json",
     "SITE_URL": "https://h3-albakar.github.io/reading-map/"
-  }
+  },
+  // Sync storage: progress saved under a sync code (key = SHA-256 of the code, 180-day expiry).
+  // Create it once with `npx wrangler kv namespace create SYNC` and paste the id it prints here,
+  // replacing PASTE_KV_NAMESPACE_ID_HERE. Without a real id, `wrangler deploy` fails.
+  "kv_namespaces": [
+    { "binding": "SYNC", "id": "PASTE_KV_NAMESPACE_ID_HERE" }
+  ],
+  // Per-IP limit on /sync: 60 requests a minute (Workers rate limiting binding; namespace_id is any number you pick).
+  "ratelimits": [
+    { "name": "SYNC_LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }
+  ]
 }

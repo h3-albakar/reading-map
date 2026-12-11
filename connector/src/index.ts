@@ -1,16 +1,18 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
+import { handleSync, type SyncEnv } from "./sync-http";
+import { codeInput, progressFor, registerSyncTools } from "./sync-tools";
 import { LIMITS, chatgptFetch, chatgptSearch, getBuild, getRead, indexMap, listBuilds, makeMapLink, makePathLink, placeLinks, searchMap, suggestPath, type MapIndex, type RawMap } from "./map";
 
-interface Env { MAP_URL?: string; SITE_URL?: string; BUILDS_URL?: string }
+interface Env extends SyncEnv { MAP_URL?: string; SITE_URL?: string; BUILDS_URL?: string }
 
 const DEFAULT_MAP_URL = "https://h3-albakar.github.io/reading-map/map.json";
 const DEFAULT_SITE = "https://h3-albakar.github.io/reading-map/";
 const TTL_MS = 10 * 60 * 1000;
 const MAX_MAP_BYTES = 5_000_000;
 
-// In-memory cache per isolate. Holds only the public map, never anything about a user.
+// In-memory cache per isolate. Holds only the public map, never anything about a user (saved progress lives in KV, see sync-store.ts).
 let cache: { key: string; at: number; ix: MapIndex } | null = null;
 
 async function loadIndex(env: Env): Promise<MapIndex> {
@@ -61,8 +63,11 @@ function createServer(env: Env) {
     { name: "reading-map", version: "1.0.0" },
     {
       instructions:
-        "Helps someone use a public reading map (roads of subjects, ideas, and reads). Stores nothing about the person. " +
-        "To change their map or share a path, build a link with make_map_link or make_path_link and hand it over; the person opens it and confirms. " +
+        "Helps someone use a public reading map (roads of subjects, ideas, and reads). " +
+        "Their progress lives in their browser. To change their map or share a path, build a link with make_map_link or make_path_link and hand it over; the person opens it and confirms. " +
+        "The map's Sync button can give them a sync code (4 words and 2 digits). Only if they share that code with you, you can read their progress with get_my_progress, " +
+        "save changes straight to it with save_my_progress (after they agree to the change), and pass it to suggest_path to skip what they have read. " +
+        "Never ask for a code more than once unprompted; if they would rather not use one, the map's 'Send to my phone' link carries progress to another device with nothing stored. " +
         "Use only ids that tools returned. Never invent urls.",
     },
   );
@@ -94,14 +99,21 @@ function createServer(env: Env) {
 
   server.registerTool("suggest_path", {
     title: "Suggest a reading path",
-    description: "Given a goal in plain words (e.g. 'understand gradient boosting'), or a road, idea or read id, returns an ordered basics-first list of reads with a one-line why each, plus gaps (ideas with no read on the map). Pass `known` (read ids, idea ids or idea names the person already has) to skip those parts.",
+    description: "Given a goal in plain words (e.g. 'understand gradient boosting'), or a road, idea or read id, returns an ordered basics-first list of reads with a one-line why each, plus gaps (ideas with no read on the map). Pass `known` (read ids, idea ids or idea names the person already has) to skip those parts, or `code` (their sync code, only if they gave it) to skip what their saved progress says they have read.",
     inputSchema: z.object({
       goal: z.string().min(1).max(LIMITS.query),
+      code: codeInput.optional(),
       known: z.array(z.string().max(LIMITS.text)).max(LIMITS.items).optional(),
       max_steps: z.number().int().min(1).max(30).optional().describe("Default 15"),
     }),
     annotations: RO,
-  }, withIx((ix, a: { goal: string; known?: string[]; max_steps?: number }) => suggestPath(ix, a.goal, a.known || [], a.max_steps ?? 15)));
+  }, async (a: { goal: string; known?: string[]; max_steps?: number; code?: string }) => {
+    try {
+      const ix = await loadIndex(env);
+      const knownIdeas = a.code ? await progressFor(env, ix, a.code) : new Set<string>();
+      return ok(suggestPath(ix, a.goal, a.known || [], a.max_steps ?? 15, knownIdeas));
+    } catch (e) { return fail(e instanceof Error ? e.message : "failed"); }
+  });
 
   server.registerTool("place_links", {
     title: "Place links on the map",
@@ -137,6 +149,8 @@ function createServer(env: Env) {
     annotations: RO,
   }, withIx((ix, a: { name: string; items: string[]; links?: unknown[]; checkpoints?: { after: string; title?: string; url?: string; build?: string }[]; note?: string; by?: string }) => makePathLink(ix, a)));
 
+  registerSyncTools(server, env, () => loadIndex(env), opSchema);
+
   // ChatGPT deep research / company knowledge expect these two exact tools (OpenAI MCP docs).
   server.registerTool("search", {
     title: "Search (ChatGPT compatibility)",
@@ -158,8 +172,10 @@ function createServer(env: Env) {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
+    const sync = /^\/sync\/([^/]+)$/.exec(url.pathname);
+    if (sync) return handleSync(request, env, sync[1]);
     if (url.pathname === "/" || url.pathname === "/health") {
-      return new Response(JSON.stringify({ name: "reading-map-mcp", mcp: "/mcp", stores: "nothing" }), { headers: { "content-type": "application/json", "access-control-allow-origin": "*" } });
+      return new Response(JSON.stringify({ name: "reading-map-mcp", mcp: "/mcp", stores: "only progress saved under a sync code (SHA-256 of the code as key, 180-day expiry)" }), { headers: { "content-type": "application/json", "access-control-allow-origin": "*" } });
     }
     return createMcpHandler(() => createServer(env), { route: "/mcp" })(request, env, ctx);
   },

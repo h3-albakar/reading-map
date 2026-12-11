@@ -5,6 +5,9 @@ import { mountLocalGraph, findThings } from "../../graph-local.js";
 import { mountAtlas } from "../../graph-atlas.js";
 import { initSharing, renderParsed } from "../../share-ui.js";
 import { qrSvg } from "../../qr.js";
+import { openSync } from "../../sync-ui.js";
+import { startSync } from "../../sync-run.js";
+import { takeCodeFromLink } from "../../sync-ui-code.js";
 import { bases, parseGh, repoPage, mapLink, fetchRepoPath, fetchStars, searchRepos, repoFiles, zipFiles, TOPIC, FILE } from "../../repo.js";
 
 const $ = s => document.querySelector(s);
@@ -24,7 +27,9 @@ let shown = null, shownSig = "", shownDirty = false, incoming = null, A, L;
 const filters = { roads: [], kinds: [], status: [] };
 
 // ---------- mounting ----------
-initSharing(RM, { toast, onFocus: f => { if (f && f.roads && f.roads[0]) { setMode("atlas"); A.expandRoad(f.roads[0]); } } });
+const linkCode = takeCodeFromLink();   // a "#code=" sync link; read it before initSharing rewrites the hash
+const showFocus = f => { if (f && f.roads && f.roads[0]) { setMode("atlas"); A.expandRoad(f.roads[0]); } };
+initSharing(RM, { toast, onFocus: showFocus });
 L = mountLocalGraph($("#local"), RM, { onCenter: p => { foc = p; syncCtl(); renderCard(); } });
 A = mountAtlas($("#atlas"), RM, {
   onOpen: it => { atl.sel = it; renderCard(); },
@@ -33,6 +38,10 @@ A = mountAtlas($("#atlas"), RM, {
   onTap: it => { if (!it) return false; goFocus(it.id); return true; },   // tap a read: glide into Focus on it
 });
 window.A = A; window.L = L; window.RM = RM;
+startSync(RM, { toast, onFocus: showFocus });
+$("#sync").onclick = () => openSync(RM, toast, $("#dlg-sync"));
+if (linkCode) openSync(RM, toast, $("#dlg-sync"), linkCode);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register(new URL("../../sw.js", import.meta.url)).catch(() => {});   // installable app, works offline
 
 // ---------- modes ----------
 function setMode(m) {

@@ -4,6 +4,15 @@
 <title>Reading map</title>
 <meta name="claude:search" content="An interactive map of free articles, videos, courses and build-it-yourself coding projects for learning machine learning, data and web basics, laid out as roads with prerequisites. You zoom from an overview of all roads into one read, see what it needs and unlocks, tick reads done, add your own links and build a path. Looks like a fluid metro or knowledge graph.">
 <link rel="stylesheet" href="options/map/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141513" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Reading map">
 </head><body>
 <div class="app" id="app" data-mode="atlas">
   <header class="top">
@@ -11,6 +20,7 @@
       <input type="search" id="q" placeholder="Search a read, person, idea or road" aria-label="Search" autocomplete="off" enterkeyhint="search">
       <button class="btn" id="add" aria-label="Add links">+ Link</button>
       <button class="btn" id="paths" aria-label="My paths">Paths</button>
+      <button class="btn" id="sync" aria-label="Sync to your other devices">Sync</button>
     </div>
     <div class="res" id="res" hidden role="listbox"></div>
     <div class="ctl" id="ctl">
@@ -50,6 +60,7 @@
   <div id="pbody"></div>
 </div></dialog>
 
+<dialog id="dlg-sync"><div class="dlg"></div></dialog>
 <dialog id="dlg-share"><div class="dlg" id="share"></div></dialog>
 <dialog id="dlg-repo"><div class="dlg" id="repo"></div></dialog>
 <dialog id="dlg-gallery"><div class="dlg" id="gallery"></div></dialog>

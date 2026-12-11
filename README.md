@@ -32,4 +32,4 @@ Every link points to the author's own site. The reads belong to their authors; t
 
 ## Use it from Claude or ChatGPT
 
-Add the connector `https://reading-map-mcp.h3-albakar.workers.dev/mcp` (no sign-in, stores nothing). In Claude: Customize → Connectors → Add custom connector. In ChatGPT (Plus and up, developer mode): add a custom MCP server, no auth. Then paste links, a screenshot or a goal and ask it to build you a path.
+Add the connector `https://reading-map-mcp.h3-albakar.workers.dev/mcp` (no sign-in; stores nothing unless you turn on sync). In Claude: Customize → Connectors → Add custom connector. In ChatGPT (Plus and up, developer mode): add a custom MCP server, no auth. Then paste links, a screenshot or a goal and ask it to build you a path. If you share your sync code (the map's Sync button), it can also read your progress and save changes to it.

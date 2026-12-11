@@ -47,6 +47,12 @@ Sync without files or a server: the link carries the progress.
 Pasted text:
 - `parseLinks(text)` -> `[{url, title, context, onMap: itemId|null, alreadyAdded}]`. Finds `https://` links, `www.` links, bare domains with a known TLD (`example.com/post`, `lnkd.in/x`, `bit.ly/x`), markdown `[title](url)` links and `(url)` wrapped ones; strips trailing punctuation; drops `utm_*` and similar params; dedupes by scheme-less, `www`-less, slash-less url. `title` is the markdown text, else the sentence around the link (or the line above, for a bare "Link: url" line), emoji and list markers removed, about 80 characters. `context` is that sentence. Short links (`lnkd.in`) cannot be matched to the map, since they are not followed. `normUrl(u)` is the comparison key.
 
+Sync code (optional, needs the connector Worker): the header's Sync button opens `sync-ui.js`: "Send to my phone" (the `#p=` link and QR above, nothing stored), a sync code, the backup file and a privacy note.
+- `sync-code.js`: `makeCode()` -> 4 words from `sync-words.js` (EFF short list, 1295 words) + 2 digits, about 48 bits; `tidyCode`, `isCode`.
+- `sync-doc.js` (pure): `makeDoc(state, undone, focus)` is what is uploaded (`{v:1, at, done, skipped, undone, added, paths, active, focus?}`); `planPull` merges a pulled copy: done marks union, newest time wins, and `undone` (un-tick times) beats an older tick, so un-ticks travel too.
+- `sync-client.js`: `GET/PUT/DELETE {worker}/sync/<code>` and `syncRound` (pull, `RM.merge`, push only when this browser changed). `sync-run.js`: a round on load, on coming back into view (at most every 30 s) and 4 s after a change; `turnOn`, `turnOff`. `sync-ui-code.js`: the code part of the dialog; `#code=<code>` links open the dialog with the code filled in (it still needs a tap). On localhost `?syncbase=http://localhost:8788` points at a local Worker.
+- `RM.merge(state)` is exported for this.
+
 Agent action links (`#do=`): a normal AI agent can change a person's map without a server.
 - `#do=<base64url JSON>` with `{"v":1,"ops":[{"add":{url,title,why,road?}},{"remove":id},{"done":id},{"undone":id},{"focus":{"roads":[…]}|{"goal":ideaOrItemId}},{"note":"…"}]}`. At most 100 ops.
 - `takeHash` parks the cleaned ops: `RM.pendingOps()` -> `{ops, text, notes, ignored}` or `null`, where `text` reads "add 3 links, mark 2 done, set your path to Gradient boosting". The UI shows a confirm card ("An agent wants to: … Apply?"); links can come from anyone, so nothing is applied without a tap. `RM.clearPending()` drops it.

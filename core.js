@@ -546,7 +546,7 @@ function makeRM(map, buildsRaw) {
     data, KEY, progress,
     isDone: progress.isDone, tick: progress.tick, skip: progress.skip, doneCount: progress.doneCount, state: progress.state,
     addLink, removeLink, status, missing, readFirst, helpsFirst, unlocks, nextUp, focusPath, pathIds, search,
-    syncLink, takeHash, keepHash, exportFile, importFile,
+    syncLink, takeHash, keepHash, exportFile, importFile, merge,
     applyOps, parseOps, pendingOps, clearPending, parseLinks, normUrl, isEmpty,
     paths, addPath, pathLink, pathObject, parsePath, parsePathObj, offerPath, pendingPath, clearPendingPath, addCheckpoint, buildsAfter, listBuilds,
     on,
