@@ -1,10 +1,14 @@
-// sync-doc.js: the progress document kept under a sync code, and how a pulled copy meets this browser's copy.
+// sync-doc.js: the progress document kept under a sync code, and how a pulled copy meets this
+// browser's copy.
 // Pure functions, no DOM and no network, so they can be tested in Node.
-// The document: {v:1, at, done:{id:ms}, skipped:{id:ms}, undone:{id:ms}, added:[link], paths:[path], active, focus?}.
+// The document: {v:1, at, done:{id:ms}, skipped:{id:ms}, undone:{id:ms}, added:[link],
+// paths:[path], active, focus?}.
 // `undone` remembers un-ticks, so a read un-ticked on one device does not come back from another.
-// Inputs are complete: RM.state() always has every field, and the service only stores checked documents.
+// Inputs are complete: RM.state() always has every field, and the service only stores checked
+// documents.
 
-// Links saved by older versions of the site may lack a field, and the service refuses a document with a gap.
+// Links saved by older versions of the site may lack a field, and the service refuses a document
+// with a gap.
 function pickAdded(a) {
   const out = { id: a.id, url: a.url, title: a.title || "", why: a.why || "" };
   out.road = a.road || "mine";
@@ -17,7 +21,8 @@ function pickAdded(a) {
 }
 
 function pickPath(p) {
-  return { id: p.id, name: p.name, items: p.items, by: p.by, note: p.note, at: p.at, followed: p.followed };
+  const out = { id: p.id, name: p.name, items: p.items };
+  return { ...out, by: p.by, note: p.note, at: p.at, followed: p.followed };
 }
 
 // This browser's state (RM.state()) -> the document to upload.

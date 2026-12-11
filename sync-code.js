@@ -6,7 +6,8 @@ const CODE_RE = /^[a-z]{2,6}-[a-z]{2,6}-[a-z]{2,6}-[a-z]{2,6}-[0-9]{2}$/;
 
 // A random whole number from 0 to n - 1, from the browser's (or Node's) secure random source.
 function randomBelow(n) {
-  const limit = Math.floor(2 ** 32 / n) * n;   // throw away the top sliver so every number is equally likely
+  // Throw away the top sliver so every number is equally likely.
+  const limit = Math.floor(2 ** 32 / n) * n;
   const box = new Uint32Array(1);
   for (;;) {
     crypto.getRandomValues(box);

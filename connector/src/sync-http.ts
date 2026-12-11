@@ -1,5 +1,7 @@
-// sync-http.ts: the browser side of sync: GET, PUT and DELETE /sync/<code>. Only the map site (and localhost,
-// for development) may call it from a browser. A per-IP rate limit applies when the SYNC_LIMIT binding exists.
+// sync-http.ts: the browser side of sync: GET, PUT and DELETE /sync/<code>. Only the map site (and
+// localhost,
+// for development) may call it from a browser. A per-IP rate limit applies when the SYNC_LIMIT
+// binding exists.
 import { MAX_BYTES } from "./sync-shape";
 import { codeOk, deleteDoc, readDoc, tidyCode, writeDoc, type SyncKV } from "./sync-store";
 
@@ -12,10 +14,15 @@ const SITE_ORIGIN = "https://h3-albakar.github.io";
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 // No Origin header means a non-browser caller (curl, a script); CORS cannot limit those anyway.
-export const originOk = (origin: string | null) => !origin || origin === SITE_ORIGIN || LOCAL_ORIGIN.test(origin);
+export function originOk(origin: string | null): boolean {
+  return !origin || origin === SITE_ORIGIN || LOCAL_ORIGIN.test(origin);
+}
 
 function reply(status: number, body: unknown, origin: string | null): Response {
-  const headers: Record<string, string> = { "content-type": "application/json", "cache-control": "no-store", vary: "Origin" };
+  const headers: Record<string, string> = {};
+  headers["content-type"] = "application/json";
+  headers["cache-control"] = "no-store";
+  headers.vary = "Origin";
   if (origin) {
     headers["access-control-allow-origin"] = origin;
     headers["access-control-allow-methods"] = "GET, PUT, DELETE, OPTIONS";
@@ -39,18 +46,20 @@ async function readBody(request: Request): Promise<unknown> {
   try { return JSON.parse(text); } catch { return null; }
 }
 
-export async function handleSync(request: Request, env: SyncEnv, rawCode: string): Promise<Response> {
+export async function handleSync(request: Request, env: SyncEnv, rawCode: string) {
   const origin = request.headers.get("origin");
   if (!originOk(origin)) return reply(403, { error: "origin not allowed" }, null);
   if (request.method === "OPTIONS") return reply(204, null, origin);
   const code = /^[A-Za-z0-9-]{1,60}$/.test(rawCode) ? tidyCode(rawCode) : "";
   if (!codeOk(code)) return reply(400, { error: "not a sync code" }, origin);
   if (!env.SYNC) return reply(503, { error: "sync is not set up on this server" }, origin);
-  if (await tooMany(request, env)) return reply(429, { error: "too many requests, try again in a minute" }, origin);
+  const slowDown = { error: "too many requests, try again in a minute" };
+  if (await tooMany(request, env)) return reply(429, slowDown, origin);
 
   if (request.method === "GET") {
     const doc = await readDoc(env.SYNC, code);
-    return doc ? reply(200, doc, origin) : reply(404, { error: "nothing saved for this code" }, origin);
+    if (!doc) return reply(404, { error: "nothing saved for this code" }, origin);
+    return reply(200, doc, origin);
   }
   if (request.method === "PUT") {
     const body = await readBody(request);

@@ -1,13 +1,18 @@
-// progress-save.ts: applies an assistant's changes to a saved progress document, the same ops the site's #do= links
-// carry: done, undone, focus, add (a link), plus path (save a named path). Returns the new document and a summary.
+// progress-save.ts: applies an assistant's changes to a saved progress document, the same ops the
+// site's #do= links
+// carry: done, undone, focus, add (a link), plus path (save a named path). Returns the new document
+// and a summary.
 // The document has passed checkDoc and the ops have passed the tool's input schema.
 import { cleanOps, shortHash, type MapIndex } from "./map";
 import type { Doc } from "./progress-read";
 
 type Op = Record<string, any>;
-const NOT_HERE = "only done, undone, focus, add and path can be saved; use make_map_link for the rest";
+const NOT_HERE = "only done, undone, focus, add and path can be saved; "
+  + "use make_map_link for the rest";
 
-function addPath(ix: MapIndex, doc: Doc, p: { name: string; items: string[] }, now: number): string {
+type PathIn = { name: string; items: string[] };
+
+function addPath(ix: MapIndex, doc: Doc, p: PathIn, now: number): string {
   const ownIds = new Set(doc.added.map((a: Doc) => a.id));
   const known = (id: string) => ix.byId.has(id) || ix.buildById.has(id) || ownIds.has(id);
   const items = [...new Set(p.items.filter(known))];
@@ -22,11 +27,13 @@ function addLink(doc: Doc, a: Op, now: number): boolean {
   const id = "me:" + shortHash(a.url);
   if (doc.added.some((x: Doc) => x.id === id)) return false;
   const title = a.title || new URL(a.url).hostname.replace(/^www\./, "");
-  doc.added.push({ id, url: a.url, title, why: a.why || "", road: a.road || "mine", added_at: now });
+  const link = { id, url: a.url, title, why: a.why || "" };
+  doc.added.push({ ...link, road: a.road || "mine", added_at: now });
   return true;
 }
 
-// One cleaned op. Returns what it did, "" for nothing new, or null when this tool cannot save that op.
+// One cleaned op. Returns what it did, "" for nothing new, or null when this tool cannot save that
+// op.
 function applyOp(doc: Doc, o: Op, now: number): string | null {
   if (o.done) {
     doc.done[o.done] = now;

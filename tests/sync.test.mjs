@@ -54,6 +54,7 @@ test("makeDoc keeps only progress fields", async () => {
   const doc = makeDoc(RM.state(), {}, null, 7);
   assert.deepEqual(Object.keys(doc).sort(), ["active", "added", "at", "done", "paths", "skipped", "undone", "v"]);
   assert.deepEqual(Object.keys(doc.added[0]).sort(), ["added_at", "id", "road", "title", "url", "why"]);
+  assert.equal(doc.active, null);   // no active path: null, never missing (the service refuses a gap)
 });
 
 test("two devices: a tick and an un-tick travel both ways", async () => {

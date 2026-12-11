@@ -7,64 +7,76 @@ import { getMyProgress, knownIdeas, type Doc } from "./progress-read";
 import { saveMyProgress } from "./progress-save";
 import type { SyncEnv } from "./sync-http";
 import { codeOk, readDoc, tidyCode, writeDoc } from "./sync-store";
+import { NO_CODE, NOTHING, READ_ABOUT, SAVE_ABOUT, SAVED } from "./sync-texts";
 
-const NO_CODE = "That is not a sync code. It is 4 words and 2 digits, like acorn-tiger-flask-pond-42, "
-  + "from the Sync button on the map.";
-const NOTHING = "Nothing is saved under this code. Ask the person to check it, "
-  + "or to tap Sync, then Turn on sync, on the map.";
-const SAVED = "Saved. Their map picks it up when it next opens or comes back into view.";
+type Index = () => Promise<MapIndex>;
+
+const READ_HINTS = { readOnlyHint: true, idempotentHint: true };
+const SAVE_HINTS = { readOnlyHint: false, idempotentHint: false };
+const BOTH_HINTS = { destructiveHint: false, openWorldHint: false };
 
 export const codeInput = z.string().min(8).max(60)
   .describe("The person's sync code from the map's Sync button, e.g. acorn-tiger-flask-pond-42");
 
-const text = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data) }] });
-const errorText = (e: unknown) => ({ isError: true, ...text({ error: e instanceof Error ? e.message : "failed" }) });
+function text(data: unknown) {
+  return { content: [{ type: "text" as const, text: JSON.stringify(data) }] };
+}
+function errorText(e: unknown) {
+  const message = e instanceof Error ? e.message : "failed";
+  return { isError: true, ...text({ error: message }) };
+}
 
-// The saved document for a code. Throws with a message for the assistant when there is none.
-async function load(env: SyncEnv, code: string): Promise<Doc> {
-  if (!codeOk(tidyCode(code))) throw new Error(NO_CODE);
+// The tidy code and its saved document. Throws with a message for the assistant when there is none.
+async function load(env: SyncEnv, code: string): Promise<{ tidy: string; doc: Doc }> {
+  const tidy = tidyCode(code);
+  if (!codeOk(tidy)) throw new Error(NO_CODE);
   if (!env.SYNC) throw new Error("Sync is not set up on this server.");
-  const doc = await readDoc(env.SYNC, tidyCode(code));
+  const doc = await readDoc(env.SYNC, tidy);
   if (!doc) throw new Error(NOTHING);
-  return doc;
+  return { tidy, doc };
 }
 
 // Ideas the person already has, from their saved progress.
 export async function progressFor(env: SyncEnv, ix: MapIndex, code: string): Promise<Set<string>> {
-  return knownIdeas(ix, await load(env, code));
+  const { doc } = await load(env, code);
+  return knownIdeas(ix, doc);
 }
 
-async function readTool(env: SyncEnv, index: () => Promise<MapIndex>, a: { code: string }) {
-  try { return text(getMyProgress(await index(), await load(env, a.code))); } catch (e) { return errorText(e); }
-}
-
-async function saveTool(env: SyncEnv, index: () => Promise<MapIndex>, a: { code: string; ops: unknown[] }) {
+async function readTool(env: SyncEnv, index: Index, a: { code: string }) {
   try {
-    const res = saveMyProgress(await index(), await load(env, a.code), a.ops as Record<string, unknown>[]);
-    const error = await writeDoc(env.SYNC!, tidyCode(a.code), res.doc);
+    const { doc } = await load(env, a.code);
+    return text(getMyProgress(await index(), doc));
+  } catch (e) { return errorText(e); }
+}
+
+async function saveTool(env: SyncEnv, index: Index, a: { code: string; ops: unknown[] }) {
+  try {
+    const { tidy, doc } = await load(env, a.code);
+    const res = saveMyProgress(await index(), doc, a.ops as Record<string, unknown>[]);
+    const error = await writeDoc(env.SYNC!, tidy, res.doc);
     if (error) throw new Error(error);
     const dropped = res.dropped.length ? res.dropped : undefined;
     return text({ saved: res.summary, dropped, tell_the_person: SAVED });
   } catch (e) { return errorText(e); }
 }
 
-export function registerSyncTools(server: McpServer, env: SyncEnv, index: () => Promise<MapIndex>, opSchema: z.ZodTypeAny) {
+export function registerSyncTools(
+  server: McpServer, env: SyncEnv, index: Index, opSchema: z.ZodTypeAny,
+) {
   server.registerTool("get_my_progress", {
     title: "Get my saved progress",
-    description: "Only when the person has given you their sync code. Returns the reads they have done (titles, ids), "
-      + "their current focus with the next reads on it, and each saved path with what is next.",
+    description: READ_ABOUT,
     inputSchema: z.object({ code: codeInput }),
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { ...READ_HINTS, ...BOTH_HINTS },
   }, (a: { code: string }) => readTool(env, index, a));
 
   const path = z.object({ name: z.string().max(80), items: z.array(z.string().max(80)).max(50) });
   const pathOp = z.object({ path: path.describe("Save a named path: read ids in order") });
+  const ops = z.array(z.union([pathOp, opSchema])).min(1).max(50);
   server.registerTool("save_my_progress", {
     title: "Save to my progress",
-    description: "Only with the person's sync code and their go-ahead. Applies ops straight to their saved progress "
-      + "(no confirm card): done / undone (read ids; only reads they say they finished), focus (road ids or a goal id), "
-      + "add (their https links), path ({name, items}). Their devices pick it up the next time the map opens or comes back into view.",
-    inputSchema: z.object({ code: codeInput, ops: z.array(z.union([pathOp, opSchema])).min(1).max(50) }),
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    description: SAVE_ABOUT,
+    inputSchema: z.object({ code: codeInput, ops }),
+    annotations: { ...SAVE_HINTS, ...BOTH_HINTS },
   }, (a: { code: string; ops: unknown[] }) => saveTool(env, index, a));
 }

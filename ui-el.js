@@ -6,5 +6,6 @@ export function el(tag, props = {}, ...kids) {
 }
 
 export function button(text, onclick, primary = false) {
-  return el("button", { className: primary ? "btn pri" : "btn", type: "button", textContent: text, onclick });
+  const className = primary ? "btn pri" : "btn";
+  return el("button", { className, type: "button", textContent: text, onclick });
 }

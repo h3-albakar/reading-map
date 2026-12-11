@@ -1,4 +1,5 @@
-// progress-read.ts: turns a saved progress document into what an assistant needs: the reads done (titles and ids),
+// progress-read.ts: turns a saved progress document into what an assistant needs: the reads done
+// (titles and ids),
 // the current focus, each saved path with what is next on it, and the ideas the person already has.
 // The document has passed checkDoc (sync-shape.ts), so every field is there.
 import { focusPath, resolveGoal, type Item, type MapIndex } from "./map";
@@ -14,7 +15,9 @@ function titleOf(ix: MapIndex, doc: Doc, id: string): string {
 // The ideas taught by the reads the person has done.
 export function knownIdeas(ix: MapIndex, doc: Doc): Set<string> {
   const ideas = new Set<string>();
-  for (const id of Object.keys(doc.done)) for (const c of ix.byId.get(id)?.covers || []) ideas.add(c);
+  for (const id of Object.keys(doc.done)) {
+    for (const c of ix.byId.get(id)?.covers || []) ideas.add(c);
+  }
   return ideas;
 }
 
@@ -36,11 +39,13 @@ function focusView(ix: MapIndex, doc: Doc) {
 function pathView(ix: MapIndex, doc: Doc, p: Doc) {
   const left = p.items.filter((id: string) => !doc.done[id]);
   const next = left[0] ? { id: left[0], title: titleOf(ix, doc, left[0]) } : null;
-  return { name: p.name, steps: p.items.length, done: p.items.length - left.length, active: doc.active === p.id, next };
+  const done = p.items.length - left.length;
+  return { name: p.name, steps: p.items.length, done, active: doc.active === p.id, next };
 }
 
 export function getMyProgress(ix: MapIndex, doc: Doc) {
-  const newestFirst = Object.entries(doc.done as Record<string, number>).sort((a, b) => b[1] - a[1]);
+  const entries = Object.entries(doc.done as Record<string, number>);
+  const newestFirst = entries.sort((a, b) => b[1] - a[1]);
   const day = (t: number) => new Date(t).toISOString().slice(0, 10);
   const done = newestFirst.map(([id, t]) => ({ id, title: titleOf(ix, doc, id), done_at: day(t) }));
   return {

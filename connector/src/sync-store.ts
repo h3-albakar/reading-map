@@ -1,4 +1,5 @@
-// sync-store.ts: keeps progress documents in Cloudflare KV. The key is the SHA-256 of the sync code, never the code,
+// sync-store.ts: keeps progress documents in Cloudflare KV. The key is the SHA-256 of the sync
+// code, never the code,
 // so the store alone does not reveal anyone's code. Each write resets a 180-day expiry.
 import { checkDoc, MAX_BYTES } from "./sync-shape";
 

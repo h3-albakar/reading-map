@@ -1,6 +1,9 @@
-// sync-run.js: keeps sync going while it is on. A round runs when the page opens, when it comes back
-// into view (at most every 30 s), and a few seconds after each change. Turn on / turn off live here too.
-import { forgetMemory, isApplying, loadMemory, newMemory, saveMemory, syncRound } from "./sync-client.js";
+// sync-run.js: keeps sync going while it is on. A round runs when the page opens, when it comes
+// back
+// into view (at most every 30 s), and a few seconds after each change. Turn on / turn off live here
+// too.
+import { forgetMemory, isApplying, loadMemory, newMemory } from "./sync-client.js";
+import { saveMemory, syncRound } from "./sync-client.js";
 
 const PUSH_DELAY = 4000;
 const PULL_GAP = 30000;
@@ -39,7 +42,8 @@ export async function round() {
   lastRound = Date.now();
   try {
     const res = await syncRound(RM, memory);
-    if (res.changed) hooks.toast?.(`Synced ${res.changed} change${res.changed === 1 ? "" : "s"} from your other device`);
+    const changes = res.changed === 1 ? "1 change" : res.changed + " changes";
+    if (res.changed) hooks.toast?.(`Synced ${changes} from your other device`);
     if (res.focus) showFocus(res.focus);
     tell("Synced at " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
   } catch {

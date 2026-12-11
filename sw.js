@@ -1,6 +1,9 @@
-// sw.js: lets the map open as a phone app and work offline. App files come from the cache at once and are
-// refreshed in the background, so a new version shows on the next open. JSON (map.json, builds.json) is network first.
-// Paths are relative to this file, so it works at /reading-map/ on GitHub Pages and at / on localhost.
+// sw.js: lets the map open as a phone app and work offline. App files come from the cache at once
+// and are
+// refreshed in the background, so a new version shows on the next open. JSON (map.json,
+// builds.json) is network first.
+// Paths are relative to this file, so it works at /reading-map/ on GitHub Pages and at / on
+// localhost.
 const CACHE = "reading-map-v1";
 const SHELL = [
   "./", "manifest.webmanifest", "options/map/style.css", "options/map/app.js",
@@ -37,7 +40,8 @@ async function networkFirst(request) {
 
 async function cacheThenRefresh(event) {
   const cache = await caches.open(CACHE);
-  const ignoreSearch = event.request.mode === "navigate";   // "?c=read-id" still opens the cached page offline
+  // A page address with "?c=read-id" still opens the cached page offline.
+  const ignoreSearch = event.request.mode === "navigate";
   const hit = await cache.match(event.request, { ignoreSearch });
   const fresh = fetch(event.request).then(res => {
     if (res.ok) cache.put(event.request, res.clone());

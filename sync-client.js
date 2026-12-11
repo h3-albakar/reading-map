@@ -1,5 +1,6 @@
 // sync-client.js: talks to the sync service (GET/PUT/DELETE /sync/<code>) and runs one sync round:
-// pull the saved copy, merge it into this browser, and push this browser's copy back when it has something new.
+// pull the saved copy, merge it into this browser, and push this browser's copy back when it has
+// something new.
 import { makeDoc, newUnticks, planPull } from "./sync-doc.js";
 
 const SERVICE = "https://reading-map-mcp.h3-albakar.workers.dev";
@@ -28,11 +29,13 @@ export const pullDoc = code => call("GET", code);
 export const pushDoc = (code, doc) => call("PUT", code, doc);
 export const deleteDoc = code => call("DELETE", code);
 
-// What this browser remembers about sync: {code, dirty, undone, lastDone, focus}. Only the code leaves the browser.
+// What this browser remembers about sync: {code, dirty, undone, lastDone, focus}. Only the code
+// leaves the browser.
 // localStorage can throw (private mode, storage off); sync then lasts for this visit only.
 export function newMemory(code) {
   return { code, dirty: true, undone: {}, lastDone: [], focus: null };
 }
+// Nothing stored gives {}: no code means sync is off, and round() does nothing.
 export function loadMemory() {
   try { return JSON.parse(localStorage.getItem(MEMORY_KEY)) || {}; } catch { return {}; }
 }
@@ -43,11 +46,13 @@ export function forgetMemory() {
   try { localStorage.removeItem(MEMORY_KEY); } catch { /* nothing stored */ }
 }
 
-// True only while a pulled copy is being merged in, so those changes are not mistaken for the person's own.
+// True only while a pulled copy is being merged in, so those changes are not mistaken for the
+// person's own.
 let applying = false;
 export const isApplying = () => applying;
 
-// Merge a pulled copy into this browser. Returns the number of changes and the un-tick list to keep.
+// Merge a pulled copy into this browser. Returns the number of changes and the un-tick list to
+// keep.
 function applyRemote(RM, localDone, remote, undone) {
   const plan = planPull(localDone, remote, undone);
   applying = true;
@@ -60,7 +65,8 @@ function applyRemote(RM, localDone, remote, undone) {
   }
 }
 
-// One round. Returns {changed: number of things pulled in, focus: a new focus set elsewhere, or null}.
+// One round. Returns {changed: number of things pulled in, focus: a new focus set elsewhere, or
+// null}.
 export async function syncRound(RM, memory) {
   const wantPush = memory.dirty;
   memory.dirty = false;   // a change made while this round runs sets it again
