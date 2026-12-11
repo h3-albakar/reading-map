@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { b64d, b64e, chatgptFetch, chatgptSearch, cleanBuilds, getBuild, getRead, indexMap, listBuilds, makeMapLink, makePathLink, placeLinks, searchMap, shortHash, suggestPath, type RawMap } from "../src/map";
+import { b64d, b64e, chatgptFetch, chatgptSearch, cleanBuilds, getBuild, resolveGoal, resolveKnown, getRead, indexMap, listBuilds, makeMapLink, makePathLink, placeLinks, searchMap, shortHash, suggestPath, type RawMap } from "../src/map";
 
 const raw = JSON.parse(readFileSync(new URL("../../map.json", import.meta.url), "utf8")) as RawMap;
 const ix = indexMap(raw);
@@ -227,4 +227,17 @@ describe("builds", () => {
     const plain = decode(makePathLink(bx, { name: "P", items: ["mlu-decision-trees"] }).url!, "path");
     expect(plain).toEqual({ v: 1, name: "P", items: ["mlu-decision-trees"], links: [] });   // the old shape is untouched when there are no checkpoints
   });
+});
+
+describe("merged idea ids (idea_aliases)", () => {
+  const raw = {
+    roads: [{ id: "ml", name: "ML" }],
+    ideas: [{ id: "metrics", name: "Classification metrics", needs: [] }],
+    items: [{ id: "r1", title: "Metrics", url: "https://example.com/m", road: "ml", role: "stop", covers: ["metrics"] }],
+    idea_aliases: { "confusion-matrix": "metrics" },
+  } as unknown as RawMap;
+  const ix = indexMap(raw, undefined, [{ id: "b1", title: "Build it", url: "https://example.com/b", road: "ml", covers: ["confusion-matrix"] }]);
+  it("a build tagged with an old id counts for the merged idea", () => expect(ix.builds[0].covers).toEqual(["metrics"]));
+  it("a goal given as an old id resolves", () => expect(resolveGoal(ix, "confusion-matrix").ideas).toEqual(["metrics"]));
+  it("a known old id resolves", () => expect([...resolveKnown(ix, ["confusion-matrix"]).ideas]).toEqual(["metrics"]));
 });

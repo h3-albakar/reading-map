@@ -13,7 +13,10 @@ export interface Build {
   id: string; title: string; author?: string; url: string; repo: string | null; road: string;
   covers: string[]; needs: string[]; after: string[]; lang?: string; why?: string; kind: "build";
 }
-export interface RawMap { schema?: string; title?: string; updated?: string; roads: Road[]; ideas: Idea[]; items: Item[] }
+export interface RawMap { schema?: string; title?: string; updated?: string; roads: Road[]; ideas: Idea[]; items: Item[]; idea_aliases?: Record<string, string> }
+
+/** A merged idea keeps its old id as an alias: turn it into the id of the idea it was merged into. */
+export const canonIdea = (raw: RawMap, id: string) => (raw.idea_aliases || {})[id] || id;
 
 export const LIMITS = { items: 50, links: 50, ops: 50, text: 200, query: 300, name: 80, note: 300, url: 2000 };
 
@@ -84,6 +87,8 @@ export interface MapIndex {
   ideaName(id: string): string;
 }
 
+const canonList = (raw: RawMap, a: unknown) => (Array.isArray(a) ? a : []).map((x) => (typeof x === "string" ? canonIdea(raw, x) : x));
+
 /** Keep only well-formed builds: unique ids that do not clash with reads, https url, known road; unknown ideas and reads are dropped from the lists. */
 export function cleanBuilds(rawBuilds: unknown, raw: RawMap): Build[] {
   const list: unknown[] = Array.isArray(rawBuilds) ? rawBuilds : Array.isArray((rawBuilds as { builds?: unknown })?.builds) ? (rawBuilds as { builds: unknown[] }).builds : [];
@@ -96,7 +101,7 @@ export function cleanBuilds(rawBuilds: unknown, raw: RawMap): Build[] {
     seen.add(b.id);
     const arr = (a: unknown, ok: (x: string) => boolean) => [...new Set((Array.isArray(a) ? a : []).filter((x): x is string => typeof x === "string" && ok(x)))];
     out.push({ id: clip(b.id, 80), title, author: clip(b.author, 120) || undefined, url, repo: typeof b.repo === "string" && /^[\w.-]+\/[\w.-]+$/.test(b.repo) ? b.repo : null, road: b.road,
-      covers: arr(b.covers, (x) => ideas.has(x)), needs: arr(b.needs, (x) => ideas.has(x)), after: arr(b.after, (x) => items.has(x)), lang: clip(b.lang, 30) || undefined, why: clip(b.why, 300) || undefined, kind: "build" });
+      covers: arr(canonList(raw, b.covers), (x) => ideas.has(x)), needs: arr(canonList(raw, b.needs), (x) => ideas.has(x)), after: arr(b.after, (x) => items.has(x)), lang: clip(b.lang, 30) || undefined, why: clip(b.why, 300) || undefined, kind: "build" });
   }
   return out;
 }
@@ -204,7 +209,7 @@ export function listBuilds(ix: MapIndex, a: { idea?: string; road?: string; quer
   const notes: string[] = [];
   let ideaIds: Set<string> | null = null;
   if (a.idea) {
-    const k = clip(a.idea, LIMITS.text), t = tokens(k);
+    const k = canonIdea(ix.raw, clip(a.idea, LIMITS.text)), t = tokens(k);
     ideaIds = new Set(ix.ideaById.has(k) ? [k] : ix.raw.ideas.filter((i) => { const it = tokens(i.name); return t.length && it.length && it.every((w) => t.includes(w)); }).map((i) => i.id));
     if (!ideaIds.size) notes.push(`No idea matched "${k}". Try search_map to find its id.`);
   }
@@ -226,7 +231,7 @@ export function resolveKnown(ix: MapIndex, known: string[] = []) {
   const ideas = new Set<string>(); const matched: string[] = []; const unmatched: string[] = [];
   const byName = new Map(ix.raw.ideas.map((i) => [clip(i.name, 200).toLowerCase(), i.id]));
   for (const k0 of known.slice(0, LIMITS.items)) {
-    const k = clip(k0, LIMITS.text); const lk = k.toLowerCase();
+    const k = canonIdea(ix.raw, clip(k0, LIMITS.text)); const lk = k.toLowerCase();
     if (ix.byId.has(k)) { (ix.byId.get(k)!.covers || []).forEach((c) => ideas.add(c)); matched.push(k); }
     else if (ix.ideaById.has(k)) { ideas.add(k); matched.push(k); }
     else if (byName.has(lk)) { ideas.add(byName.get(lk)!); matched.push(byName.get(lk)!); }
@@ -241,7 +246,7 @@ export function resolveKnown(ix: MapIndex, known: string[] = []) {
 
 /** Turn free text into goal ideas / roads. */
 export function resolveGoal(ix: MapIndex, goal: string) {
-  goal = clip(goal, LIMITS.query);
+  goal = canonIdea(ix.raw, clip(goal, LIMITS.query));
   const lg = goal.toLowerCase(); const gt = new Set(tokens(goal));
   const roads: string[] = []; const ideas: string[] = [];
   if (ix.roadById.has(goal)) roads.push(goal);
