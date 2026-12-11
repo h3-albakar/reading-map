@@ -13,7 +13,8 @@ const trunc = (s, n) => (s = String(s ?? "")).length > n ? s.slice(0, n - 1) + "
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 function toast(m) { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2800); }
 
-const RM = await loadMap(new URL("../../map.json", import.meta.url).href);   // also reads builds.json next to it, if there is one
+const MAPF = /^[\w-]+\.json$/.test(new URLSearchParams(location.search).get("map") || "") ? new URLSearchParams(location.search).get("map") : "map.json";   // ?map=map-v2.json compares another map file in the repo root
+const RM = await loadMap(new URL("../../" + MAPF, import.meta.url).href);   // also reads builds.json next to it, if there is one
 const D = RM.data;
 const GH = bases(location.search, location.hostname);   // ?ghbase= and ?ghapi= swap in fake GitHub hosts, on localhost only (tests)
 const stars = {};
@@ -143,11 +144,11 @@ function itemActs(it) {
 function cardHTML(v) {
   const hid = v.hidden ? `<span class="tag">${v.hidden} hidden by filters</span>` : "";
   if (v.kind === "item") {
-    const it = v.item, st = RM.status(it), u = RM.unlocks(it), first = RM.readFirst(it);
+    const it = v.item, st = RM.status(it), u = RM.unlocks(it), first = RM.readFirst(it), helps = RM.helpsFirst(it);
     const bq = isBuild(it), meta = bq ? `${it.lang ? `<span class="tag">${esc(it.lang)}</span>` : ""}${it.repo ? `<a class="tag" href="https://github.com/${esc(it.repo)}" target="_blank" rel="noopener">${esc(it.repo)}</a>` : ""}` : "";
     return `<p class="eyebrow"><i class="${bq ? "sq" : ""}" style="--c:${col(it.road)}"></i>${esc((D.roadById[it.road] || {}).name || it.road)} · ${bq ? "build (code it yourself)" : esc(it.kind)}</p><h2>${esc(it.title)}</h2>
       ${it.author ? `<p class="by">${esc(it.author)}</p>` : ""}${it.why ? `<p class="why">${esc(it.why)}</p>` : ""}
-      <div class="meta"><span class="tag ${st === "ready" ? "ok" : ""}">${STAT[st]}</span>${meta}${u ? `<span class="tag">unlocks ${u}</span>` : ""}${st === "needs" ? `<span class="tag">first: ${esc(first.map(f => D.ideaName(f.idea)).slice(0, 2).join(", "))}</span>` : ""}${hid}</div>${pairsHTML(it)}${itemActs(it)}${v.note ? `<p class="by" style="margin-top:8px;font-size:12.5px">${esc(v.note)}</p>` : ""}`;
+      <div class="meta"><span class="tag ${st === "ready" ? "ok" : ""}">${STAT[st]}</span>${meta}${u ? `<span class="tag">unlocks ${u}</span>` : ""}${st === "needs" ? `<span class="tag">first: ${esc(first.map(f => D.ideaName(f.idea)).slice(0, 2).join(", "))}</span>` : ""}${helps.length ? `<span class="tag" title="Helpful, not required">helps to know: ${esc(helps.map(f => D.ideaName(f.idea)).slice(0, 2).join(", "))}</span>` : ""}${hid}</div>${pairsHTML(it)}${itemActs(it)}${v.note ? `<p class="by" style="margin-top:8px;font-size:12.5px">${esc(v.note)}</p>` : ""}`;
   }
   if (v.kind === "road") {
     const r = v.road, its = D.items.filter(i => i.road === r.id && (r.id === "mine" || i.role === "stop")), dn = its.filter(i => RM.isDone(i.id)).length, nx = nextRead();
@@ -157,7 +158,7 @@ function cardHTML(v) {
   }
   if (v.kind === "idea") {
     const i = v.idea, tn = D.items.filter(x => (x.covers || []).includes(i.id)).length, nn = D.items.filter(x => (x.needs || []).includes(i.id) && !(x.covers || []).includes(i.id)).length;
-    return `<p class="eyebrow">Idea</p><h2>${esc(i.name)}</h2><div class="meta"><span class="tag">${plural(tn, "read")} teach it</span><span class="tag">${nn} need it</span>${hid}</div><div class="acts"><button class="btn wrap" data-act="goal" aria-pressed="${!!v.path}">Path to this idea</button><button class="btn wrap" data-act="ideagoal">Show it on the overview</button></div>`;
+    return `<p class="eyebrow">Idea</p><h2>${esc(i.name)}</h2>${i.def ? `<p class="why">${esc(i.def)}</p>` : ""}<div class="meta"><span class="tag">${plural(tn, "read")} teach it</span><span class="tag">${nn} need it</span>${hid}</div><div class="acts"><button class="btn wrap" data-act="goal" aria-pressed="${!!v.path}">Path to this idea</button><button class="btn wrap" data-act="ideagoal">Show it on the overview</button></div>`;
   }
   if (v.kind === "person") {
     const q = v.person, rs = new Set(q.items.map(i => i.road));

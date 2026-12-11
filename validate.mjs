@@ -17,9 +17,18 @@ export function validate(m) {
   };
   const roads = uniq(m.roads, "road"), ideas = uniq(m.ideas, "idea"), items = uniq(m.items, "item");
   for (const r of m.roads) if (!r.name) err(`road ${r.id}: missing name`);
+  // optional: idea_aliases {old: kept} (merged ideas, so old links resolve), idea.def, idea.helps / item.helps (suggestions, never gate)
+  const alias = m.idea_aliases || {};
+  for (const [a, b] of Object.entries(alias)) {
+    if (ideas.has(a)) err(`alias ${a}: is also an idea id`);
+    if (!ideas.has(b)) err(`alias ${a}: points at unknown idea "${b}"`);
+  }
   for (const i of m.ideas) {
     if (!i.name) err(`idea ${i.id}: missing name`);
+    if (i.def != null && typeof i.def !== "string") err(`idea ${i.id}: def must be a string`);
     for (const n of i.needs || []) if (!ideas.has(n)) err(`idea ${i.id}: needs unknown idea "${n}"`);
+    for (const n of i.helps || []) if (!ideas.has(n) || n === i.id) err(`idea ${i.id}: helps unknown idea "${n}"`);
+    for (const a of i.aliases || []) if (alias[a] !== i.id) err(`idea ${i.id}: alias "${a}" missing from idea_aliases`);
   }
   for (const it of m.items) {
     const w = `item ${it.id}`;
@@ -28,8 +37,7 @@ export function validate(m) {
     if (!roads.has(it.road)) err(`${w}: unknown road "${it.road}"`);
     if (!ROLES.includes(it.role)) err(`${w}: role "${it.role}" not in [${ROLES.join(", ")}]`);
     if (!KINDS.includes(it.kind)) err(`${w}: kind "${it.kind}" not in [${KINDS.join(", ")}]`);
-    for (const c of it.covers || []) if (!ideas.has(c)) err(`${w}: covers unknown idea "${c}"`);
-    for (const c of it.needs || []) if (!ideas.has(c)) err(`${w}: needs unknown idea "${c}"`);
+    for (const k of ["covers", "needs", "helps"]) for (const c of it[k] || []) if (!ideas.has(c)) err(`${w}: ${k} unknown idea "${c}"`);
   }
   // idea graph must be acyclic (DFS with colours)
   const need = Object.fromEntries(m.ideas.map(i => [i.id, i.needs || []])), col = {};
@@ -49,7 +57,7 @@ export function validateBuilds(b, m) {
   const errs = [], err = s => errs.push(s);
   if (!b || b.version !== "reading-map-builds/1") err(`version must be "reading-map-builds/1", got ${JSON.stringify(b && b.version)}`);
   if (!b || !Array.isArray(b.builds)) { err(`"builds" must be an array`); return errs; }
-  const roads = new Set(m.roads.map(r => r.id)), ideas = new Set(m.ideas.map(i => i.id)), items = new Set(m.items.map(i => i.id)), seen = new Set();
+  const roads = new Set(m.roads.map(r => r.id)), ideas = new Set([...m.ideas.map(i => i.id), ...Object.keys(m.idea_aliases || {})]), items = new Set(m.items.map(i => i.id)), seen = new Set();
   for (const x of b.builds) {
     const w = `build ${x && x.id}`;
     if (!x || !x.id) { err(`build without id: ${JSON.stringify(x).slice(0, 80)}`); continue; }

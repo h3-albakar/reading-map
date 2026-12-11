@@ -34,14 +34,15 @@ export async function loadMap(url = "map.json", opts = {}) {
 export function cleanBuilds(raw, map) {
   const list = Array.isArray(raw) ? raw : raw && Array.isArray(raw.builds) ? raw.builds : [];
   const roads = new Set(map.roads.map(r => r.id)), ideas = new Set(map.ideas.map(i => i.id)), ids = new Set(map.items.map(i => i.id)), seen = new Set(), out = [];
+  const al = map.idea_aliases || {}, idea = x => ideas.has(al[x] || x);   // a merged idea id still counts, as the idea it was merged into
   const t = (s, n) => String(s ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, n);
   for (const b of list) {
     if (!b || typeof b !== "object" || typeof b.id !== "string" || !b.id || ids.has(b.id) || seen.has(b.id)) continue;
     if (!/^https:\/\/[^\s]+$/i.test(String(b.url || "").trim()) || !t(b.title, 200) || !roads.has(b.road)) continue;
     seen.add(b.id);
-    const arr = (a, ok) => [...new Set((Array.isArray(a) ? a : []).filter(x => typeof x === "string" && ok(x)))];
+    const arr = (a, ok, f = x => x) => [...new Set((Array.isArray(a) ? a : []).filter(x => typeof x === "string" && ok(x)).map(f))];
     out.push({ id: t(b.id, 80), title: t(b.title, 200), author: t(b.author, 120), url: String(b.url).trim(), repo: /^[\w.-]+\/[\w.-]+$/.test(b.repo || "") ? b.repo : null, road: b.road, role: "build", order: null, kind: "build",
-      covers: arr(b.covers, x => ideas.has(x)), needs: arr(b.needs, x => ideas.has(x)), after: arr(b.after, x => ids.has(x)), lang: t(b.lang, 30), why: t(b.why, 300) });
+      covers: arr(b.covers, idea, x => al[x] || x), needs: arr(b.needs, idea, x => al[x] || x), after: arr(b.after, x => ids.has(x)), lang: t(b.lang, 30), why: t(b.why, 300) });
   }
   return out;
 }
@@ -58,6 +59,8 @@ function makeRM(map, buildsRaw) {
   const buildById = Object.fromEntries(buildItems.map(b => [b.id, b]));
   const reads = mapItems.filter(i => i.role !== "extra");   // extras (videos etc.) never count as teaching a concept
   const ideaById = Object.fromEntries(map.ideas.map(i => [i.id, i]));
+  const canon = id => (map.idea_aliases || {})[id] || id;   // merged ideas keep their old id as an alias, so old links still resolve
+  for (const a in map.idea_aliases || {}) if (ideaById[canon(a)]) ideaById[a] = ideaById[canon(a)];
   const ideaName = id => (ideaById[id] || {}).name || id;
   const data = { roads: [], ideas: map.ideas, items: [], byId: {}, roadById: {}, ideaById, ideaName, builds: buildItems };
   function rebuildData() {   // arrays and maps are mutated in place so holders of RM.data.* stay valid
@@ -114,6 +117,12 @@ function makeRM(map, buildsRaw) {
   function readFirst(r) {   // for each idea the read is missing: the best teacher (another road first)
     return missingIdeas(r).map(idea => ({ idea, teacher: bestTeacher(idea, r.road) || null }));
   }
+  function helpsFirst(r) {   // suggestions, never gates: ideas the read's own `helps` and its ideas' `helps` name, not yet read, with a teacher
+    if (S.done[r.id] || isAdded(r)) return [];
+    const c = covered(), miss = new Set(missingIdeas(r)), own = new Set(r.covers || []);
+    const ids = [...new Set([...(r.helps || []), ...(r.covers || []).flatMap(x => (ideaById[x] || {}).helps || [])].map(canon))];
+    return ids.filter(x => !c.has(x) && !miss.has(x) && !own.has(x)).map(idea => ({ idea, teacher: bestTeacher(idea, r.road) || null }));
+  }
   function unlocks(r) {   // how many not-done reads become ready once this one is done
     if (S.done[r.id]) return 0;
     const c = new Set(covered()); (reads.includes(r) ? r.covers || [] : []).forEach(x => c.add(x));
@@ -136,7 +145,7 @@ function makeRM(map, buildsRaw) {
     const ideas = new Set();
     for (const g of goals || []) {
       if (data.roadById[g] && g !== "mine") reads.filter(r => r.road === g && r.role !== "deep").forEach(r => (r.covers || []).forEach(c => ideas.add(c)));
-      else if (ideaById[g]) ideas.add(g);
+      else if (ideaById[g]) ideas.add(canon(g));
     }
     // A teacher's need that itself (through the idea graph) needs c would make a loop: the idea graph wins.
     const reaches = (a, b, seen = new Set()) => a === b || (!seen.has(a) && seen.add(a) && ((ideaById[a] || {}).needs || []).some(n => reaches(n, b, seen)));
@@ -413,7 +422,7 @@ function makeRM(map, buildsRaw) {
   }
   function resolveFocus(f) {   // -> {roads, name} ; a goal becomes the roads its basics-first path runs through
     if (f.roads) return { roads: f.roads, name: f.roads.map(id => (map.roads.find(r => r.id === id) || {}).name || id).join(", ") };
-    const it = map.items.find(i => i.id === f.goal), ideas = it ? ((it.covers || []).length ? it.covers : ownNeeds(it)) : [f.goal];
+    const it = map.items.find(i => i.id === f.goal), ideas = it ? ((it.covers || []).length ? it.covers : ownNeeds(it)) : [canon(f.goal)];
     const path = focusPath(ideas).filter(x => x.id), count = {};
     for (const r of path) count[r.road] = (count[r.road] || 0) + 1;
     const roads = Object.keys(count).sort((a, b) => count[b] - count[a]);
@@ -536,7 +545,7 @@ function makeRM(map, buildsRaw) {
   return {
     data, KEY, progress,
     isDone: progress.isDone, tick: progress.tick, skip: progress.skip, doneCount: progress.doneCount, state: progress.state,
-    addLink, removeLink, status, missing, readFirst, unlocks, nextUp, focusPath, pathIds, search,
+    addLink, removeLink, status, missing, readFirst, helpsFirst, unlocks, nextUp, focusPath, pathIds, search,
     syncLink, takeHash, keepHash, exportFile, importFile,
     applyOps, parseOps, pendingOps, clearPending, parseLinks, normUrl, isEmpty,
     paths, addPath, pathLink, pathObject, parsePath, parsePathObj, offerPath, pendingPath, clearPendingPath, addCheckpoint, buildsAfter, listBuilds,

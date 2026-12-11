@@ -11,7 +11,7 @@
   {
    "id": "prob",
    "name": "Probability and stats",
-   "q": "Reasoning about chance and evidence by hand: Bayes, distributions, intervals, tests and experiments."
+   "q": "Reasoning about chance and evidence by hand: Bayes, distributions, intervals, tests, experiments and causal effects."
   },
   {
    "id": "fc",
@@ -29,31 +29,6 @@
    "q": "One model, pretrained on millions of made-up tables, that predicts on a new table in one pass."
   },
   {
-   "id": "pytorch",
-   "name": "Rebuilding PyTorch",
-   "q": "PyTorch's core rebuilt from scratch, one piece at a time, in a nine-part series."
-  },
-  {
-   "id": "sys",
-   "name": "ML systems at big companies",
-   "q": "Case studies of how large companies feed, train and serve their models in production."
-  },
-  {
-   "id": "side",
-   "name": "Side roads",
-   "q": "Fine-tuning, newer architectures and agents, for a tangent."
-  },
-  {
-   "id": "web",
-   "name": "Web basics",
-   "q": "How a page is built and served: HTML, CSS, JavaScript, the browser and the network, with games to practise."
-  },
-  {
-   "id": "git",
-   "name": "Git, shell and editor",
-   "q": "The everyday tools around the code: the terminal, version control and a fast editor."
-  },
-  {
    "id": "maths",
    "name": "Maths for ML",
    "q": "Vectors, matrices, derivatives and chance, drawn as pictures before they are written as symbols."
@@ -64,32 +39,68 @@
    "q": "How neural networks learn and how transformers turn tokens into text."
   },
   {
-   "id": "python",
-   "name": "Python",
-   "q": "The language and its tooling: imports, environments and small web services."
+   "id": "side",
+   "name": "Fine-tuning and newer LLM pieces",
+   "q": "Adapting a pretrained model (fine-tuning, LoRA, quantisation, distillation), newer parts of LLMs (KV cache, MoE, RoPE, Mamba, diffusion LMs) and agents."
+  },
+  {
+   "id": "pytorch",
+   "name": "Tensors and autograd from scratch",
+   "q": "What a tensor is, how autograd works, and PyTorch's core rebuilt one piece at a time."
+  },
+  {
+   "id": "sys",
+   "name": "ML systems at big companies",
+   "q": "Case studies of how large companies feed, train and serve their models in production."
   },
   {
    "id": "mlops",
-   "name": "Production and MLOps",
-   "q": "What it takes to keep a model honest after it ships: monitoring, tests and documentation."
+   "name": "Production, MLOps and docs",
+   "q": "Keeping a model honest after it ships (monitoring, tests, model cards) and writing the design down."
+  },
+  {
+   "id": "deploy",
+   "name": "Shipping a web service",
+   "q": "How a request reaches your code: the internet, DNS, HTTPS, a small Python web service, containers and keeping it up."
+  },
+  {
+   "id": "web",
+   "name": "Web pages",
+   "q": "How a page is built: HTML, CSS and JavaScript in the browser, with games to practise."
+  },
+  {
+   "id": "python",
+   "name": "Python",
+   "q": "The language and its tooling: imports, environments and packaging."
+  },
+  {
+   "id": "git",
+   "name": "Shell, Git and editor",
+   "q": "The everyday tools around the code: the terminal, version control, a fast editor and how to keep learning."
   }
  ],
  "ideas": [
   {
    "id": "supervised-learning",
    "name": "Supervised learning",
+   "def": "Learning a rule from examples that come with the right answer.",
    "needs": []
   },
   {
    "id": "train-test-split",
-   "name": "Train / test split",
+   "name": "Train, validation and test sets",
+   "def": "Keeping data the model never saw, to tune on one part and judge on another.",
    "needs": [
     "supervised-learning"
+   ],
+   "aliases": [
+    "validation-set"
    ]
   },
   {
    "id": "overfitting",
    "name": "Overfitting",
+   "def": "A model that memorises its training data and does worse on new data.",
    "needs": [
     "train-test-split"
    ]
@@ -97,6 +108,7 @@
   {
    "id": "bias-variance",
    "name": "Bias and variance",
+   "def": "Error from a model too simple to fit versus error from one too sensitive to the sample.",
    "needs": [
     "overfitting"
    ]
@@ -104,13 +116,18 @@
   {
    "id": "cross-validation",
    "name": "Cross-validation",
+   "def": "Rotating which part of the data is held out, to get a steadier estimate of error.",
    "needs": [
     "train-test-split"
+   ],
+   "helps": [
+    "overfitting"
    ]
   },
   {
    "id": "loss-functions",
    "name": "Loss functions",
+   "def": "One number that says how wrong a prediction is, which training tries to make small.",
    "needs": [
     "supervised-learning"
    ]
@@ -118,13 +135,18 @@
   {
    "id": "gradient-descent",
    "name": "Gradient descent",
+   "def": "Lowering the loss by stepping the parameters downhill, a small step at a time.",
    "needs": [
     "loss-functions"
+   ],
+   "helps": [
+    "derivative"
    ]
   },
   {
    "id": "linear-regression",
    "name": "Linear regression",
+   "def": "Fitting a straight line (or plane) that makes the squared error smallest.",
    "needs": [
     "loss-functions"
    ]
@@ -132,13 +154,18 @@
   {
    "id": "logistic-regression",
    "name": "Logistic regression",
+   "def": "A linear model squeezed into a probability, used to classify.",
    "needs": [
     "linear-regression"
+   ],
+   "helps": [
+    "probability-basics"
    ]
   },
   {
    "id": "regularisation",
    "name": "Regularisation (L1, L2)",
+   "def": "A penalty on large weights that trades a little fit for less overfitting.",
    "needs": [
     "overfitting",
     "linear-regression"
@@ -147,6 +174,7 @@
   {
    "id": "knn",
    "name": "k-nearest neighbours",
+   "def": "Predicting from the k most similar training examples.",
    "needs": [
     "supervised-learning"
    ]
@@ -154,6 +182,7 @@
   {
    "id": "decision-tree",
    "name": "Decision trees",
+   "def": "A flowchart of yes/no questions on the features, learned from data.",
    "needs": [
     "supervised-learning"
    ]
@@ -161,6 +190,7 @@
   {
    "id": "entropy",
    "name": "Entropy",
+   "def": "How surprised you expect to be by an outcome; a measure of uncertainty.",
    "needs": [
     "probability-basics"
    ]
@@ -168,6 +198,7 @@
   {
    "id": "information-gain",
    "name": "Information gain",
+   "def": "How much a split lowers entropy; one way a tree picks its question.",
    "needs": [
     "entropy",
     "decision-tree"
@@ -176,13 +207,18 @@
   {
    "id": "gini",
    "name": "Gini impurity",
+   "def": "Chance of mislabelling a random example in a node; another split score for trees.",
    "needs": [
     "decision-tree"
+   ],
+   "helps": [
+    "probability-basics"
    ]
   },
   {
    "id": "pruning",
    "name": "Pruning and tree size limits",
+   "def": "Cutting a tree back, or stopping it early, so it does not memorise noise.",
    "needs": [
     "decision-tree",
     "overfitting"
@@ -191,105 +227,107 @@
   {
    "id": "regression-tree",
    "name": "Regression trees",
+   "def": "A tree whose leaves hold numbers, with splits chosen to cut squared error.",
    "needs": [
-    "decision-tree",
+    "decision-tree"
+   ],
+   "helps": [
     "loss-functions"
    ]
   },
   {
    "id": "bagging",
    "name": "Bagging",
+   "def": "Training many models on resampled data and averaging them to cut variance.",
    "needs": [
-    "decision-tree",
     "bias-variance"
+   ],
+   "helps": [
+    "decision-tree",
+    "bootstrap"
    ]
   },
   {
    "id": "random-forest",
    "name": "Random forests",
+   "def": "Bagged decision trees that also pick from a random subset of features at each split.",
    "needs": [
-    "bagging"
+    "bagging",
+    "decision-tree"
    ]
   },
   {
    "id": "classification-metrics",
-   "name": "Precision, recall, ROC",
+   "name": "Confusion matrix, precision, recall and F1",
+   "def": "Counting right and wrong calls per class, and why accuracy misleads when one class is rare.",
    "needs": [
+    "supervised-learning"
+   ],
+   "helps": [
     "train-test-split"
+   ],
+   "aliases": [
+    "confusion-matrix",
+    "decision-threshold",
+    "class-imbalance",
+    "f1-score"
    ]
   },
   {
    "id": "double-descent",
    "name": "Double descent",
+   "def": "Test error that falls again once a model is big enough to fit the data exactly.",
    "needs": [
     "bias-variance"
    ]
   },
   {
-   "id": "clustering-pca",
-   "name": "Clustering and PCA",
+   "id": "pca",
+   "name": "Principal component analysis (PCA)",
+   "def": "Rotating data onto the few directions where it varies most.",
    "needs": [
-    "supervised-learning"
+    "vectors",
+    "expectation-variance"
+   ],
+   "helps": [
+    "eigenvectors"
+   ],
+   "aliases": [
+    "clustering-pca"
    ]
   },
   {
-   "id": "validation-set",
-   "name": "Validation set",
-   "needs": [
-    "train-test-split"
-   ]
+   "id": "clustering",
+   "name": "Clustering (k-means, DBSCAN)",
+   "def": "Grouping rows that are close to each other, with no labels given.",
+   "needs": []
   },
   {
    "id": "data-leakage",
    "name": "Data leakage",
+   "def": "Information from the answer or the future sneaking into the features.",
    "needs": [
     "train-test-split"
-   ]
-  },
-  {
-   "id": "confusion-matrix",
-   "name": "Confusion matrix and accuracy",
-   "needs": [
-    "supervised-learning"
-   ]
-  },
-  {
-   "id": "decision-threshold",
-   "name": "Decision threshold",
-   "needs": [
-    "confusion-matrix"
-   ]
-  },
-  {
-   "id": "class-imbalance",
-   "name": "Class imbalance",
-   "needs": [
-    "confusion-matrix"
-   ]
-  },
-  {
-   "id": "f1-score",
-   "name": "F1 score",
-   "needs": [
-    "classification-metrics"
    ]
   },
   {
    "id": "roc-auc",
    "name": "ROC curve and AUC",
+   "def": "How a classifier trades true for false positives as its threshold moves.",
    "needs": [
-    "classification-metrics",
-    "decision-threshold"
+    "classification-metrics"
    ]
   },
   {
    "id": "probability-basics",
    "name": "Probability basics",
+   "def": "Outcomes, events and how likely they are, from counting and coin flips.",
    "needs": []
   },
   {
    "id": "conditional-probability",
    "name": "Conditional probability",
+   "def": "How likely A is once you know B happened.",
    "needs": [
     "probability-basics"
    ]
@@ -297,6 +335,7 @@
   {
    "id": "bayes-theorem",
    "name": "Bayes' theorem",
+   "def": "Turning P(evidence | cause) into P(cause | evidence).",
    "needs": [
     "conditional-probability"
    ]
@@ -304,6 +343,7 @@
   {
    "id": "expectation-variance",
    "name": "Expectation and variance",
+   "def": "The long-run average of a random quantity and how far it spreads.",
    "needs": [
     "probability-basics"
    ]
@@ -311,13 +351,18 @@
   {
    "id": "distributions",
    "name": "Common distributions",
+   "def": "The usual shapes of chance (binomial, normal, Poisson) and their parameters.",
    "needs": [
     "expectation-variance"
+   ],
+   "helps": [
+    "pdf-density"
    ]
   },
   {
    "id": "clt",
    "name": "Central limit theorem",
+   "def": "Averages of many draws look normal, whatever the draws looked like.",
    "needs": [
     "distributions"
    ]
@@ -325,6 +370,7 @@
   {
    "id": "mle",
    "name": "Maximum likelihood",
+   "def": "Choosing the parameters that make the observed data most probable.",
    "needs": [
     "distributions"
    ]
@@ -332,6 +378,7 @@
   {
    "id": "confidence-intervals",
    "name": "Confidence intervals",
+   "def": "A range built so that it catches the true value in, say, 95% of repeats.",
    "needs": [
     "clt"
    ]
@@ -339,13 +386,19 @@
   {
    "id": "hypothesis-testing",
    "name": "Hypothesis tests and p-values",
+   "def": "How surprising the data would be if there were no effect.",
    "needs": [
+    "distributions"
+   ],
+   "helps": [
+    "clt",
     "confidence-intervals"
    ]
   },
   {
    "id": "kl-divergence",
    "name": "Cross-entropy and KL divergence",
+   "def": "How many extra bits you pay for using the wrong distribution.",
    "needs": [
     "entropy"
    ]
@@ -353,6 +406,7 @@
   {
    "id": "bayesian-inference",
    "name": "Bayesian inference",
+   "def": "Starting from a prior and updating it with data into a posterior.",
    "needs": [
     "bayes-theorem",
     "distributions"
@@ -361,29 +415,40 @@
   {
    "id": "calibration",
    "name": "Calibration",
+   "def": "Whether a model's 70% predictions come true about 70% of the time.",
    "needs": [
     "probability-basics",
-    "classification-metrics"
+    "supervised-learning"
+   ],
+   "helps": [
+    "classification-metrics",
+    "logistic-regression"
    ]
   },
   {
    "id": "conformal-prediction",
    "name": "Conformal prediction",
+   "def": "Turning held-out errors into prediction sets with a guaranteed hit rate.",
    "needs": [
+    "train-test-split",
+    "probability-basics"
+   ],
+   "helps": [
     "calibration",
-    "cross-validation"
+    "cross-validation",
+    "confidence-intervals"
    ]
   },
   {
    "id": "time-series-basics",
    "name": "Time series basics",
-   "needs": [
-    "supervised-learning"
-   ]
+   "def": "Data in time order: trend, seasonality and plotting before modelling.",
+   "needs": []
   },
   {
    "id": "autocorrelation",
    "name": "Autocorrelation and stationarity",
+   "def": "How a series correlates with its own past, and when its behaviour stays stable.",
    "needs": [
     "time-series-basics",
     "expectation-variance"
@@ -392,6 +457,7 @@
   {
    "id": "baseline-forecasts",
    "name": "Baseline forecasts",
+   "def": "Naive, seasonal naive, mean and drift: the forecasts every model must beat.",
    "needs": [
     "time-series-basics"
    ]
@@ -399,14 +465,20 @@
   {
    "id": "ts-cross-validation",
    "name": "Backtesting (time-series CV)",
+   "def": "Re-forecasting from many past cut-off points, never peeking ahead.",
    "needs": [
+    "time-series-basics",
+    "train-test-split"
+   ],
+   "helps": [
     "cross-validation",
-    "time-series-basics"
+    "forecast-accuracy-metrics"
    ]
   },
   {
    "id": "exponential-smoothing",
    "name": "Exponential smoothing",
+   "def": "Forecasts that weight recent observations more, with optional trend and season.",
    "needs": [
     "baseline-forecasts"
    ]
@@ -414,6 +486,7 @@
   {
    "id": "arima",
    "name": "ARIMA",
+   "def": "Forecasting from the series' own lags and past errors, after differencing.",
    "needs": [
     "autocorrelation"
    ]
@@ -421,14 +494,19 @@
   {
    "id": "probabilistic-forecasts",
    "name": "Probabilistic forecasts and quantile loss",
+   "def": "Forecasting a spread of outcomes, scored by quantile loss or CRPS.",
    "needs": [
     "distributions",
     "baseline-forecasts"
+   ],
+   "helps": [
+    "loss-functions"
    ]
   },
   {
    "id": "returns-volatility",
    "name": "Returns and volatility",
+   "def": "Price changes as percentages, and how much they swing.",
    "needs": [
     "time-series-basics",
     "expectation-variance"
@@ -437,48 +515,69 @@
   {
    "id": "garch",
    "name": "GARCH",
+   "def": "A model where today's volatility depends on yesterday's shocks and volatility.",
    "needs": [
     "returns-volatility",
     "autocorrelation"
+   ],
+   "helps": [
+    "stylised-facts"
    ]
   },
   {
    "id": "global-models",
    "name": "One ML model for many series",
+   "def": "Training one regression model (often boosted trees) on lags from many series at once.",
    "needs": [
     "time-series-basics",
-    "gradient-boosting"
+    "supervised-learning"
+   ],
+   "helps": [
+    "gradient-boosting",
+    "baseline-forecasts"
    ]
   },
   {
    "id": "ts-foundation-models",
    "name": "Time-series foundation models",
+   "def": "One pretrained model that forecasts a new series with no training on it.",
    "needs": [
+    "pretraining",
+    "time-series-basics"
+   ],
+   "helps": [
     "global-models",
-    "transformer",
-    "pretraining"
+    "probabilistic-forecasts",
+    "in-context-learning"
    ]
   },
   {
    "id": "boosting",
    "name": "Boosting",
+   "def": "Adding weak models one after another, each fixing what the last ones got wrong.",
    "needs": [
-    "decision-tree",
+    "decision-tree"
+   ],
+   "helps": [
     "bias-variance"
    ]
   },
   {
    "id": "gradient-boosting",
    "name": "Gradient boosting",
+   "def": "Boosting where each new tree is fitted to the residuals (the loss's gradient).",
    "needs": [
     "boosting",
-    "regression-tree",
+    "regression-tree"
+   ],
+   "helps": [
     "gradient-descent"
    ]
   },
   {
    "id": "xgboost",
    "name": "XGBoost",
+   "def": "Gradient boosting with a regularised objective and fast, scalable tree building.",
    "needs": [
     "gradient-boosting",
     "regularisation"
@@ -487,48 +586,128 @@
   {
    "id": "lightgbm",
    "name": "LightGBM",
+   "def": "Gradient boosting with histogram splits and leaf-wise growth, built for speed.",
    "needs": [
     "gradient-boosting"
+   ],
+   "helps": [
+    "histogram-splits"
    ]
   },
   {
    "id": "catboost",
    "name": "CatBoost and categorical features",
+   "def": "Gradient boosting that encodes categories with ordered target statistics.",
    "needs": [
-    "gradient-boosting"
+    "gradient-boosting",
+    "target-encoding"
    ]
   },
   {
    "id": "shap",
    "name": "SHAP explanations",
+   "def": "Splitting one prediction into each feature's fair share (Shapley values).",
    "needs": [
-    "gradient-boosting"
+    "supervised-learning"
+   ],
+   "helps": [
+    "feature-importance",
+    "gradient-boosting",
+    "linear-regression"
    ]
   },
   {
    "id": "hyperparameter-tuning",
    "name": "Hyperparameter tuning",
+   "def": "Choosing settings like depth or learning rate by scoring them on held-out data.",
    "needs": [
     "cross-validation"
    ]
   },
   {
+   "id": "histogram-splits",
+   "name": "Histogram-based split finding",
+   "def": "Bucketing feature values so a tree checks a few hundred splits, not millions.",
+   "needs": [
+    "gradient-boosting"
+   ]
+  },
+  {
+   "id": "target-encoding",
+   "name": "Target statistics for categories",
+   "def": "Replacing a category by the average target seen for it, without leaking the answer.",
+   "needs": [
+    "overfitting"
+   ],
+   "helps": [
+    "data-leakage"
+   ]
+  },
+  {
+   "id": "end-cut-preference",
+   "name": "End-cut preference in trees",
+   "def": "Why squared-error splits like to chop off a few extreme rows.",
+   "needs": [
+    "regression-tree"
+   ]
+  },
+  {
+   "id": "feature-importance",
+   "name": "Feature importance (impurity vs permutation)",
+   "def": "Ranking features by how much the model relies on them, and why the default can mislead.",
+   "needs": [
+    "random-forest"
+   ]
+  },
+  {
+   "id": "shrinkage-subsampling",
+   "name": "Shrinkage and subsampling in boosting",
+   "def": "Small learning rates and random row samples that keep boosting from overfitting.",
+   "needs": [
+    "gradient-boosting"
+   ],
+   "helps": [
+    "regularisation"
+   ]
+  },
+  {
+   "id": "oob-error",
+   "name": "Out-of-bag error",
+   "def": "Scoring each tree on the rows its bootstrap sample left out: a free validation set.",
+   "needs": [
+    "bagging"
+   ],
+   "helps": [
+    "random-forest"
+   ]
+  },
+  {
    "id": "neural-net-basics",
    "name": "Neural network basics",
+   "def": "Layers of weighted sums and simple non-linear functions, stacked.",
    "needs": [
-    "gradient-descent"
+    "supervised-learning"
+   ],
+   "helps": [
+    "gradient-descent",
+    "matrix-transform"
    ]
   },
   {
    "id": "embeddings",
    "name": "Embeddings",
+   "def": "Learned vectors where similar things end up close together.",
    "needs": [
     "neural-net-basics"
+   ],
+   "helps": [
+    "vectors"
    ]
   },
   {
    "id": "attention",
    "name": "Attention",
+   "def": "Each token builds its new meaning as a weighted mix of the other tokens.",
    "needs": [
     "embeddings"
    ]
@@ -536,27 +715,82 @@
   {
    "id": "transformer",
    "name": "Transformers",
+   "def": "Stacks of attention and small MLP blocks: the architecture behind LLMs.",
    "needs": [
     "attention"
+   ],
+   "helps": [
+    "tokenization"
+   ],
+   "aliases": [
+    "mlp-blocks"
+   ]
+  },
+  {
+   "id": "language-model",
+   "name": "Language model",
+   "def": "A model that gives the probability of the next token given the ones before.",
+   "needs": [
+    "probability-basics"
+   ],
+   "helps": [
+    "neural-net-basics",
+    "backprop"
    ]
   },
   {
    "id": "pretraining",
    "name": "Pre-training",
+   "def": "Training a large model on a huge generic corpus before any specific task.",
    "needs": [
-    "transformer"
+    "transformer",
+    "language-model"
    ]
   },
   {
    "id": "in-context-learning",
    "name": "In-context learning",
+   "def": "A pretrained model picking up a task from examples placed in its input, with no weight update.",
    "needs": [
+    "transformer"
+   ],
+   "helps": [
     "pretraining"
+   ]
+  },
+  {
+   "id": "tokenization",
+   "name": "Tokenization",
+   "def": "Cutting text into the pieces (tokens) a model reads, for example with BPE.",
+   "needs": [],
+   "helps": [
+    "language-model"
+   ]
+  },
+  {
+   "id": "rnn",
+   "name": "Recurrent networks and LSTMs",
+   "def": "Networks that read a sequence one step at a time, carrying a memory.",
+   "needs": [
+    "neural-net-basics"
+   ]
+  },
+  {
+   "id": "training-debugging",
+   "name": "Training debugging",
+   "def": "A routine for finding why a network will not train: overfit one batch first, then scale.",
+   "needs": [
+    "neural-net-basics"
+   ],
+   "helps": [
+    "overfitting",
+    "training-loop"
    ]
   },
   {
    "id": "tabular-dl",
    "name": "Deep learning on tables (and why trees often win)",
+   "def": "Neural networks on rows and columns, and the benchmarks where boosted trees still beat them.",
    "needs": [
     "neural-net-basics",
     "gradient-boosting"
@@ -565,23 +799,113 @@
   {
    "id": "tabular-foundation-models",
    "name": "Tabular foundation models",
+   "def": "A transformer pretrained on made-up tables that predicts a new table in one forward pass.",
    "needs": [
-    "in-context-learning",
+    "in-context-learning"
+   ],
+   "helps": [
     "bayesian-inference",
-    "tabular-dl"
+    "tabular-dl",
+    "pretraining"
+   ],
+   "aliases": [
+    "llm-on-tables"
    ]
   },
   {
-   "id": "llm-on-tables",
-   "name": "LLMs on tables",
+   "id": "posterior-predictive",
+   "name": "Predictive posterior (a whole spread of answers, not one number)",
+   "def": "The distribution of a new outcome after averaging over what the parameters could be.",
    "needs": [
-    "pretraining",
-    "tabular-dl"
+    "bayesian-inference"
+   ]
+  },
+  {
+   "id": "nll-scoring",
+   "name": "Negative log-likelihood as a score",
+   "def": "Scoring a predicted distribution by how probable it made what actually happened.",
+   "needs": [
+    "mle"
+   ]
+  },
+  {
+   "id": "epistemic-aleatoric",
+   "name": "Epistemic and aleatoric uncertainty",
+   "def": "Not knowing enough (shrinks with data) versus noise in the world (does not).",
+   "needs": [
+    "distributions"
+   ],
+   "helps": [
+    "bayesian-inference"
+   ]
+  },
+  {
+   "id": "gaussian-process",
+   "name": "Gaussian processes",
+   "def": "A distribution over functions; predictions come with error bars, at a cost cubic in rows.",
+   "needs": [
+    "distributions",
+    "conditional-probability"
+   ],
+   "helps": [
+    "linear-regression"
+   ],
+   "aliases": [
+    "gp-cost"
+   ]
+  },
+  {
+   "id": "copula",
+   "name": "Copulas",
+   "def": "Joining separate marginal distributions with a chosen dependence between them.",
+   "needs": [
+    "distributions"
+   ]
+  },
+  {
+   "id": "elo-rating",
+   "name": "Elo ratings",
+   "def": "Ranking players from pairwise wins, with a logistic win probability.",
+   "needs": [
+    "probability-basics"
+   ],
+   "helps": [
+    "logistic-regression"
+   ]
+  },
+  {
+   "id": "active-learning",
+   "name": "Active learning",
+   "def": "Letting the model choose which unlabelled rows to label next.",
+   "needs": [
+    "supervised-learning"
+   ]
+  },
+  {
+   "id": "ate",
+   "name": "Average treatment effect",
+   "def": "The average difference an intervention makes, compared with no intervention.",
+   "needs": [
+    "expectation-variance"
+   ]
+  },
+  {
+   "id": "epistemic-tfm",
+   "name": "Epistemic tabular foundation models (EpICL)",
+   "def": "Tabular foundation models that also say how unsure they are because data is missing.",
+   "needs": [
+    "tabular-foundation-models",
+    "posterior-predictive",
+    "epistemic-aleatoric"
+   ],
+   "helps": [
+    "gaussian-process"
    ]
   },
   {
    "id": "transfer-learning",
    "name": "Transfer learning",
+   "def": "Reusing what a pretrained model learned for a new task.",
    "needs": [
     "pretraining"
    ]
@@ -589,6 +913,7 @@
   {
    "id": "fine-tuning",
    "name": "Fine-tuning",
+   "def": "Training a pretrained model a little more on your own task data.",
    "needs": [
     "transfer-learning"
    ]
@@ -596,11 +921,15 @@
   {
    "id": "low-rank",
    "name": "Low-rank matrices",
-   "needs": []
+   "def": "A big matrix written as the product of two thin ones (as in SVD).",
+   "needs": [
+    "matrix-multiplication"
+   ]
   },
   {
    "id": "adapters",
    "name": "Adapters",
+   "def": "Small trainable layers slotted into a frozen model.",
    "needs": [
     "fine-tuning"
    ]
@@ -608,6 +937,7 @@
   {
    "id": "lora",
    "name": "LoRA",
+   "def": "Fine-tuning only a low-rank update to each weight matrix.",
    "needs": [
     "fine-tuning",
     "low-rank"
@@ -615,22 +945,34 @@
   },
   {
    "id": "quantisation",
-   "name": "Quantisation (QLoRA)",
+   "name": "Quantisation",
+   "def": "Storing weights in fewer bits (8, 4) to save memory, as in QLoRA.",
    "needs": [
+    "neural-net-basics"
+   ],
+   "helps": [
     "lora"
    ]
   },
   {
    "id": "multi-task",
    "name": "Multi-task learning",
+   "def": "One network trained on several tasks at once, sharing what it learns.",
    "needs": [
+    "neural-net-basics"
+   ],
+   "helps": [
     "fine-tuning"
    ]
   },
   {
    "id": "distillation",
    "name": "Distillation",
+   "def": "Training a small student model to copy a big teacher's outputs.",
    "needs": [
+    "neural-net-basics"
+   ],
+   "helps": [
     "kl-divergence",
     "fine-tuning"
    ]
@@ -638,6 +980,7 @@
   {
    "id": "kv-cache",
    "name": "KV cache",
+   "def": "Keeping past keys and values so each new token does not redo the whole sequence.",
    "needs": [
     "transformer"
    ]
@@ -645,13 +988,18 @@
   {
    "id": "sparse-attention",
    "name": "Sparse attention",
+   "def": "Attending to a chosen subset of tokens to cut attention's quadratic cost.",
    "needs": [
     "attention"
+   ],
+   "helps": [
+    "transformer"
    ]
   },
   {
    "id": "mixture-of-experts",
    "name": "Mixture of experts",
+   "def": "Many feed-forward blocks with a router that sends each token to a few.",
    "needs": [
     "transformer"
    ]
@@ -659,85 +1007,47 @@
   {
    "id": "state-space-models",
    "name": "State-space models (Mamba)",
+   "def": "Recurrent-style sequence models that scale linearly with length.",
    "needs": [
-    "transformer",
-    "autocorrelation"
-   ]
-  },
-  {
-   "id": "diffusion-lm",
-   "name": "Diffusion language models",
-   "needs": [
-    "transformer",
-    "probability-basics"
-   ]
-  },
-  {
-   "id": "histogram-splits",
-   "name": "Histogram-based split finding",
-   "needs": [
-    "gradient-boosting"
-   ]
-  },
-  {
-   "id": "target-encoding",
-   "name": "Target statistics for categories",
-   "needs": [
-    "gradient-boosting",
-    "overfitting"
-   ]
-  },
-  {
-   "id": "end-cut-preference",
-   "name": "End-cut preference in trees",
-   "needs": [
-    "regression-tree"
-   ]
-  },
-  {
-   "id": "feature-importance",
-   "name": "Feature importance (impurity vs permutation)",
-   "needs": [
-    "random-forest"
-   ]
-  },
-  {
-   "id": "eigenvectors",
-   "name": "Eigenvectors and variance directions",
-   "needs": []
-  },
-  {
-   "id": "tsne",
-   "name": "t-SNE and non-linear embeddings",
-   "needs": [
-    "clustering-pca"
-   ]
-  },
-  {
-   "id": "dora",
-   "name": "DoRA (weight-decomposed LoRA)",
-   "needs": [
-    "lora"
-   ]
-  },
-  {
-   "id": "rnn",
-   "name": "Recurrent networks and LSTMs",
-   "needs": [
-    "neural-net-basics"
+    "rnn"
+   ],
+   "helps": [
+    "transformer"
    ]
   },
   {
    "id": "diffusion-models",
    "name": "Diffusion models",
+   "def": "Generating by learning to undo noise, step by step.",
    "needs": [
     "probability-basics",
     "neural-net-basics"
    ]
   },
   {
+   "id": "diffusion-lm",
+   "name": "Diffusion language models",
+   "def": "Language models that fill in masked text over several denoising steps instead of left to right.",
+   "needs": [
+    "diffusion-models",
+    "transformer"
+   ],
+   "helps": [
+    "language-model"
+   ]
+  },
+  {
+   "id": "dora",
+   "name": "DoRA (weight-decomposed LoRA)",
+   "def": "LoRA that adapts a weight's direction and size separately.",
+   "needs": [
+    "lora"
+   ]
+  },
+  {
    "id": "rope",
    "name": "Rotary position embeddings",
+   "def": "Encoding position by rotating query and key vectors.",
    "needs": [
     "attention"
    ]
@@ -745,14 +1055,41 @@
   {
    "id": "long-context",
    "name": "Long-context extension",
+   "def": "Stretching a model's context window (RoPE scaling, cache tricks).",
    "needs": [
     "kv-cache",
     "rope"
    ]
   },
   {
+   "id": "llm-agents",
+   "name": "LLM agents",
+   "def": "An LLM that plans, calls tools and acts over several steps.",
+   "needs": [
+    "pretraining"
+   ]
+  },
+  {
+   "id": "eigenvectors",
+   "name": "Eigenvectors and variance directions",
+   "def": "Directions a matrix only stretches; for data, the directions of most variance.",
+   "needs": [
+    "matrix-transform"
+   ]
+  },
+  {
+   "id": "tsne",
+   "name": "t-SNE and non-linear embeddings",
+   "def": "Squashing high-dimensional data to 2D while keeping neighbours together.",
+   "needs": [],
+   "helps": [
+    "pca"
+   ]
+  },
+  {
    "id": "random-walk",
    "name": "Random walks (why prices are hard to forecast)",
+   "def": "A series whose next step is pure noise, so the best forecast is the last value.",
    "needs": [
     "time-series-basics",
     "expectation-variance"
@@ -761,6 +1098,7 @@
   {
    "id": "residual-diagnostics",
    "name": "Residual diagnostics",
+   "def": "Checking a forecast's leftover errors look like white noise.",
    "needs": [
     "baseline-forecasts",
     "autocorrelation"
@@ -769,6 +1107,7 @@
   {
    "id": "forecast-accuracy-metrics",
    "name": "Forecast accuracy metrics (MAE, MASE, MAPE)",
+   "def": "Scoring point forecasts on held-out time, and when each score misleads.",
    "needs": [
     "baseline-forecasts",
     "train-test-split"
@@ -777,21 +1116,30 @@
   {
    "id": "stylised-facts",
    "name": "Stylised facts of returns (fat tails, clustering)",
+   "def": "Patterns almost every return series shows: fat tails and volatility clustering.",
    "needs": [
     "returns-volatility",
     "autocorrelation"
+   ],
+   "helps": [
+    "distributions"
    ]
   },
   {
    "id": "bootstrap",
    "name": "The bootstrap",
+   "def": "Resampling your own data to see how much an estimate would vary.",
    "needs": [
+    "expectation-variance"
+   ],
+   "helps": [
     "confidence-intervals"
    ]
   },
   {
    "id": "power-sample-size",
    "name": "Power and sample size",
+   "def": "How many rows a test needs to reliably catch an effect of a given size.",
    "needs": [
     "hypothesis-testing"
    ]
@@ -799,110 +1147,26 @@
   {
    "id": "ab-testing",
    "name": "A/B testing pitfalls",
+   "def": "Running a randomised experiment without peeking, p-hacking or a wrong sample size.",
    "needs": [
-    "hypothesis-testing",
     "power-sample-size"
    ]
   },
   {
    "id": "mutual-information",
    "name": "Mutual information",
+   "def": "How much knowing one variable tells you about another.",
    "needs": [
     "entropy"
-   ]
-  },
-  {
-   "id": "oob-error",
-   "name": "Out-of-bag error",
-   "needs": [
-    "bagging",
-    "random-forest"
-   ]
-  },
-  {
-   "id": "shrinkage-subsampling",
-   "name": "Shrinkage and subsampling in boosting",
-   "needs": [
-    "gradient-boosting"
-   ]
-  },
-  {
-   "id": "posterior-predictive",
-   "name": "Predictive posterior (a whole spread of answers, not one number)",
-   "needs": [
-    "bayesian-inference"
-   ]
-  },
-  {
-   "id": "nll-scoring",
-   "name": "Negative log-likelihood as a score",
-   "needs": [
-    "mle"
-   ]
-  },
-  {
-   "id": "epistemic-aleatoric",
-   "name": "Epistemic and aleatoric uncertainty",
-   "needs": [
-    "distributions"
-   ]
-  },
-  {
-   "id": "gaussian-process",
-   "name": "Gaussian processes",
-   "needs": [
-    "distributions",
-    "conditional-probability"
-   ]
-  },
-  {
-   "id": "gp-cost",
-   "name": "Why exact Gaussian processes cost rows cubed",
-   "needs": [
-    "gaussian-process"
-   ]
-  },
-  {
-   "id": "copula",
-   "name": "Copulas",
-   "needs": [
-    "distributions"
-   ]
-  },
-  {
-   "id": "elo-rating",
-   "name": "Elo ratings",
-   "needs": [
-    "probability-basics"
-   ]
-  },
-  {
-   "id": "active-learning",
-   "name": "Active learning",
-   "needs": [
-    "supervised-learning"
-   ]
-  },
-  {
-   "id": "ate",
-   "name": "Average treatment effect",
-   "needs": [
-    "expectation-variance"
-   ]
-  },
-  {
-   "id": "epistemic-tfm",
-   "name": "Epistemic tabular foundation models (EpICL)",
-   "needs": [
-    "tabular-foundation-models",
-    "posterior-predictive",
-    "epistemic-aleatoric",
-    "gaussian-process"
+   ],
+   "helps": [
+    "kl-divergence"
    ]
   },
   {
    "id": "choosing-a-test",
    "name": "Choosing a statistical test and what it assumes",
+   "def": "Matching the test to the data and question, and checking its assumptions.",
    "needs": [
     "hypothesis-testing"
    ]
@@ -910,6 +1174,7 @@
   {
    "id": "permutation-test",
    "name": "Permutation tests (simulate the world with no effect)",
+   "def": "Shuffling labels to see what differences chance alone produces.",
    "needs": [
     "hypothesis-testing"
    ]
@@ -917,13 +1182,18 @@
   {
    "id": "anova",
    "name": "ANOVA and its rank-based cousins",
+   "def": "Testing whether several group means differ, and rank versions when data is not normal.",
    "needs": [
+    "hypothesis-testing"
+   ],
+   "helps": [
     "choosing-a-test"
    ]
   },
   {
    "id": "simpsons-paradox",
    "name": "Simpson's paradox",
+   "def": "A trend in every group that reverses when the groups are pooled.",
    "needs": [
     "conditional-probability"
    ]
@@ -931,13 +1201,18 @@
   {
    "id": "variance-reduction",
    "name": "Variance reduction (CUPED)",
+   "def": "Using pre-experiment data to shrink noise so tests need fewer users.",
    "needs": [
     "power-sample-size"
+   ],
+   "helps": [
+    "linear-regression"
    ]
   },
   {
    "id": "explain-plainly",
    "name": "Explaining statistics to someone who is not technical",
+   "def": "Saying what a p-value or interval does and does not mean, in plain words.",
    "needs": [
     "hypothesis-testing",
     "confidence-intervals"
@@ -946,37 +1221,55 @@
   {
    "id": "ml-platform",
    "name": "ML platform",
-   "needs": []
+   "def": "Shared company tooling for data, training, deployment and monitoring of models.",
+   "needs": [
+    "supervised-learning"
+   ]
   },
   {
    "id": "feature-store",
    "name": "Feature store",
+   "def": "One place that computes features and serves the same values to training and live models.",
    "needs": [
+    "supervised-learning"
+   ],
+   "helps": [
     "ml-platform"
    ]
   },
   {
    "id": "training-serving-skew",
    "name": "Training-serving skew",
+   "def": "A model seeing different feature values live than it saw in training.",
    "needs": [
+    "supervised-learning"
+   ],
+   "helps": [
     "feature-store"
    ]
   },
   {
    "id": "model-serving",
    "name": "Model serving",
+   "def": "Putting a trained model behind an interface that answers prediction requests.",
    "needs": [
-    "ml-platform"
+    "supervised-learning"
+   ],
+   "helps": [
+    "ml-platform",
+    "web-frameworks"
    ]
   },
   {
    "id": "data-ingestion",
    "name": "Data ingestion for training",
+   "def": "Moving and preparing large volumes of data to feed training jobs.",
    "needs": []
   },
   {
    "id": "distributed-data-processing",
    "name": "Distributed data processing",
+   "def": "Splitting data work across many machines (Spark, Ray).",
    "needs": [
     "data-ingestion"
    ]
@@ -984,46 +1277,64 @@
   {
    "id": "batch-vs-streaming",
    "name": "Batch versus streaming",
+   "def": "Processing data in scheduled chunks versus event by event as it arrives.",
    "needs": []
   },
   {
    "id": "online-inference",
    "name": "Online inference",
+   "def": "Predicting per request, in milliseconds, instead of precomputing in batch.",
    "needs": [
     "batch-vs-streaming"
+   ],
+   "helps": [
+    "model-serving"
    ]
   },
   {
    "id": "continual-learning",
    "name": "Continual learning",
+   "def": "Updating a deployed model often with fresh data.",
    "needs": [
+    "supervised-learning"
+   ],
+   "helps": [
     "online-inference"
    ]
   },
   {
    "id": "key-value-store",
    "name": "Key-value store",
-   "needs": [
+   "def": "A database that looks up a value by its key very fast (Redis).",
+   "needs": [],
+   "helps": [
     "feature-store"
    ]
   },
   {
    "id": "workflow-orchestration",
    "name": "Workflow orchestration",
-   "needs": [
+   "def": "Running pipeline steps in order, on schedule, with retries (Airflow, Metaflow).",
+   "needs": [],
+   "helps": [
     "ml-platform"
    ]
   },
   {
    "id": "web-data-curation",
    "name": "Web data curation (filtering and deduplication)",
+   "def": "Cleaning and deduplicating crawled web text for training.",
    "needs": [
     "data-ingestion"
+   ],
+   "helps": [
+    "pretraining"
    ]
   },
   {
    "id": "retrieval",
    "name": "Retrieval",
+   "def": "Finding the most relevant items for a query, often by embedding similarity.",
    "needs": [
     "embeddings"
    ]
@@ -1031,6 +1342,7 @@
   {
    "id": "reranking",
    "name": "Reranking",
+   "def": "Re-scoring a short list of retrieved items with a slower, better model.",
    "needs": [
     "retrieval"
    ]
@@ -1038,64 +1350,84 @@
   {
    "id": "recsys-two-stage",
    "name": "Recommender layout: candidate generation then ranking",
+   "def": "A cheap step picks hundreds of candidates, a richer model ranks them.",
    "needs": [
     "retrieval"
+   ],
+   "helps": [
+    "reranking"
    ]
   },
   {
    "id": "ml-technical-debt",
    "name": "ML technical debt",
+   "def": "The hidden upkeep costs ML adds to a system: glue code, entanglement, feedback loops.",
    "needs": [
-    "training-serving-skew"
+    "supervised-learning"
+   ],
+   "helps": [
+    "training-serving-skew",
+    "ml-platform"
    ]
   },
   {
    "id": "svm",
    "name": "Support vector machine",
+   "def": "A linear classifier that maximises the margin between classes.",
    "needs": [
-    "logistic-regression",
+    "logistic-regression"
+   ],
+   "helps": [
     "regularisation"
    ]
   },
   {
    "id": "naive-bayes",
    "name": "Naive Bayes",
+   "def": "Classifying with Bayes' theorem, assuming features are independent given the class.",
    "needs": [
-    "bayes-theorem"
+    "bayes-theorem",
+    "supervised-learning"
    ]
   },
   {
    "id": "choosing-k",
    "name": "Choosing and checking the number of clusters",
+   "def": "Elbow, silhouette and other checks on how many clusters there are.",
    "needs": [
-    "clustering-pca"
+    "clustering"
    ]
   },
   {
    "id": "outlier-detection",
-   "name": "Outlier detection (z-score and friends)",
+   "name": "Outlier detection (z-score and modified z-score)",
+   "def": "Flagging points far from the rest, by standard or robust scores.",
    "needs": [
     "expectation-variance"
-   ]
-  },
-  {
-   "id": "z-score",
-   "name": "Z-score and modified z-score",
-   "needs": [
-    "expectation-variance"
+   ],
+   "helps": [
+    "descriptive-stats"
+   ],
+   "aliases": [
+    "z-score"
    ]
   },
   {
    "id": "isolation-forest",
    "name": "Isolation forest",
+   "def": "Finding outliers as the points random trees isolate in few splits.",
    "needs": [
-    "random-forest",
+    "decision-tree",
     "outlier-detection"
+   ],
+   "helps": [
+    "random-forest"
    ]
   },
   {
    "id": "semi-supervised",
    "name": "Semi-supervised learning (self-training)",
+   "def": "Using a few labels plus many unlabelled rows, for example by labelling confident guesses.",
    "needs": [
     "supervised-learning"
    ]
@@ -1103,25 +1435,34 @@
   {
    "id": "rl-kinds",
    "name": "Kinds of reinforcement learning (model-based, policy optimisation, Q-learning)",
-   "needs": [
-    "supervised-learning"
+   "def": "The main families of learning from reward by trial and error.",
+   "needs": [],
+   "helps": [
+    "supervised-learning",
+    "neural-net-basics"
    ]
   },
   {
    "id": "descriptive-stats",
    "name": "Summarising a dataset (centre and spread)",
+   "def": "Mean, median, mode, spread: which to use when.",
    "needs": []
   },
   {
    "id": "psi",
    "name": "Population stability index (drift)",
+   "def": "A score for how much a feature's distribution has shifted between two periods.",
    "needs": [
     "distributions"
+   ],
+   "helps": [
+    "kl-divergence"
    ]
   },
   {
    "id": "psi-thresholds",
    "name": "What the PSI cut-offs rest on",
+   "def": "Where the 0.1 and 0.25 rules of thumb come from, and noise at small samples.",
    "needs": [
     "psi",
     "hypothesis-testing"
@@ -1130,6 +1471,7 @@
   {
    "id": "regression-coefficients",
    "name": "Reading regression coefficients",
+   "def": "What a coefficient, its standard error and its p-value say, holding others fixed.",
    "needs": [
     "linear-regression",
     "hypothesis-testing"
@@ -1138,6 +1480,7 @@
   {
    "id": "sequential-bayes",
    "name": "Updating a belief batch by batch",
+   "def": "Today's posterior becomes tomorrow's prior.",
    "needs": [
     "bayesian-inference"
    ]
@@ -1145,6 +1488,7 @@
   {
    "id": "srm",
    "name": "Sample ratio mismatch (was the A/B split fair)",
+   "def": "Checking the groups got the share of users they were meant to.",
    "needs": [
     "ab-testing"
    ]
@@ -1152,160 +1496,142 @@
   {
    "id": "diff-in-diff",
    "name": "Difference-in-differences (did the change cause it)",
+   "def": "Comparing before/after changes between a treated and an untreated group.",
    "needs": [
-    "ab-testing"
+    "ate"
+   ],
+   "helps": [
+    "ab-testing",
+    "linear-regression"
    ]
   },
   {
    "id": "autograd",
    "name": "Autograd",
+   "def": "Recording operations as a graph so derivatives come out automatically.",
    "needs": [
-    "backprop",
-    "derivative",
+    "backprop"
+   ],
+   "helps": [
     "tensor-ops"
    ]
   },
   {
    "id": "backprop",
    "name": "Backprop",
+   "def": "Passing the loss's gradient backwards through a network with the chain rule.",
    "needs": [
-    "derivative",
+    "chain-rule",
     "gradient-descent"
+   ],
+   "helps": [
+    "neural-net-basics"
    ]
   },
   {
    "id": "broadcasting",
    "name": "Broadcasting",
-   "needs": []
+   "def": "The rules that let arrays of different shapes combine element by element.",
+   "needs": [
+    "tensor-ops"
+   ]
+  },
+  {
+   "id": "tensor-ops",
+   "name": "Tensor operations",
+   "def": "Creating, indexing, reshaping and multiplying n-dimensional arrays (NumPy, PyTorch).",
+   "needs": [],
+   "helps": [
+    "vectors",
+    "matrix-multiplication"
+   ]
+  },
+  {
+   "id": "tensor-internals",
+   "name": "How a tensor library works inside",
+   "def": "Strides and views, loops over any shape, CPU and GPU kernels: what runs under a tensor op.",
+   "needs": [
+    "tensor-ops"
+   ],
+   "helps": [
+    "broadcasting"
+   ]
+  },
+  {
+   "id": "training-loop",
+   "name": "Training loop",
+   "def": "Forward pass, loss, backward pass, optimiser step, repeated.",
+   "needs": [
+    "autograd"
+   ]
   },
   {
    "id": "chain-rule",
    "name": "Chain rule",
+   "def": "The derivative of a function of a function is the product of their derivatives.",
    "needs": [
     "derivative"
    ]
   },
   {
-   "id": "command-line",
-   "name": "Command line",
-   "needs": []
-  },
-  {
-   "id": "containers",
-   "name": "Containers",
-   "needs": [
-    "command-line"
-   ]
-  },
-  {
-   "id": "css-box-model",
-   "name": "Css box model",
-   "needs": [
-    "css-display"
-   ]
-  },
-  {
-   "id": "css-cascade",
-   "name": "Css cascade",
-   "needs": [
-    "css-selectors"
-   ]
-  },
-  {
-   "id": "css-display",
-   "name": "Css display",
-   "needs": [
-    "css-selectors"
-   ]
-  },
-  {
-   "id": "css-grid",
-   "name": "Css grid",
-   "needs": [
-    "flexbox"
-   ]
-  },
-  {
-   "id": "css-selectors",
-   "name": "Css selectors",
-   "needs": [
-    "html-basics"
-   ]
-  },
-  {
-   "id": "debugging",
-   "name": "Debugging",
-   "needs": [
-    "js-basics"
-   ]
-  },
-  {
    "id": "derivative",
    "name": "Derivative",
+   "def": "How fast a quantity changes when its input changes a little.",
    "needs": []
   },
   {
-   "id": "design-docs",
-   "name": "Design docs",
-   "needs": []
-  },
-  {
-   "id": "diagrams",
-   "name": "Diagrams",
-   "needs": []
-  },
-  {
-   "id": "dns",
-   "name": "Dns",
+   "id": "integral",
+   "name": "Integral",
+   "def": "Adding up infinitely many thin slices; the area under a curve.",
    "needs": [
-    "http"
+    "derivative"
    ]
   },
   {
-   "id": "documentation",
-   "name": "Documentation",
+   "id": "vectors",
+   "name": "Vectors",
+   "def": "Arrows and lists of numbers, added and scaled.",
    "needs": []
   },
   {
-   "id": "dom-events",
-   "name": "Dom events",
+   "id": "span-basis",
+   "name": "Span and basis",
+   "def": "All the points a set of vectors can reach, and the fewest vectors that reach them.",
    "needs": [
-    "html-basics",
-    "js-basics",
-    "js-functions"
+    "vectors"
    ]
   },
   {
-   "id": "dot-product",
-   "name": "Dot product",
+   "id": "matrix-transform",
+   "name": "Matrices as transformations",
+   "def": "A matrix as a rule that moves every vector in space.",
+   "needs": [
+    "span-basis"
+   ]
+  },
+  {
+   "id": "matrix-multiplication",
+   "name": "Matrix multiplication",
+   "def": "Doing one transformation after another.",
    "needs": [
     "matrix-transform"
    ]
   },
   {
-   "id": "drift-monitoring",
-   "name": "Drift monitoring",
+   "id": "dot-product",
+   "name": "Dot product",
+   "def": "Multiplying matching entries and adding: how much two vectors point the same way.",
    "needs": [
-    "classification-metrics"
+    "vectors"
+   ],
+   "helps": [
+    "matrix-transform"
    ]
   },
   {
-   "id": "editor",
-   "name": "Editor",
-   "needs": [
-    "command-line"
-   ]
-  },
-  {
-   "id": "flexbox",
-   "name": "Flexbox",
-   "needs": [
-    "css-box-model"
-   ]
-  },
-  {
-   "id": "gan",
-   "name": "Gan",
+   "id": "pdf-density",
+   "name": "Probability density",
+   "def": "Why a continuous value has probability 0 at each point but a density.",
    "needs": [
     "probability-basics"
    ]
@@ -1313,11 +1639,241 @@
   {
    "id": "geometry",
    "name": "Geometry",
+   "def": "Shapes, areas and angles (as used in Lockdown Math).",
    "needs": []
+  },
+  {
+   "id": "gan",
+   "name": "GANs",
+   "def": "A generator and a discriminator trained against each other.",
+   "needs": [
+    "neural-net-basics",
+    "probability-basics"
+   ]
+  },
+  {
+   "id": "wasserstein",
+   "name": "Wasserstein distance",
+   "def": "How much mass must move, and how far, to turn one distribution into another.",
+   "needs": [
+    "distributions"
+   ]
+  },
+  {
+   "id": "html-basics",
+   "name": "HTML basics",
+   "def": "Elements and tags that give a page its structure.",
+   "needs": []
+  },
+  {
+   "id": "css-selectors",
+   "name": "CSS selectors",
+   "def": "Picking which elements a style rule applies to.",
+   "needs": [
+    "html-basics"
+   ]
+  },
+  {
+   "id": "css-cascade",
+   "name": "CSS cascade",
+   "def": "Which rule wins when several match: specificity, order, inheritance.",
+   "needs": [
+    "css-selectors"
+   ]
+  },
+  {
+   "id": "css-display",
+   "name": "CSS display (block and inline)",
+   "def": "Whether an element takes its own line or flows in text.",
+   "needs": [
+    "css-selectors"
+   ]
+  },
+  {
+   "id": "css-box-model",
+   "name": "CSS box model",
+   "def": "Content, padding, border and margin around every element.",
+   "needs": [
+    "css-selectors"
+   ],
+   "helps": [
+    "css-display"
+   ]
+  },
+  {
+   "id": "flexbox",
+   "name": "Flexbox",
+   "def": "Laying items out in a row or column that grows and shrinks.",
+   "needs": [
+    "css-box-model"
+   ]
+  },
+  {
+   "id": "css-grid",
+   "name": "CSS grid",
+   "def": "Laying items out in rows and columns at once.",
+   "needs": [
+    "css-box-model"
+   ],
+   "helps": [
+    "flexbox"
+   ]
+  },
+  {
+   "id": "html-forms",
+   "name": "HTML forms",
+   "def": "Inputs, labels and buttons that send what a user typed.",
+   "needs": [
+    "html-basics"
+   ],
+   "helps": [
+    "css-box-model"
+   ]
+  },
+  {
+   "id": "js-basics",
+   "name": "JavaScript basics",
+   "def": "Variables, values and operators.",
+   "needs": []
+  },
+  {
+   "id": "js-conditionals",
+   "name": "JavaScript conditionals",
+   "def": "Data types, comparisons and if/else.",
+   "needs": [
+    "js-basics"
+   ]
+  },
+  {
+   "id": "js-functions",
+   "name": "JavaScript functions",
+   "def": "Naming a piece of code that takes inputs and returns a value.",
+   "needs": [
+    "js-basics"
+   ]
+  },
+  {
+   "id": "js-loops",
+   "name": "JavaScript loops",
+   "def": "Repeating code while a condition holds or over a list.",
+   "needs": [
+    "js-conditionals"
+   ]
+  },
+  {
+   "id": "js-arrays",
+   "name": "JavaScript arrays",
+   "def": "Ordered lists of values and their methods.",
+   "needs": [
+    "js-basics"
+   ],
+   "helps": [
+    "js-loops"
+   ]
+  },
+  {
+   "id": "js-objects",
+   "name": "JavaScript objects",
+   "def": "Named properties grouped into one value.",
+   "needs": [
+    "js-basics"
+   ],
+   "helps": [
+    "js-arrays"
+   ]
+  },
+  {
+   "id": "debugging",
+   "name": "Debugging",
+   "def": "Reading errors and using dev tools to find what went wrong.",
+   "needs": [
+    "js-basics"
+   ]
+  },
+  {
+   "id": "dom-events",
+   "name": "DOM and events",
+   "def": "Changing the page from JavaScript and reacting to clicks and keys.",
+   "needs": [
+    "html-basics",
+    "js-functions"
+   ]
+  },
+  {
+   "id": "internet-basics",
+   "name": "How the internet works",
+   "def": "Clients, servers, packets and routers: how a request gets from one computer to another.",
+   "needs": []
+  },
+  {
+   "id": "http",
+   "name": "HTTP",
+   "def": "The request/response messages browsers and servers exchange.",
+   "needs": [
+    "internet-basics"
+   ]
+  },
+  {
+   "id": "dns",
+   "name": "DNS",
+   "def": "Turning a name like example.com into an IP address.",
+   "needs": [
+    "internet-basics"
+   ]
+  },
+  {
+   "id": "https-certificates",
+   "name": "HTTPS certificates",
+   "def": "How a site proves who it is and encrypts traffic (Let's Encrypt).",
+   "needs": [
+    "http",
+    "dns"
+   ]
+  },
+  {
+   "id": "web-frameworks",
+   "name": "Web frameworks",
+   "def": "Libraries (FastAPI, Django) that turn HTTP requests into calls to your code.",
+   "needs": [
+    "http",
+    "python-basics"
+   ]
+  },
+  {
+   "id": "containers",
+   "name": "Containers",
+   "def": "Packing an app with everything it needs so it runs the same anywhere (Docker).",
+   "needs": [
+    "command-line"
+   ],
+   "helps": [
+    "linux-basics"
+   ]
+  },
+  {
+   "id": "reliability",
+   "name": "Reliability",
+   "def": "Keeping a service up on purpose: error budgets, monitoring, on-call (SRE).",
+   "needs": []
+  },
+  {
+   "id": "command-line",
+   "name": "Command line",
+   "def": "Running programs and moving around files by typing commands.",
+   "needs": []
+  },
+  {
+   "id": "linux-basics",
+   "name": "Linux basics",
+   "def": "Files, permissions, processes and packages on a Linux machine.",
+   "needs": [
+    "command-line"
+   ]
   },
   {
    "id": "git-basics",
    "name": "Git basics",
+   "def": "Saving snapshots of a project and sharing them.",
    "needs": [
     "command-line"
    ]
@@ -1325,245 +1881,132 @@
   {
    "id": "git-branching",
    "name": "Git branching",
+   "def": "Parallel lines of work and merging them back.",
    "needs": [
     "git-basics"
    ]
   },
   {
-   "id": "html-basics",
-   "name": "Html basics",
-   "needs": []
-  },
-  {
-   "id": "html-forms",
-   "name": "Html forms",
-   "needs": [
-    "flexbox"
-   ]
-  },
-  {
-   "id": "http",
-   "name": "Http",
-   "needs": [
-    "python-basics"
-   ]
-  },
-  {
-   "id": "https-certificates",
-   "name": "Https certificates",
-   "needs": [
-    "http"
-   ]
-  },
-  {
-   "id": "integral",
-   "name": "Integral",
-   "needs": [
-    "derivative"
-   ]
-  },
-  {
-   "id": "js-arrays",
-   "name": "Js arrays",
-   "needs": [
-    "js-conditionals"
-   ]
-  },
-  {
-   "id": "js-basics",
-   "name": "Js basics",
-   "needs": []
-  },
-  {
-   "id": "js-conditionals",
-   "name": "Js conditionals",
-   "needs": [
-    "js-basics"
-   ]
-  },
-  {
-   "id": "js-functions",
-   "name": "Js functions",
-   "needs": [
-    "js-basics"
-   ]
-  },
-  {
-   "id": "js-loops",
-   "name": "Js loops",
-   "needs": [
-    "js-conditionals"
-   ]
-  },
-  {
-   "id": "js-objects",
-   "name": "Js objects",
-   "needs": [
-    "js-arrays"
-   ]
-  },
-  {
-   "id": "language-model",
-   "name": "Language model",
-   "needs": [
-    "backprop"
+   "id": "vim",
+   "name": "Vim and terminal editors",
+   "def": "Editing text fast from the keyboard, in the terminal.",
+   "needs": [],
+   "helps": [
+    "command-line"
+   ],
+   "aliases": [
+    "editor"
    ]
   },
   {
    "id": "learning-science",
    "name": "Learning science",
+   "def": "What helps people remember and understand: retrieval, spacing, feedback.",
    "needs": []
   },
   {
-   "id": "linux-basics",
-   "name": "Linux basics",
+   "id": "search",
+   "name": "Search algorithms",
+   "def": "Exploring a graph of states to find a path (BFS, DFS, A*), as in CS50 AI.",
+   "needs": []
+  },
+  {
+   "id": "python-basics",
+   "name": "Python basics",
+   "def": "Variables, functions, loops and data structures in Python.",
+   "needs": []
+  },
+  {
+   "id": "python-imports",
+   "name": "Python imports",
+   "def": "Modules and packages, and how Python finds them.",
    "needs": [
-    "command-line"
+    "python-basics"
    ]
   },
   {
-   "id": "matrix-multiplication",
-   "name": "Matrix multiplication",
+   "id": "python-env",
+   "name": "Python environments",
+   "def": "Keeping each project's packages separate (venv, uv).",
    "needs": [
-    "matrix-transform"
+    "python-basics"
    ]
   },
   {
-   "id": "matrix-transform",
-   "name": "Matrix transform",
+   "id": "packaging",
+   "name": "Packaging",
+   "def": "Turning code into an installable package with dependencies.",
    "needs": [
-    "span-basis"
+    "python-imports"
+   ],
+   "helps": [
+    "python-env"
    ]
+  },
+  {
+   "id": "regex",
+   "name": "Regular expressions",
+   "def": "Patterns that match text.",
+   "needs": []
   },
   {
    "id": "ml-testing",
-   "name": "Ml testing",
-   "needs": []
+   "name": "ML testing",
+   "def": "Tests for data, models and pipelines before and after shipping (the ML Test Score).",
+   "needs": [
+    "supervised-learning"
+   ]
   },
   {
-   "id": "mlp-blocks",
-   "name": "Mlp blocks",
+   "id": "drift-monitoring",
+   "name": "Drift monitoring",
+   "def": "Watching live inputs and predictions for shifts away from training.",
    "needs": [
-    "attention"
+    "distributions"
+   ],
+   "helps": [
+    "classification-metrics",
+    "psi"
    ]
   },
   {
    "id": "model-documentation",
    "name": "Model documentation",
+   "def": "Model and data cards: what a model is for, how it was tested, where it fails.",
    "needs": []
   },
   {
-   "id": "packaging",
-   "name": "Packaging",
-   "needs": [
-    "python-basics"
-   ]
-  },
-  {
-   "id": "pdf-density",
-   "name": "Pdf density",
-   "needs": [
-    "probability-basics"
-   ]
-  },
-  {
-   "id": "python-basics",
-   "name": "Python basics",
+   "id": "design-docs",
+   "name": "Design docs",
+   "def": "Writing down a design and its trade-offs before building (design docs, ADRs).",
    "needs": []
   },
   {
-   "id": "python-env",
-   "name": "Python env",
-   "needs": [
-    "python-basics"
-   ]
-  },
-  {
-   "id": "python-imports",
-   "name": "Python imports",
-   "needs": [
-    "python-basics"
-   ]
-  },
-  {
-   "id": "regex",
-   "name": "Regex",
+   "id": "diagrams",
+   "name": "Diagrams",
+   "def": "Drawing a system at a few zoom levels (the C4 model).",
    "needs": []
   },
   {
-   "id": "reliability",
-   "name": "Reliability",
+   "id": "documentation",
+   "name": "Documentation",
+   "def": "Tutorials, how-tos, reference and explanation as four kinds of docs (Diátaxis).",
    "needs": []
-  },
-  {
-   "id": "search",
-   "name": "Search",
-   "needs": []
-  },
-  {
-   "id": "span-basis",
-   "name": "Span basis",
-   "needs": [
-    "vectors"
-   ]
-  },
-  {
-   "id": "tensor-ops",
-   "name": "Tensor ops",
-   "needs": [
-    "broadcasting",
-    "embeddings"
-   ]
-  },
-  {
-   "id": "tokenization",
-   "name": "Tokenization",
-   "needs": [
-    "language-model",
-    "neural-net-basics"
-   ]
-  },
-  {
-   "id": "training-debugging",
-   "name": "Training debugging",
-   "needs": [
-    "neural-net-basics"
-   ]
-  },
-  {
-   "id": "training-loop",
-   "name": "Training loop",
-   "needs": [
-    "autograd"
-   ]
-  },
-  {
-   "id": "vectors",
-   "name": "Vectors",
-   "needs": []
-  },
-  {
-   "id": "vim",
-   "name": "Vim",
-   "needs": []
-  },
-  {
-   "id": "wasserstein",
-   "name": "Wasserstein",
-   "needs": [
-    "distributions",
-    "probability-basics"
-   ]
-  },
-  {
-   "id": "web-frameworks",
-   "name": "Web frameworks",
-   "needs": [
-    "http",
-    "python-basics"
-   ]
   }
  ],
+ "idea_aliases": {
+  "validation-set": "train-test-split",
+  "confusion-matrix": "classification-metrics",
+  "decision-threshold": "classification-metrics",
+  "class-imbalance": "classification-metrics",
+  "f1-score": "classification-metrics",
+  "mlp-blocks": "transformer",
+  "llm-on-tables": "tabular-foundation-models",
+  "gp-cost": "gaussian-process",
+  "z-score": "outlier-detection",
+  "editor": "vim",
+  "clustering-pca": "pca"
+ },
  "items": [
   {
    "id": "mlu-decision-trees",
@@ -1610,7 +2053,7 @@
    "url": "https://mlu-explain.github.io/train-test-validation/",
    "road": "ml",
    "role": "stop",
-   "order": 4,
+   "order": 0.5,
    "kind": "visual-essay",
    "covers": [
     "train-test-split",
@@ -1760,7 +2203,7 @@
    "url": "https://otexts.com/fpp3/",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 1,
    "kind": "book-chapter",
    "covers": [
     "time-series-basics"
@@ -2049,11 +2492,10 @@
    "url": "https://bradleyboehmke.github.io/HOML/DT.html",
    "road": "ml",
    "role": "stop",
-   "order": 2,
+   "order": 2.6,
    "kind": "article",
    "covers": [
     "regression-tree",
-    "loss-functions",
     "pruning",
     "overfitting"
    ],
@@ -2070,7 +2512,7 @@
    "url": "https://developers.google.com/machine-learning/decision-forests/overfitting-and-pruning",
    "road": "ml",
    "role": "stop",
-   "order": 2,
+   "order": 2.3,
    "kind": "docs",
    "covers": [
     "pruning",
@@ -2180,7 +2622,8 @@
     "gradient-boosting"
    ],
    "needs": [
-    "decision-tree"
+    "decision-tree",
+    "regression-tree"
    ],
    "why": "A warm-up you can click: trees are added one by one and the prediction surface bends.",
    "year": 2016
@@ -2397,8 +2840,7 @@
    "kind": "article",
    "covers": [
     "xgboost",
-    "gradient-boosting",
-    "clustering-pca"
+    "gradient-boosting"
    ],
    "needs": [
     "gradient-boosting",
@@ -2457,8 +2899,7 @@
    "order": null,
    "kind": "article",
    "covers": [
-    "xgboost",
-    "supervised-learning"
+    "xgboost"
    ],
    "needs": [
     "xgboost"
@@ -2476,8 +2917,7 @@
    "order": null,
    "kind": "article",
    "covers": [
-    "gradient-boosting",
-    "logistic-regression"
+    "gradient-boosting"
    ],
    "needs": [
     "gradient-boosting",
@@ -2604,9 +3044,7 @@
    "order": 52,
    "kind": "paper",
    "covers": [
-    "tabular-foundation-models",
-    "attention",
-    "embeddings"
+    "tabular-foundation-models"
    ],
    "needs": [
     "tabular-foundation-models",
@@ -2766,7 +3204,7 @@
    "url": "https://mlu-explain.github.io/linear-regression/",
    "road": "ml",
    "role": "stop",
-   "order": 10,
+   "order": 0.6,
    "kind": "visual-essay",
    "covers": [
     "linear-regression",
@@ -2786,7 +3224,7 @@
    "url": "https://mlu-explain.github.io/logistic-regression/",
    "road": "ml",
    "role": "stop",
-   "order": 11,
+   "order": 0.7,
    "kind": "visual-essay",
    "covers": [
     "logistic-regression",
@@ -2845,10 +3283,10 @@
    "order": null,
    "kind": "video",
    "covers": [
-    "classification-metrics"
+    "roc-auc"
    ],
    "needs": [
-    "train-test-split"
+    "classification-metrics"
    ],
    "why": "Builds an ROC curve one threshold at a time from a confusion matrix, then connects AUC to ranking.",
    "year": 2019
@@ -2866,7 +3304,7 @@
     "classification-metrics"
    ],
    "needs": [
-    "train-test-split"
+    "supervised-learning"
    ],
    "why": "A moving error line over two clouds of points makes the precision/recall trade-off physical; ends on F1.",
    "year": 2022
@@ -2881,10 +3319,10 @@
    "order": 14,
    "kind": "visual-essay",
    "covers": [
-    "classification-metrics"
+    "roc-auc"
    ],
    "needs": [
-    "train-test-split"
+    "classification-metrics"
    ],
    "why": "Slide the decision threshold and watch the ROC point trace its curve; a good pair after the precision/recall essay.",
    "year": 2022
@@ -3030,13 +3468,14 @@
    "order": 17,
    "kind": "interactive",
    "covers": [
-    "clustering-pca"
+    "pca"
    ],
-   "needs": [
-    "linear-regression"
-   ],
+   "needs": [],
    "why": "Drag the data and the axes rotate to the directions of most variance; PCA in one interactive page.",
-   "year": 2015
+   "year": 2015,
+   "helps": [
+    "vectors"
+   ]
   },
   {
    "id": "sq-pca",
@@ -3048,12 +3487,10 @@
    "order": null,
    "kind": "video",
    "covers": [
-    "clustering-pca",
+    "pca",
     "eigenvectors"
    ],
-   "needs": [
-    "linear-regression"
-   ],
+   "needs": [],
    "why": "PCA built step by step from centring through SVD, with a worked gene-expression example.",
    "year": 2018
   },
@@ -3067,11 +3504,9 @@
    "order": 16,
    "kind": "interactive",
    "covers": [
-    "clustering-pca"
+    "clustering"
    ],
-   "needs": [
-    "supervised-learning"
-   ],
+   "needs": [],
    "why": "Click to place points, pick an initialisation, step the algorithm and watch it land in a bad local optimum.",
    "year": 2014
   },
@@ -3085,10 +3520,10 @@
    "order": null,
    "kind": "interactive",
    "covers": [
-    "clustering-pca"
+    "clustering"
    ],
    "needs": [
-    "clustering-pca"
+    "clustering"
    ],
    "why": "The density-based counterpart: draw moons and spirals that k-means cannot cut and see DBSCAN find them.",
    "year": 2015
@@ -3103,14 +3538,14 @@
    "order": null,
    "kind": "visual-essay",
    "covers": [
-    "clustering-pca",
     "tsne"
    ],
-   "needs": [
-    "clustering-pca"
-   ],
+   "needs": [],
    "why": "Sliders for perplexity show why cluster sizes and distances in a t-SNE plot lie, a useful warning after PCA.",
-   "year": 2016
+   "year": 2016,
+   "helps": [
+    "pca"
+   ]
   },
   {
    "id": "seeing-theory-regression",
@@ -3135,9 +3570,9 @@
    "title": "Transformer Explainer: LLM Transformer Model Visually Explained",
    "author": "Cho, Kim, Wang, Chau et al. (Georgia Tech / Polo Club)",
    "url": "https://poloclub.github.io/transformer-explainer/",
-   "road": "tab",
-   "role": "stop",
-   "order": 1,
+   "road": "dl",
+   "role": "side",
+   "order": 6.5,
    "kind": "interactive",
    "covers": [
     "attention",
@@ -3154,9 +3589,9 @@
    "title": "Attention? Attention!",
    "author": "Lilian Weng",
    "url": "https://lilianweng.github.io/posts/2018-06-24-attention/",
-   "road": "tab",
+   "road": "dl",
    "role": "side",
-   "order": null,
+   "order": 14.5,
    "kind": "article",
    "covers": [
     "attention",
@@ -3472,8 +3907,7 @@
    ],
    "needs": [
     "transformer",
-    "rnn",
-    "autocorrelation"
+    "rnn"
    ],
    "why": "Why Transformers cost more with every token, how a state-space model compresses history into a state, and how Mamba makes that state choose what to remember.",
    "year": 2024
@@ -3565,7 +3999,7 @@
    "url": "https://otexts.com/fpp3/toolbox.html#sec-simple-methods",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 3,
    "kind": "book-chapter",
    "covers": [
     "baseline-forecasts",
@@ -3585,7 +4019,7 @@
    "url": "https://otexts.com/fpp3/graphics.html#sec-acf",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 2,
    "kind": "book-chapter",
    "covers": [
     "autocorrelation"
@@ -3605,7 +4039,7 @@
    "url": "https://otexts.com/fpp3/toolbox.html#sec-residuals",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 4,
    "kind": "book-chapter",
    "covers": [
     "residual-diagnostics",
@@ -3626,7 +4060,7 @@
    "url": "https://otexts.com/fpp3/toolbox.html#sec-accuracy",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 5,
    "kind": "book-chapter",
    "covers": [
     "forecast-accuracy-metrics",
@@ -3647,18 +4081,20 @@
    "url": "https://otexts.com/fpp3/toolbox.html#sec-tscv",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 8,
    "kind": "book-chapter",
    "covers": [
     "ts-cross-validation"
    ],
    "needs": [
-    "cross-validation",
     "forecast-accuracy-metrics"
    ],
    "why": "The rolling-origin test for forecasts, and why ordinary shuffled cross-validation leaks the future.",
    "year": 2021,
-   "venue": "FPP3"
+   "venue": "FPP3",
+   "helps": [
+    "cross-validation"
+   ]
   },
   {
    "id": "fpp3-ses",
@@ -3667,7 +4103,7 @@
    "url": "https://otexts.com/fpp3/ets.html#sec-ses",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 9,
    "kind": "book-chapter",
    "covers": [
     "exponential-smoothing"
@@ -3686,7 +4122,7 @@
    "url": "https://otexts.com/fpp3/ets.html#sec-holt",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 10,
    "kind": "book-chapter",
    "covers": [
     "exponential-smoothing"
@@ -3705,7 +4141,7 @@
    "url": "https://otexts.com/fpp3/arima.html#sec-stationarity",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 11,
    "kind": "book-chapter",
    "covers": [
     "autocorrelation",
@@ -3726,14 +4162,13 @@
    "url": "https://otexts.com/fpp3/arima.html#sec-AR",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 12,
    "kind": "book-chapter",
    "covers": [
     "arima"
    ],
    "needs": [
-    "autocorrelation",
-    "exponential-smoothing"
+    "autocorrelation"
    ],
    "why": "Builds ARIMA from its two pieces, so the (p,d,q) triple stops being a magic spell.",
    "year": 2021,
@@ -3746,7 +4181,7 @@
    "url": "https://otexts.com/fpp3/toolbox.html#sec-prediction-intervals",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 6,
    "kind": "book-chapter",
    "covers": [
     "probabilistic-forecasts"
@@ -3767,7 +4202,7 @@
    "url": "https://otexts.com/fpp3/toolbox.html#sec-distaccuracy",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 7,
    "kind": "book-chapter",
    "covers": [
     "probabilistic-forecasts"
@@ -3787,7 +4222,7 @@
    "url": "https://statmodeling.stat.columbia.edu/wp-content/uploads/2021/10/M5_accuracy_competition.pdf",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 15,
    "kind": "paper",
    "covers": [
     "global-models",
@@ -3810,7 +4245,7 @@
    "url": "https://skforecast.org/latest/introduction-forecasting/introduction-forecasting.html",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 13,
    "kind": "docs",
    "covers": [
     "global-models",
@@ -3818,10 +4253,13 @@
    ],
    "needs": [
     "time-series-basics",
-    "gradient-boosting"
+    "supervised-learning"
    ],
    "why": "A diagrammed tour of turning a forecasting problem into a table for LightGBM, then forecasting many series with one model, plus backtesting.",
-   "year": 2025
+   "year": 2025,
+   "helps": [
+    "gradient-boosting"
+   ]
   },
   {
    "id": "mlforecast-prob",
@@ -3830,19 +4268,20 @@
    "url": "https://nixtlaverse.nixtla.io/mlforecast/docs/how-to-guides/prediction_intervals.html",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 16,
    "kind": "docs",
    "covers": [
     "probabilistic-forecasts",
-    "conformal-prediction",
     "global-models"
    ],
    "needs": [
-    "global-models",
-    "calibration"
+    "global-models"
    ],
    "why": "Shows how to get honest prediction intervals out of any point-forecast ML model, without distributional assumptions.",
-   "year": 2024
+   "year": 2024,
+   "helps": [
+    "conformal-prediction"
+   ]
   },
   {
    "id": "palomar-prices-returns",
@@ -3851,7 +4290,7 @@
    "url": "https://portfoliooptimizationbook.com/book/2.2-prices-returns.html",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 20,
    "kind": "book-chapter",
    "covers": [
     "returns-volatility",
@@ -3872,7 +4311,7 @@
    "url": "https://portfoliooptimizationbook.com/book/2.4-temporal-structure.html",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 21,
    "kind": "book-chapter",
    "covers": [
     "returns-volatility",
@@ -3894,7 +4333,7 @@
    "url": "https://riskhub.org/blogs/financial-time-series-characteristics",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 22,
    "kind": "article",
    "covers": [
     "stylised-facts",
@@ -3915,7 +4354,7 @@
    "url": "https://riskhub.org/blogs/garch-models-in-market-risk",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 23,
    "kind": "article",
    "covers": [
     "garch",
@@ -4121,7 +4560,7 @@
    "url": "https://presenc.ai/research/best-open-weight-time-series-models-2026",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 30,
    "kind": "article",
    "covers": [
     "ts-foundation-models"
@@ -4141,8 +4580,12 @@
    "role": "side",
    "order": null,
    "kind": "article",
-   "covers": [],
-   "needs": [],
+   "covers": [
+    "llm-agents"
+   ],
+   "needs": [
+    "pretraining"
+   ],
    "why": "A 32B open model is trained on verified corrections from a stronger teacher model, and a new version is kept only if it measurably improves. Shows what the training fixes (made-up tool calls) and what it does not (wrong decisions).",
    "year": 2026
   },
@@ -4153,7 +4596,7 @@
    "url": "https://towardsdatascience.com/lightgbm-vs-a-four-week-average-for-forecasting-bike-share-rentals/",
    "road": "fc",
    "role": "stop",
-   "order": null,
+   "order": 14,
    "kind": "article",
    "covers": [
     "baseline-forecasts",
@@ -4238,7 +4681,9 @@
    "role": "extra",
    "order": null,
    "kind": "video",
-   "covers": [],
+   "covers": [
+    "llm-agents"
+   ],
    "needs": [],
    "why": "A full course on building agent systems: tools, memory, several agents working together, and how to test them. The course site has the schedule and the lecture videos.",
    "year": 2026
@@ -4250,10 +4695,15 @@
    "url": "https://blog.ezyang.com/2019/05/pytorch-internals/",
    "road": "pytorch",
    "role": "side",
-   "order": null,
+   "order": 110,
    "kind": "article",
-   "covers": [],
-   "needs": [],
+   "covers": [
+    "tensor-internals",
+    "autograd"
+   ],
+   "needs": [
+    "tensor-ops"
+   ],
    "why": "A tour of how PyTorch works underneath: what a tensor really is, how the code is laid out, how autograd fits in. A good way in before the rebuild series.",
    "year": 2019
   },
@@ -4264,9 +4714,11 @@
    "url": "https://blog.pgmesa.com/posts/why-rebuild-pytorch/",
    "road": "pytorch",
    "role": "side",
-   "order": null,
+   "order": 101,
    "kind": "article",
-   "covers": [],
+   "covers": [
+    "tensor-internals"
+   ],
    "needs": [],
    "why": "Rebuilding PyTorch, part 1 of 9."
   },
@@ -4277,10 +4729,14 @@
    "url": "https://blog.pgmesa.com/posts/what-a-tensor-is/",
    "road": "pytorch",
    "role": "side",
-   "order": null,
+   "order": 102,
    "kind": "article",
-   "covers": [],
-   "needs": [],
+   "covers": [
+    "tensor-internals"
+   ],
+   "needs": [
+    "tensor-ops"
+   ],
    "why": "Rebuilding PyTorch, part 2 of 9."
   },
   {
@@ -4290,10 +4746,14 @@
    "url": "https://blog.pgmesa.com/posts/memory-and-the-cpu/",
    "road": "pytorch",
    "role": "side",
-   "order": null,
+   "order": 103,
    "kind": "article",
-   "covers": [],
-   "needs": [],
+   "covers": [
+    "tensor-internals"
+   ],
+   "needs": [
+    "tensor-ops"
+   ],
    "why": "Rebuilding PyTorch, part 3 of 9."
   },
   {
@@ -4303,10 +4763,14 @@
    "url": "https://blog.pgmesa.com/posts/n-dimensional-loops/",
    "road": "pytorch",
    "role": "side",
-   "order": null,
+   "order": 104,
    "kind": "article",
-   "covers": [],
-   "needs": [],
+   "covers": [
+    "tensor-internals"
+   ],
+   "needs": [
+    "tensor-ops"
+   ],
    "why": "Rebuilding PyTorch, part 4 of 9."
   },
   {
@@ -4316,10 +4780,15 @@
    "url": "https://blog.pgmesa.com/posts/tensoriterator/",
    "road": "pytorch",
    "role": "side",
-   "order": null,
+   "order": 105,
    "kind": "article",
-   "covers": [],
-   "needs": [],
+   "covers": [
+    "tensor-internals",
+    "broadcasting"
+   ],
+   "needs": [
+    "tensor-ops"
+   ],
    "why": "Rebuilding PyTorch, part 5 of 9."
   },
   {
@@ -4329,10 +4798,14 @@
    "url": "https://blog.pgmesa.com/posts/cpu-kernels/",
    "road": "pytorch",
    "role": "side",
-   "order": null,
+   "order": 106,
    "kind": "article",
-   "covers": [],
-   "needs": [],
+   "covers": [
+    "tensor-internals"
+   ],
+   "needs": [
+    "tensor-ops"
+   ],
    "why": "Rebuilding PyTorch, part 6 of 9."
   },
   {
@@ -4342,10 +4815,14 @@
    "url": "https://blog.pgmesa.com/posts/reductions-and-threads/",
    "road": "pytorch",
    "role": "side",
-   "order": null,
+   "order": 107,
    "kind": "article",
-   "covers": [],
-   "needs": [],
+   "covers": [
+    "tensor-internals"
+   ],
+   "needs": [
+    "tensor-ops"
+   ],
    "why": "Rebuilding PyTorch, part 7 of 9."
   },
   {
@@ -4355,10 +4832,15 @@
    "url": "https://blog.pgmesa.com/posts/autograd/",
    "road": "pytorch",
    "role": "side",
-   "order": null,
+   "order": 108,
    "kind": "article",
-   "covers": [],
-   "needs": [],
+   "covers": [
+    "autograd"
+   ],
+   "needs": [
+    "backprop",
+    "tensor-internals"
+   ],
    "why": "Rebuilding PyTorch, part 8 of 9."
   },
   {
@@ -4368,10 +4850,14 @@
    "url": "https://blog.pgmesa.com/posts/cuda/",
    "road": "pytorch",
    "role": "side",
-   "order": null,
+   "order": 109,
    "kind": "article",
-   "covers": [],
-   "needs": [],
+   "covers": [
+    "tensor-internals"
+   ],
+   "needs": [
+    "tensor-ops"
+   ],
    "why": "Rebuilding PyTorch, part 9 of 9."
   },
   {
@@ -4746,12 +5232,15 @@
     "conformal-prediction"
    ],
    "needs": [
-    "calibration",
-    "cross-validation"
+    "train-test-split"
    ],
    "why": "A five-line algorithm that gives guaranteed prediction sets. Section 1 and 1.1, then 2.2 on conformalised quantile regression, carry it.",
    "year": 2021,
-   "venue": "arXiv"
+   "venue": "arXiv",
+   "helps": [
+    "calibration",
+    "confidence-intervals"
+   ]
   },
   {
    "id": "prob-ppi",
@@ -5069,7 +5558,6 @@
    "order": 6,
    "kind": "book-chapter",
    "covers": [
-    "pretraining",
     "nll-scoring",
     "tabular-foundation-models"
    ],
@@ -5079,7 +5567,10 @@
    ],
    "why": "How the model is scored while it learns: negative log-likelihood on each test row, then where the made-up tables come from.",
    "year": 2026,
-   "venue": "Tabular Foundation Models (book)"
+   "venue": "Tabular Foundation Models (book)",
+   "helps": [
+    "pretraining"
+   ]
   },
   {
    "id": "tab-iclr-tabpfn-behaviour",
@@ -5128,7 +5619,6 @@
    "order": null,
    "kind": "article",
    "covers": [
-    "gp-cost",
     "gaussian-process"
    ],
    "needs": [
@@ -5180,7 +5670,7 @@
    "title": "Causal Inference for the Brave and True, chapter 1: Introduction to Causality",
    "author": "Matheus Facure",
    "url": "https://matheusfacure.github.io/python-causality-handbook/01-Introduction-To-Causality.html",
-   "road": "tab",
+   "road": "prob",
    "role": "side",
    "order": null,
    "kind": "book-chapter",
@@ -5246,18 +5736,20 @@
     "tabular-foundation-models"
    ],
    "needs": [
+    "tabular-foundation-models",
     "posterior-predictive",
-    "epistemic-aleatoric",
+    "epistemic-aleatoric"
+   ],
+   "why": "A preprint, not yet peer reviewed, on tabular foundation models that report epistemic uncertainty. Sections 1, 2.3, 2.4, 4.1, 4.2.1, 4.2.2 and 6 carry the claims and the limits.",
+   "year": 2026,
+   "venue": "arXiv",
+   "helps": [
     "gaussian-process",
     "copula",
     "elo-rating",
     "active-learning",
-    "ate",
-    "tabular-foundation-models"
-   ],
-   "why": "A preprint, not yet peer reviewed, on tabular foundation models that report epistemic uncertainty. Sections 1, 2.3, 2.4, 4.1, 4.2.1, 4.2.2 and 6 carry the claims and the limits.",
-   "year": 2026,
-   "venue": "arXiv"
+    "ate"
+   ]
   },
   {
    "id": "prob-downey-still-one-test",
@@ -5542,8 +6034,8 @@
    "author": "Michael Allen (Towards Data Science)",
    "url": "https://towardsdatascience.com/conformal-prediction-for-machine-learning-classification-from-the-ground-up-a12fcf6860d0/",
    "road": "prob",
-   "role": "side",
-   "order": null,
+   "role": "stop",
+   "order": 24.5,
    "kind": "article",
    "covers": [
     "conformal-prediction",
@@ -5915,15 +6407,16 @@
    "order": 17.5,
    "kind": "book-chapter",
    "covers": [
-    "clustering-pca",
+    "pca",
     "eigenvectors"
    ],
-   "needs": [
-    "linear-regression"
-   ],
+   "needs": [],
    "why": "What a principal component is, how much variance each one explains (the scree plot), and why the variables are scaled first.",
    "year": 2023,
-   "venue": "ISLP"
+   "venue": "ISLP",
+   "helps": [
+    "linear-regression"
+   ]
   },
   {
    "id": "islp-clustering",
@@ -5935,12 +6428,10 @@
    "order": null,
    "kind": "book-chapter",
    "covers": [
-    "clustering-pca",
+    "clustering",
     "choosing-k"
    ],
-   "needs": [
-    "clustering-pca"
-   ],
+   "needs": [],
    "why": "K-means finds only a local optimum so it is run from several starting points; hierarchical clustering is the other main method; then the practical choices (scaling, how many clusters, whether the clusters are real).",
    "year": 2023,
    "venue": "ISLP"
@@ -5958,10 +6449,13 @@
     "isolation-forest"
    ],
    "needs": [
-    "random-forest",
+    "decision-tree",
     "outlier-detection"
    ],
-   "why": "Separates outlier detection (the training data already has bad points) from novelty detection (training data is clean, judge new points), which is the monitoring case. Then explains isolation forest: random splits isolate odd points in fewer steps, so a short average path means anomaly."
+   "why": "Separates outlier detection (the training data already has bad points) from novelty detection (training data is clean, judge new points), which is the monitoring case. Then explains isolation forest: random splits isolate odd points in fewer steps, so a short average path means anomaly.",
+   "helps": [
+    "random-forest"
+   ]
   },
   {
    "id": "nist-detection-of-outliers",
@@ -5973,8 +6467,7 @@
    "order": 203,
    "kind": "docs",
    "covers": [
-    "outlier-detection",
-    "z-score"
+    "outlier-detection"
    ],
    "needs": [
     "expectation-variance"
@@ -6218,12 +6711,12 @@
    "title": "How does the Internet work?",
    "author": "MDN Web Docs",
    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/How_does_the_Internet_work",
-   "road": "web",
+   "road": "deploy",
    "role": "stop",
    "order": 1,
    "kind": "docs",
    "covers": [
-    "http"
+    "internet-basics"
    ],
    "needs": [],
    "why": "A short plain-language walk through clients, servers, IP addresses, DNS and packets."
@@ -6233,11 +6726,12 @@
    "title": "How Does the Web Work?",
    "author": "The Odin Project",
    "url": "https://www.theodinproject.com/lessons/foundations-how-does-the-web-work",
-   "road": "web",
+   "road": "deploy",
    "role": "stop",
    "order": 2,
    "kind": "article",
    "covers": [
+    "internet-basics",
     "http",
     "dns"
    ],
@@ -6705,7 +7199,7 @@
    "title": "CS50W Lecture 3: Django",
    "author": "Brian Yu (Harvard CS50)",
    "url": "https://www.youtube.com/watch?v=w8q0C-C1js4",
-   "road": "web",
+   "road": "deploy",
    "role": "extra",
    "order": 30,
    "kind": "video",
@@ -6722,7 +7216,7 @@
    "title": "mess with dns",
    "author": "Julia Evans",
    "url": "https://messwithdns.net/",
-   "road": "web",
+   "road": "deploy",
    "role": "side",
    "order": 31,
    "kind": "interactive",
@@ -6730,7 +7224,7 @@
     "dns"
    ],
    "needs": [
-    "http"
+    "internet-basics"
    ],
    "why": "A sandbox for setting real DNS records on a throwaway domain and watching queries arrive."
   },
@@ -6739,7 +7233,7 @@
    "title": "Life of a DNS query",
    "author": "Julia Evans",
    "url": "https://wizardzines.com/comics/life-of-a-dns-query/",
-   "road": "web",
+   "road": "deploy",
    "role": "side",
    "order": 32,
    "kind": "visual-essay",
@@ -6747,7 +7241,7 @@
     "dns"
    ],
    "needs": [
-    "http"
+    "internet-basics"
    ],
    "why": "A one-page comic following a DNS lookup through resolvers and name servers."
   },
@@ -6756,7 +7250,7 @@
    "title": "The DNS hierarchy",
    "author": "Julia Evans",
    "url": "https://wizardzines.com/comics/dns-hierarchy/",
-   "road": "web",
+   "road": "deploy",
    "role": "side",
    "order": 33,
    "kind": "visual-essay",
@@ -6773,8 +7267,8 @@
    "title": "How It Works",
    "author": "Let's Encrypt",
    "url": "https://letsencrypt.org/how-it-works/",
-   "road": "web",
-   "role": "extra",
+   "road": "deploy",
+   "role": "side",
    "order": 34,
    "kind": "docs",
    "covers": [
@@ -6882,7 +7376,7 @@
    "covers": [
     "command-line",
     "git-basics",
-    "editor"
+    "vim"
    ],
    "needs": [
     "command-line"
@@ -6942,7 +7436,7 @@
    "author": "3Blue1Brown",
    "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
    "road": "maths",
-   "role": "stop",
+   "role": "extra",
    "order": 1,
    "kind": "series",
    "covers": [
@@ -7058,7 +7552,7 @@
    "author": "3Blue1Brown",
    "url": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr",
    "road": "maths",
-   "role": "stop",
+   "role": "extra",
    "order": 8,
    "kind": "series",
    "covers": [
@@ -7190,7 +7684,7 @@
    "author": "Brown University",
    "url": "https://seeing-theory.brown.edu/",
    "road": "maths",
-   "role": "side",
+   "role": "extra",
    "order": 16,
    "kind": "interactive",
    "covers": [
@@ -7213,10 +7707,11 @@
    "covers": [
     "neural-net-basics"
    ],
-   "needs": [
+   "needs": [],
+   "why": "The first chapter of the deep learning series: layers, weights and what a network computes.",
+   "helps": [
     "matrix-transform"
-   ],
-   "why": "The first chapter of the deep learning series: layers, weights and what a network computes."
+   ]
   },
   {
    "id": "x-3b1b-dl2",
@@ -7314,8 +7809,7 @@
    "order": 7,
    "kind": "visual-essay",
    "covers": [
-    "transformer",
-    "mlp-blocks"
+    "transformer"
    ],
    "needs": [
     "attention"
@@ -7451,8 +7945,8 @@
    "author": "Andrej Karpathy",
    "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g",
    "road": "dl",
-   "role": "side",
-   "order": 10,
+   "role": "stop",
+   "order": 10.5,
    "kind": "video",
    "covers": [
     "transformer",
@@ -7976,8 +8470,7 @@
    "order": 2,
    "kind": "docs",
    "covers": [
-    "train-test-split",
-    "validation-set"
+    "train-test-split"
    ],
    "needs": [
     "supervised-learning"
@@ -8040,7 +8533,7 @@
    "author": "Lilian Weng",
    "url": "https://lilianweng.github.io/posts/2017-08-20-gan/",
    "road": "dl",
-   "role": "extra",
+   "role": "side",
    "order": 27,
    "kind": "article",
    "covers": [
@@ -8155,9 +8648,9 @@
    "title": "FastAPI",
    "author": "Sebastián Ramírez",
    "url": "https://fastapi.tiangolo.com/",
-   "road": "python",
+   "road": "deploy",
    "role": "side",
-   "order": 6,
+   "order": 40,
    "kind": "docs",
    "covers": [
     "web-frameworks",
@@ -8174,9 +8667,9 @@
    "title": "Docker Compose overview",
    "author": "Docker",
    "url": "https://docs.docker.com/compose/",
-   "road": "python",
-   "role": "extra",
-   "order": 7,
+   "road": "deploy",
+   "role": "side",
+   "order": 50,
    "kind": "docs",
    "covers": [
     "containers"
@@ -8191,9 +8684,9 @@
    "title": "Introduction (Site Reliability Engineering book)",
    "author": "Benjamin Treynor Sloss, Google",
    "url": "https://sre.google/sre-book/introduction/",
-   "road": "sys",
+   "road": "deploy",
    "role": "side",
-   "order": 1,
+   "order": 60,
    "kind": "book-chapter",
    "covers": [
     "reliability"
@@ -8285,9 +8778,9 @@
    "title": "Documenting Architecture Decisions",
    "author": "Michael Nygard",
    "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
-   "road": "side",
+   "road": "mlops",
    "role": "side",
-   "order": 1,
+   "order": 10,
    "kind": "article",
    "covers": [
     "design-docs"
@@ -8300,9 +8793,9 @@
    "title": "Design Docs at Google",
    "author": "Malte Ubl",
    "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
-   "road": "side",
+   "road": "mlops",
    "role": "side",
-   "order": 2,
+   "order": 11,
    "kind": "article",
    "covers": [
     "design-docs"
@@ -8315,9 +8808,9 @@
    "title": "The C4 model: diagrams",
    "author": "Simon Brown",
    "url": "https://c4model.com/diagrams",
-   "road": "side",
+   "road": "mlops",
    "role": "side",
-   "order": 3,
+   "order": 12,
    "kind": "docs",
    "covers": [
     "diagrams"
@@ -8330,9 +8823,9 @@
    "title": "Diátaxis: start here",
    "author": "Daniele Procida",
    "url": "https://diataxis.fr/start-here/",
-   "road": "side",
+   "road": "mlops",
    "role": "side",
-   "order": 4,
+   "order": 13,
    "kind": "docs",
    "covers": [
     "documentation"
@@ -8345,7 +8838,7 @@
    "title": "learning-opportunities",
    "author": "Cat Hicks",
    "url": "https://github.com/DrCatHicks/learning-opportunities",
-   "road": "side",
+   "road": "git",
    "role": "extra",
    "order": 5,
    "kind": "repo",

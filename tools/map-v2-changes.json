@@ -1,0 +1,1022 @@
+{
+ "removed": [
+  [
+   "ab-testing",
+   "hypothesis-testing"
+  ],
+  [
+   "autograd",
+   "derivative"
+  ],
+  [
+   "backprop",
+   "derivative"
+  ],
+  [
+   "choosing-k",
+   "pca"
+  ],
+  [
+   "diffusion-lm",
+   "probability-basics"
+  ],
+  [
+   "dns",
+   "http"
+  ],
+  [
+   "dom-events",
+   "js-basics"
+  ],
+  [
+   "html-forms",
+   "flexbox"
+  ],
+  [
+   "http",
+   "python-basics"
+  ],
+  [
+   "js-arrays",
+   "js-conditionals"
+  ],
+  [
+   "packaging",
+   "python-basics"
+  ],
+  [
+   "pca",
+   "supervised-learning"
+  ],
+  [
+   "state-space-models",
+   "autocorrelation"
+  ],
+  [
+   "target-encoding",
+   "gradient-boosting"
+  ],
+  [
+   "tensor-ops",
+   "broadcasting"
+  ],
+  [
+   "tensor-ops",
+   "embeddings"
+  ],
+  [
+   "time-series-basics",
+   "supervised-learning"
+  ],
+  [
+   "tokenization",
+   "neural-net-basics"
+  ],
+  [
+   "ts-foundation-models",
+   "transformer"
+  ],
+  [
+   "wasserstein",
+   "probability-basics"
+  ]
+ ],
+ "to_helpful": [
+  [
+   "anova",
+   "choosing-a-test"
+  ],
+  [
+   "autograd",
+   "tensor-ops"
+  ],
+  [
+   "bagging",
+   "decision-tree"
+  ],
+  [
+   "boosting",
+   "bias-variance"
+  ],
+  [
+   "bootstrap",
+   "confidence-intervals"
+  ],
+  [
+   "calibration",
+   "classification-metrics"
+  ],
+  [
+   "classification-metrics",
+   "train-test-split"
+  ],
+  [
+   "conformal-prediction",
+   "calibration"
+  ],
+  [
+   "conformal-prediction",
+   "cross-validation"
+  ],
+  [
+   "continual-learning",
+   "online-inference"
+  ],
+  [
+   "css-box-model",
+   "css-display"
+  ],
+  [
+   "css-grid",
+   "flexbox"
+  ],
+  [
+   "diff-in-diff",
+   "ab-testing"
+  ],
+  [
+   "distillation",
+   "fine-tuning"
+  ],
+  [
+   "distillation",
+   "kl-divergence"
+  ],
+  [
+   "dot-product",
+   "matrix-transform"
+  ],
+  [
+   "drift-monitoring",
+   "classification-metrics"
+  ],
+  [
+   "epistemic-tfm",
+   "gaussian-process"
+  ],
+  [
+   "feature-store",
+   "ml-platform"
+  ],
+  [
+   "global-models",
+   "gradient-boosting"
+  ],
+  [
+   "gradient-boosting",
+   "gradient-descent"
+  ],
+  [
+   "hypothesis-testing",
+   "confidence-intervals"
+  ],
+  [
+   "in-context-learning",
+   "pretraining"
+  ],
+  [
+   "isolation-forest",
+   "random-forest"
+  ],
+  [
+   "js-objects",
+   "js-arrays"
+  ],
+  [
+   "key-value-store",
+   "feature-store"
+  ],
+  [
+   "language-model",
+   "backprop"
+  ],
+  [
+   "ml-technical-debt",
+   "training-serving-skew"
+  ],
+  [
+   "model-serving",
+   "ml-platform"
+  ],
+  [
+   "multi-task",
+   "fine-tuning"
+  ],
+  [
+   "neural-net-basics",
+   "gradient-descent"
+  ],
+  [
+   "oob-error",
+   "random-forest"
+  ],
+  [
+   "quantisation",
+   "lora"
+  ],
+  [
+   "regression-tree",
+   "loss-functions"
+  ],
+  [
+   "rl-kinds",
+   "supervised-learning"
+  ],
+  [
+   "shap",
+   "gradient-boosting"
+  ],
+  [
+   "state-space-models",
+   "transformer"
+  ],
+  [
+   "svm",
+   "regularisation"
+  ],
+  [
+   "tabular-foundation-models",
+   "bayesian-inference"
+  ],
+  [
+   "tabular-foundation-models",
+   "pretraining"
+  ],
+  [
+   "tabular-foundation-models",
+   "tabular-dl"
+  ],
+  [
+   "tokenization",
+   "language-model"
+  ],
+  [
+   "training-serving-skew",
+   "feature-store"
+  ],
+  [
+   "ts-cross-validation",
+   "cross-validation"
+  ],
+  [
+   "ts-foundation-models",
+   "global-models"
+  ],
+  [
+   "tsne",
+   "pca"
+  ],
+  [
+   "vim",
+   "command-line"
+  ],
+  [
+   "workflow-orchestration",
+   "ml-platform"
+  ]
+ ],
+ "added_hard": [
+  [
+   "anova",
+   "hypothesis-testing"
+  ],
+  [
+   "backprop",
+   "chain-rule"
+  ],
+  [
+   "bootstrap",
+   "expectation-variance"
+  ],
+  [
+   "broadcasting",
+   "tensor-ops"
+  ],
+  [
+   "calibration",
+   "supervised-learning"
+  ],
+  [
+   "catboost",
+   "target-encoding"
+  ],
+  [
+   "choosing-k",
+   "clustering"
+  ],
+  [
+   "conformal-prediction",
+   "probability-basics"
+  ],
+  [
+   "conformal-prediction",
+   "train-test-split"
+  ],
+  [
+   "continual-learning",
+   "supervised-learning"
+  ],
+  [
+   "css-box-model",
+   "css-selectors"
+  ],
+  [
+   "css-grid",
+   "css-box-model"
+  ],
+  [
+   "diff-in-diff",
+   "ate"
+  ],
+  [
+   "diffusion-lm",
+   "diffusion-models"
+  ],
+  [
+   "distillation",
+   "neural-net-basics"
+  ],
+  [
+   "dns",
+   "internet-basics"
+  ],
+  [
+   "dot-product",
+   "vectors"
+  ],
+  [
+   "drift-monitoring",
+   "distributions"
+  ],
+  [
+   "eigenvectors",
+   "matrix-transform"
+  ],
+  [
+   "feature-store",
+   "supervised-learning"
+  ],
+  [
+   "gan",
+   "neural-net-basics"
+  ],
+  [
+   "global-models",
+   "supervised-learning"
+  ],
+  [
+   "html-forms",
+   "html-basics"
+  ],
+  [
+   "http",
+   "internet-basics"
+  ],
+  [
+   "https-certificates",
+   "dns"
+  ],
+  [
+   "hypothesis-testing",
+   "distributions"
+  ],
+  [
+   "in-context-learning",
+   "transformer"
+  ],
+  [
+   "isolation-forest",
+   "decision-tree"
+  ],
+  [
+   "js-arrays",
+   "js-basics"
+  ],
+  [
+   "js-objects",
+   "js-basics"
+  ],
+  [
+   "language-model",
+   "probability-basics"
+  ],
+  [
+   "llm-agents",
+   "pretraining"
+  ],
+  [
+   "low-rank",
+   "matrix-multiplication"
+  ],
+  [
+   "ml-platform",
+   "supervised-learning"
+  ],
+  [
+   "ml-technical-debt",
+   "supervised-learning"
+  ],
+  [
+   "ml-testing",
+   "supervised-learning"
+  ],
+  [
+   "model-serving",
+   "supervised-learning"
+  ],
+  [
+   "multi-task",
+   "neural-net-basics"
+  ],
+  [
+   "naive-bayes",
+   "supervised-learning"
+  ],
+  [
+   "neural-net-basics",
+   "supervised-learning"
+  ],
+  [
+   "packaging",
+   "python-imports"
+  ],
+  [
+   "pca",
+   "expectation-variance"
+  ],
+  [
+   "pca",
+   "vectors"
+  ],
+  [
+   "pretraining",
+   "language-model"
+  ],
+  [
+   "quantisation",
+   "neural-net-basics"
+  ],
+  [
+   "random-forest",
+   "decision-tree"
+  ],
+  [
+   "shap",
+   "supervised-learning"
+  ],
+  [
+   "state-space-models",
+   "rnn"
+  ],
+  [
+   "tensor-internals",
+   "tensor-ops"
+  ],
+  [
+   "training-serving-skew",
+   "supervised-learning"
+  ],
+  [
+   "ts-cross-validation",
+   "train-test-split"
+  ],
+  [
+   "ts-foundation-models",
+   "time-series-basics"
+  ]
+ ],
+ "added_helpful": [
+  [
+   "backprop",
+   "neural-net-basics"
+  ],
+  [
+   "bagging",
+   "bootstrap"
+  ],
+  [
+   "calibration",
+   "logistic-regression"
+  ],
+  [
+   "conformal-prediction",
+   "confidence-intervals"
+  ],
+  [
+   "containers",
+   "linux-basics"
+  ],
+  [
+   "cross-validation",
+   "overfitting"
+  ],
+  [
+   "diff-in-diff",
+   "linear-regression"
+  ],
+  [
+   "diffusion-lm",
+   "language-model"
+  ],
+  [
+   "distributions",
+   "pdf-density"
+  ],
+  [
+   "drift-monitoring",
+   "psi"
+  ],
+  [
+   "elo-rating",
+   "logistic-regression"
+  ],
+  [
+   "embeddings",
+   "vectors"
+  ],
+  [
+   "epistemic-aleatoric",
+   "bayesian-inference"
+  ],
+  [
+   "garch",
+   "stylised-facts"
+  ],
+  [
+   "gaussian-process",
+   "linear-regression"
+  ],
+  [
+   "gini",
+   "probability-basics"
+  ],
+  [
+   "global-models",
+   "baseline-forecasts"
+  ],
+  [
+   "gradient-descent",
+   "derivative"
+  ],
+  [
+   "html-forms",
+   "css-box-model"
+  ],
+  [
+   "hypothesis-testing",
+   "clt"
+  ],
+  [
+   "js-arrays",
+   "js-loops"
+  ],
+  [
+   "language-model",
+   "neural-net-basics"
+  ],
+  [
+   "lightgbm",
+   "histogram-splits"
+  ],
+  [
+   "logistic-regression",
+   "probability-basics"
+  ],
+  [
+   "ml-technical-debt",
+   "ml-platform"
+  ],
+  [
+   "model-serving",
+   "web-frameworks"
+  ],
+  [
+   "mutual-information",
+   "kl-divergence"
+  ],
+  [
+   "neural-net-basics",
+   "matrix-transform"
+  ],
+  [
+   "online-inference",
+   "model-serving"
+  ],
+  [
+   "outlier-detection",
+   "descriptive-stats"
+  ],
+  [
+   "packaging",
+   "python-env"
+  ],
+  [
+   "pca",
+   "eigenvectors"
+  ],
+  [
+   "probabilistic-forecasts",
+   "loss-functions"
+  ],
+  [
+   "psi",
+   "kl-divergence"
+  ],
+  [
+   "recsys-two-stage",
+   "reranking"
+  ],
+  [
+   "rl-kinds",
+   "neural-net-basics"
+  ],
+  [
+   "shap",
+   "feature-importance"
+  ],
+  [
+   "shap",
+   "linear-regression"
+  ],
+  [
+   "shrinkage-subsampling",
+   "regularisation"
+  ],
+  [
+   "sparse-attention",
+   "transformer"
+  ],
+  [
+   "stylised-facts",
+   "distributions"
+  ],
+  [
+   "target-encoding",
+   "data-leakage"
+  ],
+  [
+   "tensor-internals",
+   "broadcasting"
+  ],
+  [
+   "tensor-ops",
+   "matrix-multiplication"
+  ],
+  [
+   "tensor-ops",
+   "vectors"
+  ],
+  [
+   "training-debugging",
+   "overfitting"
+  ],
+  [
+   "training-debugging",
+   "training-loop"
+  ],
+  [
+   "transformer",
+   "tokenization"
+  ],
+  [
+   "ts-cross-validation",
+   "forecast-accuracy-metrics"
+  ],
+  [
+   "ts-foundation-models",
+   "in-context-learning"
+  ],
+  [
+   "ts-foundation-models",
+   "probabilistic-forecasts"
+  ],
+  [
+   "variance-reduction",
+   "linear-regression"
+  ],
+  [
+   "web-data-curation",
+   "pretraining"
+  ]
+ ],
+ "reduced": [
+  [
+   "target-encoding",
+   "supervised-learning"
+  ]
+ ],
+ "aliases": {
+  "validation-set": [
+   "train-test-split",
+   "the same split, one part more; the train/test read teaches both"
+  ],
+  "confusion-matrix": [
+   "classification-metrics",
+   "no read teaches it alone; every precision/recall read starts with it"
+  ],
+  "decision-threshold": [
+   "classification-metrics",
+   "no read of its own; the threshold is taught with precision and recall"
+  ],
+  "class-imbalance": [
+   "classification-metrics",
+   "no read and nothing needs it; it is why precision and recall exist"
+  ],
+  "f1-score": [
+   "classification-metrics",
+   "no read of its own; F1 is the summary of precision and recall"
+  ],
+  "mlp-blocks": [
+   "transformer",
+   "too fine: one read, nothing needs it, and it is part of every transformer block"
+  ],
+  "llm-on-tables": [
+   "tabular-foundation-models",
+   "no read and nothing needs it; the tabular LLM reads teach tabular foundation models"
+  ],
+  "gp-cost": [
+   "gaussian-process",
+   "too fine: one fact about Gaussian processes, nothing needs it"
+  ],
+  "z-score": [
+   "outlier-detection",
+   "near-duplicate: same single teacher, same topic"
+  ],
+  "editor": [
+   "vim",
+   "no teacher of its own (only an extra); vim is the editor on the map"
+  ],
+  "clustering-pca": [
+   "pca",
+   "too coarse: clustering and PCA are separate ideas, so it is split into clustering and pca; old links go to pca, which its build and t-SNE meant"
+  ]
+ },
+ "new_ideas": [
+  "clustering",
+  "internet-basics",
+  "llm-agents",
+  "pca",
+  "tensor-internals"
+ ],
+ "renamed": [
+  [
+   "classification-metrics",
+   "Precision, recall, ROC",
+   "Confusion matrix, precision, recall and F1"
+  ],
+  [
+   "css-box-model",
+   "Css box model",
+   "CSS box model"
+  ],
+  [
+   "css-cascade",
+   "Css cascade",
+   "CSS cascade"
+  ],
+  [
+   "css-display",
+   "Css display",
+   "CSS display (block and inline)"
+  ],
+  [
+   "css-grid",
+   "Css grid",
+   "CSS grid"
+  ],
+  [
+   "css-selectors",
+   "Css selectors",
+   "CSS selectors"
+  ],
+  [
+   "dns",
+   "Dns",
+   "DNS"
+  ],
+  [
+   "dom-events",
+   "Dom events",
+   "DOM and events"
+  ],
+  [
+   "gan",
+   "Gan",
+   "GANs"
+  ],
+  [
+   "html-basics",
+   "Html basics",
+   "HTML basics"
+  ],
+  [
+   "html-forms",
+   "Html forms",
+   "HTML forms"
+  ],
+  [
+   "http",
+   "Http",
+   "HTTP"
+  ],
+  [
+   "https-certificates",
+   "Https certificates",
+   "HTTPS certificates"
+  ],
+  [
+   "js-arrays",
+   "Js arrays",
+   "JavaScript arrays"
+  ],
+  [
+   "js-basics",
+   "Js basics",
+   "JavaScript basics"
+  ],
+  [
+   "js-conditionals",
+   "Js conditionals",
+   "JavaScript conditionals"
+  ],
+  [
+   "js-functions",
+   "Js functions",
+   "JavaScript functions"
+  ],
+  [
+   "js-loops",
+   "Js loops",
+   "JavaScript loops"
+  ],
+  [
+   "js-objects",
+   "Js objects",
+   "JavaScript objects"
+  ],
+  [
+   "matrix-transform",
+   "Matrix transform",
+   "Matrices as transformations"
+  ],
+  [
+   "ml-testing",
+   "Ml testing",
+   "ML testing"
+  ],
+  [
+   "outlier-detection",
+   "Outlier detection (z-score and friends)",
+   "Outlier detection (z-score and modified z-score)"
+  ],
+  [
+   "pdf-density",
+   "Pdf density",
+   "Probability density"
+  ],
+  [
+   "python-env",
+   "Python env",
+   "Python environments"
+  ],
+  [
+   "quantisation",
+   "Quantisation (QLoRA)",
+   "Quantisation"
+  ],
+  [
+   "regex",
+   "Regex",
+   "Regular expressions"
+  ],
+  [
+   "search",
+   "Search",
+   "Search algorithms"
+  ],
+  [
+   "span-basis",
+   "Span basis",
+   "Span and basis"
+  ],
+  [
+   "tensor-ops",
+   "Tensor ops",
+   "Tensor operations"
+  ],
+  [
+   "train-test-split",
+   "Train / test split",
+   "Train, validation and test sets"
+  ],
+  [
+   "vim",
+   "Vim",
+   "Vim and terminal editors"
+  ],
+  [
+   "wasserstein",
+   "Wasserstein",
+   "Wasserstein distance"
+  ]
+ ],
+ "item_edits": {
+  "transformer-explainer": "an attention/transformer explainer, not a tabular read; it sat as stop 1 of the tabular road",
+  "weng-attention": "attention survey; belongs with the transformer reads",
+  "tab-ate-facure": "causal inference intro; sits next to A/B tests and difference-in-differences",
+  "x-mdn-how-internet-works": "new road; it teaches how the internet works, not HTTP",
+  "x-odin-how-web-works": "new road",
+  "x-mess-with-dns": "new road; DNS needs the internet picture, not HTTP",
+  "x-dns-life-of-query": "new road; DNS needs the internet picture, not HTTP",
+  "x-dns-hierarchy": "new road",
+  "x-letsencrypt": "new road; was an extra, so HTTPS had no teacher",
+  "x-cs50w-3": "new road (Django)",
+  "x-fastapi": "new road: the small Python web service",
+  "x-compose": "new road; was an extra, so containers had no teacher",
+  "x-sre-intro": "new road: keeping the service up",
+  "x-adr": "writing a design down; the old side road mixed it with LLM papers",
+  "x-design-docs": "as above",
+  "x-c4": "as above",
+  "x-diataxis": "as above",
+  "x-learning-opportunities": "a learning-habits repo; the LLM side road was the wrong home",
+  "mlu-train-test": "the split comes before trees, overfitting and bias/variance",
+  "goog-df-overfitting-pruning": "three stops shared order 2",
+  "homl-trees": "three stops shared order 2; it uses squared error, it does not teach loss functions (it also needs them)",
+  "mlu-linear-regression": "linear models first: loss functions and gradient descent are met here, before trees and boosting; it also stops a neural-network video being picked to teach loss functions",
+  "mlu-logistic-regression": "follows linear regression",
+  "gb-arogozhnikov-demo": "the demo boosts regression trees; without this the path showed it before regression trees",
+  "pytorch-intro": "had no covers, so no path could use it",
+  "pytorch-tensor": "had no covers",
+  "pytorch-memory": "had no covers",
+  "pytorch-nd-loops": "had no covers",
+  "pytorch-tensoriterator": "had no covers",
+  "pytorch-simd": "had no covers",
+  "pytorch-reductions": "had no covers",
+  "pytorch-autograd": "had no covers",
+  "pytorch-gpu": "had no covers",
+  "ezyang-pytorch-internals": "had no covers",
+  "hf-reflexive-agents": "had no covers",
+  "stanford-cs329z": "had no covers",
+  "fpp3": "fc stops had no order",
+  "fpp3-acf-white-noise": "fc stops had no order",
+  "fpp3-simple-methods": "fc stops had no order",
+  "fpp3-residuals": "fc stops had no order",
+  "fpp3-accuracy": "fc stops had no order",
+  "fpp3-prediction-intervals": "fc stops had no order",
+  "fpp3-dist-accuracy": "fc stops had no order",
+  "fpp3-ses": "fc stops had no order",
+  "fpp3-holt": "fc stops had no order",
+  "fpp3-stationarity": "fc stops had no order",
+  "fpp3-arima": "ARIMA does not need exponential smoothing; fpp3 ch. 9 stands alone",
+  "skforecast-intro": "it is about any regressor on lags, not boosting",
+  "tds-lightgbm-vs-four-week-average": "fc stops had no order",
+  "m5-winners-findings": "fc stops had no order",
+  "mlforecast-prob": "a forecasting library page uses conformal intervals; it was the only stop teaching conformal prediction, so the conformal path ran through forecasting",
+  "tab-molnar-pretraining": "it is about pretraining a tabular model on synthetic tables; as a teacher of LLM pre-training it pulled tabular chapters into the deep-learning path",
+  "x-karpathy-intro-llm": "pre-training had no stop; this talk is the plain introduction to it",
+  "prob-conformal-allen": "a from-the-ground-up conformal read; conformal prediction had no stop of its own",
+  "fpp3-tscv": "fpp3 5.10 explains time-series CV on its own; ordinary CV helps",
+  "palomar-prices-returns": "fc stops had no order",
+  "palomar-temporal-structure": "fc stops had no order",
+  "riskhub-stylised-facts": "fc stops had no order",
+  "riskhub-garch": "fc stops had no order",
+  "tsfm-landscape-2026": "fc stops had no order",
+  "maarten-mamba": "Mamba does not need autocorrelation",
+  "x-3b1b-dl1": "the first neural-network video works without linear algebra",
+  "tab-epicl": "the paper uses copulas, Elo, active learning and ATE as examples; they help but do not gate it",
+  "prob-conformal-gentle": "split conformal needs a held-out set, not calibration or cross-validation",
+  "sk-outlier-detection": "isolation forest uses random trees, not a random forest",
+  "mlu-precision-recall": "precision and recall need no train/test split",
+  "mlu-roc-auc": "it teaches ROC/AUC, which builds on precision and recall",
+  "sq-roc-auc": "as above",
+  "setosa-pca": "PCA does not need linear regression",
+  "sq-pca": "PCA does not need linear regression",
+  "islp-pca": "PCA does not need linear regression",
+  "naftali-kmeans": "clustering does not need supervised learning",
+  "naftali-dbscan": "split from clustering-pca",
+  "islp-clustering": "split from clustering-pca",
+  "distill-tsne": "t-SNE is taught on its own; PCA helps",
+  "gb-case-stripe-clusters": "a fraud case study uses clustering, it does not teach it",
+  "gb-case-dropbox-dash": "does not teach supervised learning",
+  "gb-case-pinterest-ads": "does not teach logistic regression",
+  "tab-tabicl": "uses attention and embeddings, does not teach them",
+  "x-3b1b-la": "the whole series; its chapters are on the map as their own stops",
+  "x-3b1b-calc": "the whole series; its chapters are on the map as their own stops",
+  "x-seeing-theory": "the whole site; its chapters are on the map as their own stops",
+  "x-lilweng-wgan": "an article, was an extra, so GANs had no teacher"
+ },
+ "counts": {
+  "v1": {
+   "roads": 14,
+   "ideas": 212,
+   "hard_edges": 242
+  },
+  "v2": {
+   "roads": 15,
+   "ideas": 206,
+   "hard_edges": 217,
+   "helpful_edges": 101,
+   "aliases": 11
+  }
+ }
+}

@@ -1,7 +1,7 @@
 :root{color-scheme:light dark;--bg:#f6f5f1;--fg:#1d1d1b;--card:#fff;--mut:#6b6a64;--line:#e2e0d8;--acc:#2f6f5e;--accfg:#fff;--soft:#eef3f0;
---r-ml:#c0562f;--r-prob:#7a4fb5;--r-fc:#2b7fb8;--r-gb:#b8860b;--r-tab:#3b8a4f;--r-pytorch:#d1432f;--r-sys:#546e7a;--r-side:#8a6d3b;--r-web:#0f8b8d;--r-git:#a0522d;--r-maths:#6a5acd;--r-dl:#c2185b;--r-python:#3776ab;--r-mlops:#2e7d32;--r-feed:#e07a1f;--r-mine:#2f6f5e}
+--r-ml:#c0562f;--r-prob:#7a4fb5;--r-fc:#2b7fb8;--r-gb:#b8860b;--r-tab:#3b8a4f;--r-pytorch:#d1432f;--r-sys:#546e7a;--r-side:#8a6d3b;--r-web:#0f8b8d;--r-git:#a0522d;--r-maths:#6a5acd;--r-dl:#c2185b;--r-python:#3776ab;--r-mlops:#2e7d32;--r-deploy:#827717;--r-feed:#e07a1f;--r-mine:#2f6f5e}
 @media (prefers-color-scheme:dark){:root{--bg:#141513;--fg:#ecebe5;--card:#1e201d;--mut:#a09f96;--line:#33362f;--acc:#7cc6af;--accfg:#10201a;--soft:#222b27;
---r-ml:#e8845e;--r-prob:#b393e0;--r-fc:#6cb4e4;--r-gb:#e0b84a;--r-tab:#6cc283;--r-pytorch:#f07a68;--r-sys:#8fa8b3;--r-side:#cfae78;--r-web:#52c4c6;--r-git:#d4916a;--r-maths:#9d92f0;--r-dl:#ee6fa0;--r-python:#6aa9dd;--r-mlops:#72c477;--r-feed:#f2a558;--r-mine:#7cc6af}}
+--r-ml:#e8845e;--r-prob:#b393e0;--r-fc:#6cb4e4;--r-gb:#e0b84a;--r-tab:#6cc283;--r-pytorch:#f07a68;--r-sys:#8fa8b3;--r-side:#cfae78;--r-web:#52c4c6;--r-git:#d4916a;--r-maths:#9d92f0;--r-dl:#ee6fa0;--r-python:#6aa9dd;--r-mlops:#72c477;--r-deploy:#c0ca33;--r-feed:#f2a558;--r-mine:#7cc6af}}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
