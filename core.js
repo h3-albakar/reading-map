@@ -315,14 +315,6 @@ function makeRM(map, buildsRaw) {
     clearHash();
     return n;
   }
-  // Keep the page URL's hash equal to the current progress (debounced), so the URL itself is the backup. Returns a stop function.
-  function keepHash({ delay = 400 } = {}) {
-    let t; const loc = () => globalThis.location;
-    const write = () => { try { if (loc() && !isEmpty()) globalThis.history.replaceState(null, "", loc().pathname + loc().search + syncLink()); } catch (e) {} };
-    const off = on(() => { clearTimeout(t); t = setTimeout(write, delay); });
-    write();
-    return () => { off(); clearTimeout(t); };
-  }
   const exportFile = () => new Blob([JSON.stringify({ schema: "reading-map-progress/1", map: KEY, ...S }, null, 1)], { type: "application/json" });
   function importFile(text) { try { return merge(JSON.parse(text)); } catch (e) { return 0; } }
 
@@ -569,7 +561,7 @@ function makeRM(map, buildsRaw) {
     data, KEY, progress,
     isDone: progress.isDone, tick: progress.tick, skip: progress.skip, doneCount: progress.doneCount, state: progress.state,
     addLink, removeLink, status, missing, readFirst, helpsFirst, goesWith, unlocks, nextUp, focusPath, pathIds, search,
-    syncLink, takeHash, keepHash, exportFile, importFile, merge,
+    syncLink, takeHash, exportFile, importFile, merge,
     applyOps, parseOps, pendingOps, clearPending, parseLinks, normUrl, isEmpty,
     paths, addPath, pathLink, pathObject, parsePath, parsePathObj, offerPath, pendingPath, clearPendingPath, addCheckpoint, buildsAfter, listBuilds,
     on,

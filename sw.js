@@ -4,10 +4,10 @@
 // builds.json) is network first.
 // Paths are relative to this file, so it works at /reading-map/ on GitHub Pages and at / on
 // localhost.
-const CACHE = "reading-map-v1";
+const CACHE = "reading-map-v2";
 const SHELL = [
   "./", "manifest.webmanifest", "options/map/style.css", "options/map/app.js",
-  "core.js", "graph-local.js", "graph-atlas.js", "share-ui.js", "qr.js", "repo.js",
+  "core.js", "graph-local.js", "graph-atlas.js", "atlas-key.js", "road-card.js", "share-ui.js", "qr.js", "repo.js",
   "sync-ui.js", "sync-ui-code.js", "sync-run.js", "sync-client.js",
   "sync-doc.js", "sync-code.js", "sync-words.js", "ui-el.js", "guards.js",
   "map.json", "builds.json", "blocked.json", "icons/icon-192.png",

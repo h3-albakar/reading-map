@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Reading map</title>
+<title>ML reading map: free reads, basics first</title>
 <meta name="claude:search" content="An interactive map of free articles, videos, courses and build-it-yourself coding projects for learning machine learning, data and web basics, laid out as roads with prerequisites. You zoom from an overview of all roads into one read, see what it needs and unlocks, tick reads done, add your own links and build a path. Looks like a fluid metro or knowledge graph.">
 <link rel="stylesheet" href="options/map/style.css">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,30 +16,35 @@
 </head><body>
 <div class="app" id="app" data-mode="atlas">
   <header class="top">
+    <div class="intro">
+      <h1>ML reading map</h1>
+      <p>Free articles, ordered so each one only needs what came before. Tap a subject to start.</p>
+    </div>
     <div class="sr">
-      <input type="search" id="q" placeholder="Search a read, person, idea or road" aria-label="Search" autocomplete="off" enterkeyhint="search">
+      <input type="search" id="q" placeholder="Search" title="Search a read, person, idea or road" aria-label="Search" autocomplete="off" enterkeyhint="search">
       <button class="btn" id="add" aria-label="Add links">+ Link</button>
       <button class="btn" id="paths" aria-label="My paths">Paths</button>
       <button class="btn" id="sync" aria-label="Sync to your other devices">Sync</button>
     </div>
     <div class="res" id="res" hidden role="listbox"></div>
     <div class="ctl" id="ctl">
-      <button class="btn sm" id="ov" hidden>&lsaquo; Overview</button>
+      <button class="btn sm" id="ov" hidden>&lsaquo; Back to map</button>
       <button class="btn sm pri" id="next">Next read</button>
       <button class="btn sm" id="fbtn" aria-expanded="false" aria-controls="flt">Filters</button>
-      <button class="btn sm" id="path" aria-pressed="false" hidden>Path to here</button>
-      <button class="btn sm" id="depth" aria-pressed="false" hidden>Depth 1</button>
+      <button class="btn sm" id="path" aria-pressed="false" hidden>Reading order to here</button>
+      <button class="btn sm" id="depth" aria-pressed="false" hidden>Wider view</button>
     </div>
     <div class="flt" id="flt" hidden>
       <div class="lbl">Roads</div><div class="chips" id="froads"></div>
       <div class="lbl">Format</div><div class="chips" id="fkinds"></div>
       <div class="lbl">Status</div><div class="chips" id="fstat"></div>
+      <div class="acts" style="margin-top:8px"><button class="btn pri" id="fdone">Done</button></div>
     </div>
   </header>
   <div class="banner" id="banner" hidden></div>
   <div class="strip" id="strip" hidden></div>
   <main id="stage">
-    <div id="atlas" class="view on"></div>
+    <div id="atlas" class="view on"><p class="mut load">Loading the map…</p></div>
     <div id="local" class="view"></div>
   </main>
   <aside class="card" id="card" aria-live="polite" hidden></aside>
@@ -47,7 +52,7 @@
 
 <dialog id="dlg-add"><div class="dlg">
   <h3>Add links</h3>
-  <p class="mut">Paste a post, a list or a few URLs. Each link found gets a row. They appear under My saved links.</p>
+  <p class="mut">Paste a post, a list or a few URLs. Each link found gets a row. Added links go on a road called My saved links.</p>
   <textarea id="bulk" placeholder="https://" rows="4"></textarea>
   <div id="parsed"></div>
   <div class="acts"><button class="btn pri" id="add-done">Done</button></div>

@@ -1,7 +1,7 @@
 // Pure logic for the reading-map connector. No I/O, no Workers APIs: unit-tested with vitest under node.
 // It mirrors the reading logic in the site's core.js (rank, focusPath, search, normUrl, the #do= ops cleaning).
 
-export interface Road { id: string; name: string; q?: string }
+export interface Road { id: string; name: string; q?: string; aka?: string[] }
 export interface Idea { id: string; name: string; needs: string[]; helps?: string[] }
 export interface Item {
   id: string; title: string; author?: string; url: string; road: string;
@@ -38,7 +38,7 @@ const HEAVY: Record<string, number> = { video: 1, series: 1, course: 1 };
 const rank = (r: Item) => (ROLE_RANK[r.role] ?? 0) * 1000 + (HEAVY[r.kind] ? 300 : 0) + (r.order ?? 500);
 const ownNeeds = (r: Item) => (r.needs || []).filter((c) => !(r.covers || []).includes(c));
 const clip = (s: unknown, n: number) => String(s ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
-const STOP = new Set("the and for with from that this what how why are you your into about have has was were not but can will get use using used its their them they then than who whom does did doing been being over under also just more most some any all out one two new want need learn read reading article post link here there which when where while".split(" "));
+const STOP = new Set("the and for with from that this what how why are you your into about have has was were not but can will get use using used its their them they then than who whom does did doing been being over under also just more most some any all out one two new want need learn read reading article post link here there which when where while do start begin get understand make path should would could please tell show give find to of in on at is it me my we an as be or if so by".split(" "));
 export const tokens = (s: string): string[] =>
   (String(s).toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").match(/[a-z0-9]+/g) || [])
     .map((w) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w))
@@ -129,6 +129,10 @@ const bestTeacher = (ix: MapIndex, c: string, exceptRoad?: string): Item | undef
   return t.find((r) => r.role !== "deep" && r.road !== exceptRoad) || t[0];
 };
 
+/** The road names, for replies that cannot match a goal and should offer a choice. */
+export const roadHint = (ix: MapIndex) =>
+  "Roads: " + ix.raw.roads.map((r) => `${r.name} (${r.id})`).join("; ") + ".";
+
 // ---------- search_map ----------
 function splitAuthors(a: string): string[] {
   return a.replace(/\([^)]*\)/g, "").split(/,|\band\b|&/i).map((x) => x.trim()).filter((x) => x.length > 2);
@@ -144,8 +148,7 @@ export function searchMap(ix: MapIndex, query: string, limit = 8) {
     const hit = words.filter((w) => h.has(w) || [...h].some((x) => x.length > 3 && w.length > 3 && (x.startsWith(w) || w.startsWith(x)))).length;
     return { r, hit, bonus: (r.role === "stop" ? 0.3 : r.role === "side" ? 0.15 : 0) - rank(r) / 1e6 };
   }).filter((x) => x.hit > 0).sort((a, b) => (b.hit + b.bonus) - (a.hit + a.bonus));
-  const full = scored.filter((x) => x.hit === words.length);
-  const pool = full.length ? full : scored;
+  const pool = scored; // sorted: every-word matches first, then partial ones fill the limit
   const reads = pool.slice(0, limit).map((x) => ({ ...short(x.r), why: clip(x.r.why, 140), match: x.hit === words.length ? "all words" : `${x.hit}/${words.length} words` }));
 
   const nameHits = <T extends { name: string }>(list: T[]) => list.map((o) => {
@@ -154,7 +157,7 @@ export function searchMap(ix: MapIndex, query: string, limit = 8) {
   }).filter((x) => x.hit > 0).sort((a, b) => b.hit / b.size - a.hit / a.size || b.hit - a.hit);
   const ideas = nameHits(ix.raw.ideas).slice(0, 8).map(({ o }) => ({ id: o.id, name: o.name, taught_by: (ix.teachers.get(o.id) || []).slice(0, 3).map((r) => r.id) }));
   const roads = ix.raw.roads.map((r) => {
-    const t = new Set(tokens(r.name + " " + r.id + " " + (r.q || "")));
+    const t = new Set(tokens([r.name, r.id, r.q, ...(r.aka || [])].join(" ")));
     return { r, hit: words.filter((w) => t.has(w)).length };
   }).filter((x) => x.hit > 0).sort((a, b) => b.hit - a.hit).slice(0, 4).map(({ r }) => ({ id: r.id, name: r.name, q: r.q, reads: ix.items.filter((i) => i.road === r.id && i.role === "stop").length }));
 
@@ -166,7 +169,9 @@ export function searchMap(ix: MapIndex, query: string, limit = 8) {
   const peopleOut = [...people].slice(0, 5).map(([name, ids]) => ({ name, count: ids.length, reads: ids.slice(0, 5) }));
   const bw = (b: Build) => new Set(tokens([b.title, b.author, b.why, b.lang, b.repo, ix.roadById.get(b.road)?.name, ...b.covers.map(ix.ideaName)].join(" ")));
   const builds = ix.builds.filter((b) => { const h = bw(b); return words.every((w) => h.has(w)); }).slice(0, 5).map((b) => shortBuild(ix, b));
-  return { query, reads, ...(builds.length ? { builds } : {}), ideas, roads, people: peopleOut, total_reads_matching: pool.length };
+  const none = !reads.length && !ideas.length && !roads.length && !peopleOut.length;
+  const note = none ? `Nothing matched. Try 1-3 plain keywords. ${roadHint(ix)}` : undefined;
+  return { query, reads, ...(builds.length ? { builds } : {}), ideas, roads, people: peopleOut, total_reads_matching: pool.length, note };
 }
 
 // ---------- get_read ----------
@@ -281,21 +286,33 @@ export function resolveKnown(ix: MapIndex, known: string[] = []) {
   return { ideas, matched, unmatched };
 }
 
+/** Whole-word phrase test on tokens: "machine learning" is in "get into machine learning". */
+const hasPhrase = (goalTokens: string[], phrase: string) =>
+  ` ${goalTokens.join(" ")} `.includes(` ${tokens(phrase).join(" ")} `) && tokens(phrase).length > 0;
+
+/** Roads a goal names: the road name, or one of its `aka` words, as whole words.
+ *  A road without `aka` can also match by an id longer than 3 characters. */
+function roadsFor(ix: MapIndex, goal: string): string[] {
+  const gt = tokens(goal);
+  const named = (r: Road) => [r.name, ...(r.aka || []), ...(r.aka || r.id.length < 4 ? [] : [r.id])];
+  return ix.raw.roads.filter((r) => named(r).some((p) => hasPhrase(gt, p))).map((r) => r.id);
+}
+
 /** Turn free text into goal ideas / roads. */
 export function resolveGoal(ix: MapIndex, goal: string) {
   goal = canonIdea(ix.raw, clip(goal, LIMITS.query));
-  const lg = goal.toLowerCase(); const gt = new Set(tokens(goal));
+  const gt = new Set(tokens(goal));
   const roads: string[] = []; const ideas: string[] = [];
   if (ix.roadById.has(goal)) roads.push(goal);
   else if (ix.ideaById.has(goal)) ideas.push(goal);
   else if (ix.byId.has(goal)) { const r = ix.byId.get(goal)!; ideas.push(...((r.covers || []).length ? r.covers! : ownNeeds(r))); }
   else {
-    for (const r of ix.raw.roads) if (lg.includes(r.name.toLowerCase()) || new RegExp(`\\b${r.id.replace(/[^a-z0-9]/gi, "")}\\b`, "i").test(goal) && r.id.length > 3) roads.push(r.id);
+    roads.push(...roadsFor(ix, goal));
     const hits = ix.raw.ideas.map((i) => ({ i, t: tokens(i.name) })).filter((x) => x.t.length && x.t.every((w) => gt.has(w)))
       .sort((a, b) => b.t.length - a.t.length).slice(0, 4);
     ideas.push(...hits.map((x) => x.i.id));
-    if (!roads.length && !ideas.length) { // fall back: best matching reads, then what they teach
-      const s = searchMap(ix, goal, 3).reads;
+    if (!roads.length && !ideas.length) { // fall back: reads that match every word, then what they teach
+      const s = searchMap(ix, goal, 3).reads.filter((x) => x.match === "all words");
       for (const r of s) ideas.push(...((ix.byId.get(r.id)!.covers || []).slice(0, 2)));
     }
   }
@@ -307,7 +324,7 @@ type PathStep = Item | { gap: string };
 /** Basics-first ordered reads (port of core.js focusPath). `taught` = ideas already known. */
 export function focusPath(ix: MapIndex, goalRoads: string[], goalIdeas: string[], taught: Set<string> = new Set()): PathStep[] {
   const ideas = new Set<string>(goalIdeas.filter((g) => ix.ideaById.has(g)));
-  for (const road of goalRoads) for (const r of ix.items) if (r.road === road && r.role !== "deep" && r.role !== "extra") (r.covers || []).forEach((c) => ideas.add(c));
+  for (const road of goalRoads) for (const r of ix.items) if (r.road === road && !["deep", "extra", "side"].includes(r.role)) (r.covers || []).forEach((c) => ideas.add(c));
   const reaches = (a: string, b: string, seen = new Set<string>()): boolean =>
     a === b || (!seen.has(a) && !!seen.add(a) && (ix.ideaById.get(a)?.needs || []).some((n) => reaches(n, b, seen)));
   const pick: Record<string, Item | undefined> = {};
@@ -332,7 +349,11 @@ export function suggestPath(ix: MapIndex, goal: string, known: string[] = [], ma
   const k = resolveKnown(ix, known);
   for (const idea of knownIdeas) k.ideas.add(idea); // ideas from saved progress (a sync code)
   const note: string[] = [];
-  if (!g.roads.length && !g.ideas.length) return { goal: clip(goal, LIMITS.query), path: [], gaps: [], note: "Nothing on the map matched this goal. Try search_map with other words." };
+  if (!g.roads.length && !g.ideas.length) {
+    const note = "Nothing on the map matched this goal. Pick a road with the person, then call "
+      + "suggest_path with its name, or try search_map with 1-3 keywords. " + roadHint(ix);
+    return { goal: clip(goal, LIMITS.query), path: [], gaps: [], note };
+  }
   const full = focusPath(ix, g.roads, g.ideas, k.ideas);
   const reads = full.filter((x): x is Item => "id" in x);
   const gaps = full.filter((x): x is { gap: string } => "gap" in x).map((x) => ix.ideaName(x.gap));
@@ -342,9 +363,10 @@ export function suggestPath(ix: MapIndex, goal: string, known: string[] = [], ma
   const path = reads.slice(0, cap).map((r, n) => {
     const fresh = (r.covers || []).filter((c) => !seenIdeas.has(c));
     (r.covers || []).forEach((c) => seenIdeas.add(c));
-    const lead = ownNeeds(r).length ? `needs ${ownNeeds(r).slice(0, 3).map(ix.ideaName).join(", ")} first (earlier in this path or already known). ` : "";
-    const why = clip(`${lead}${r.why || ""}`, 220);
-    const step = { step: n + 1, ...short(r), teaches: fresh.slice(0, 5).map(ix.ideaName), why };
+    const needs = ownNeeds(r).slice(0, 3).map(ix.ideaName);
+    const why = clip(r.why, 220);
+    const step = { step: n + 1, ...short(r), teaches: fresh.slice(0, 5).map(ix.ideaName),
+      ...(needs.length ? { needs } : {}), why };
     return { ...step, goes_with: goesWith(ix, r, k.ideas, onPath) };
   });
   if (reads.length > cap) note.push(`Showing the first ${cap} of ${reads.length} reads; ask for more or narrow the goal.`);
@@ -353,6 +375,7 @@ export function suggestPath(ix: MapIndex, goal: string, known: string[] = [], ma
     goal: clip(goal, LIMITS.query),
     resolved: { roads: g.roads.map((r) => ix.roadById.get(r)!.name), ideas: g.ideas.map(ix.ideaName), known_ideas: k.ideas.size },
     path, gaps: [...new Set(gaps)], note: note.join(" ") || undefined,
+    needs_note: "A step's needs are ideas it builds on, taught earlier in this path or already known.",
     goes_with_note:
       "goes_with on a step lists optional reads beside it (helpful ideas, side reads). " +
       "They are suggestions, not prerequisites: never put them before the step as required.",

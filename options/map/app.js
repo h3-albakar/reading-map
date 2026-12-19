@@ -6,6 +6,7 @@ import { mountAtlas } from "../../graph-atlas.js";
 import { initSharing, renderParsed } from "../../share-ui.js";
 import { qrSvg } from "../../qr.js";
 import { openSync } from "../../sync-ui.js";
+import { roadReads, roadStepsHTML } from "../../road-card.js";
 import { startSync } from "../../sync-run.js";
 import { takeCodeFromLink } from "../../sync-ui-code.js";
 import { hostOf, loadBlocked, isBlocked, isOffMap, guardPath } from "../../guards.js";
@@ -62,7 +63,7 @@ function syncCtl() {
   $("#path").hidden = $("#depth").hidden = !f || !foc || foc.kind === "person";
   if (foc) {
     $("#path").setAttribute("aria-pressed", String(!!foc.path));
-    $("#depth").textContent = "Depth " + foc.depth; $("#depth").setAttribute("aria-pressed", String(foc.depth === 2));
+    $("#depth").setAttribute("aria-pressed", String(foc.depth === 2));
   }
 }
 $("#ov").onclick = goAtlas;
@@ -81,16 +82,22 @@ function nextRead() {
 }
 function updateNext() { const n = nextRead(); $("#next").disabled = !n; $("#next").title = n ? "Next: " + n.title : ""; }
 function gotoRead(id) { if (mode === "atlas") A.flyTo(id); else L.center(id); }
-$("#next").onclick = () => { const n = nextRead(); if (n) gotoRead(n.id); };
+function openNow() { return mode === "atlas" ? atl.sel : foc && foc.kind === "item" ? foc.item : null; }
+$("#next").onclick = () => {
+  const n = nextRead(); if (!n) return;
+  const cur = openNow();
+  if (cur && cur.id === n.id) toast("That read is already open. Mark it done to move on.");
+  else gotoRead(n.id);
+};
 
-// ---------- search: reads and people open Focus; roads and goals (ideas) open the Overview ----------
+// ---------- search: reads and people open Focus; roads and ideas open the Overview ----------
 let res = [];
 function closeSearch() { $("#res").hidden = true; }
 function runSearch() {
   const q = $("#q").value.trim(), box = $("#res");
   if (!q) { box.hidden = true; return; }
   res = findThings(RM, q);
-  box.innerHTML = res.length ? res.map((r, i) => `<button role="option" data-i="${i}"><span class="ty">${r.type === "item" ? "read" : r.type === "idea" ? "goal" : r.type}</span><span class="tt"><b>${esc(r.label)}</b><small>${esc(r.sub)}</small></span></button>`).join("") : `<button disabled><span class="tt"><b>Nothing found</b><small>Try fewer words</small></span></button>`;
+  box.innerHTML = res.length ? res.map((r, i) => `<button role="option" data-i="${i}"><span class="ty">${r.type === "item" ? "read" : r.type}</span><span class="tt"><b>${esc(r.label)}</b><small>${esc(r.sub)}</small></span></button>`).join("") : `<button disabled><span class="tt"><b>Nothing found</b><small>Try fewer words</small></span></button>`;
   box.hidden = false;
 }
 function pick(r) {
@@ -107,6 +114,7 @@ document.addEventListener("pointerdown", e => { if (!e.target.closest("#res") &&
 
 // ---------- one filter set for both views ----------
 const KINDS = [...new Set(D.items.map(i => i.kind))].filter(k => k !== "saved").sort();
+const kindName = k => (k[0].toUpperCase() + k.slice(1)).replace("-", " ");
 function chips(host, items, key) {
   host.innerHTML = items.map(([v, l, c]) => `<button class="chip" data-v="${esc(v)}" aria-pressed="false">${c ? `<i style="--c:${c}"></i>` : ""}${esc(l)}</button>`).join("");
   host.onclick = e => {
@@ -122,10 +130,11 @@ function applyFilters() {
 }
 function buildRoadChips() { chips($("#froads"), D.roads.map(r => [r.id, r.name, `var(--r-${r.id})`]), "roads"); $("#froads").querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", String(filters.roads.includes(b.dataset.v)))); }
 buildRoadChips();
-chips($("#fkinds"), KINDS.map(k => [k, k]), "kinds");
+chips($("#fkinds"), KINDS.map(k => [k, kindName(k)]), "kinds");
 chips($("#fstat"), [["ready", "Ready"], ["needs", "Needs first"], ["done", "Done"]], "status");
 function setFilterOpen(on) { $("#flt").hidden = !on; $("#fbtn").setAttribute("aria-expanded", String(on)); }
 $("#fbtn").onclick = () => setFilterOpen($("#flt").hidden);
+if ($("#fdone")) $("#fdone").onclick = () => setFilterOpen(false);
 
 // ---------- the card ----------
 const STAT = { done: "Done", ready: "Ready", needs: "Needs reads first" };
@@ -143,7 +152,7 @@ const isBuild = it => it.kind === "build";
 const pairsOf = it => isBuild(it) ? (it.after || []).map(a => D.byId[a]).filter(Boolean) : D.items.filter(x => isBuild(x) && (x.after || []).includes(it.id));
 function pairsHTML(it) {   // the builds that pair with a read, or the reads a build pairs with
   const ps = pairsOf(it); if (!ps.length) return "";
-  return `<p class="by" style="display:block;margin:0 0 6px;font-size:13px">${isBuild(it) ? "Do it after reading" : "Build it after this"}:</p><div class="pairs">${ps.map(x => `<button class="chip${isBuild(x) ? " bq" : ""}" data-act="fly" data-id="${esc(x.id)}">${isBuild(x) ? '<i class="sq"></i>' : ""}${esc(trunc(x.title, 34))}</button>`).join("")}</div>`;
+  return `<p class="by" style="display:block;margin:0 0 6px;font-size:13px">${isBuild(it) ? "Try it after reading" : "Try building it"}:</p><div class="pairs">${ps.map(x => `<button class="chip${isBuild(x) ? " bq" : ""}" data-act="fly" data-id="${esc(x.id)}">${isBuild(x) ? '<i class="sq"></i>' : ""}${esc(trunc(x.title, 34))}</button>`).join("")}</div>`;
 }
 function openHTML(it) {   // the Open button, or a short note when the link's host is blocked
   if (isOffMap(it) && isBlocked(it.url, BLOCKED)) {
@@ -164,7 +173,7 @@ function goesWithHTML(it) {
   if (!gw.length) return "";
   const attrs = g => `class="chip" data-act="fly" data-id="${esc(g.item.id)}" title="${esc(g.why)}"`;
   const chip = g => `<button ${attrs(g)}>${esc(trunc(g.item.title, 34))}</button>`;
-  const head = `<p class="by gw-head">Goes with (optional, not needed first):</p>`;
+  const head = `<p class="by gw-head">Also good (optional):</p>`;
   return `${head}<div class="pairs">${gw.map(chip).join("")}</div>`;
 }
 function itemActs(it) {
@@ -172,7 +181,7 @@ function itemActs(it) {
   return `<div class="acts">${openHTML(it)}
     <button class="btn" data-act="tick" aria-pressed="${st === "done"}">${st === "done" ? "Undo done" : "Mark done"}</button>
     <button class="btn" data-act="addpath" aria-pressed="${inP}" title="${esc(ap ? ap.name : "Starts a new path")}">${inP ? "In my path ✓" : "Add to my path"}</button>
-    ${mode === "atlas" ? '<button class="btn" data-act="focus">Focus</button>' : ""}
+    ${mode === "atlas" ? '<button class="btn" data-act="focus">See what it needs</button>' : ""}
     ${it.kind === "saved" || String(it.id).startsWith("me:") ? '<button class="btn" data-act="rm">Remove</button>' : ""}</div>`;
 }
 function cardHTML(v) {
@@ -182,17 +191,17 @@ function cardHTML(v) {
     const bq = isBuild(it), meta = bq ? `${it.lang ? `<span class="tag">${esc(it.lang)}</span>` : ""}${it.repo ? `<a class="tag" href="https://github.com/${esc(it.repo)}" target="_blank" rel="noopener">${esc(it.repo)}</a>` : ""}` : "";
     return `<p class="eyebrow"><i class="${bq ? "sq" : ""}" style="--c:${col(it.road)}"></i>${esc((D.roadById[it.road] || {}).name || it.road)} · ${bq ? "build (code it yourself)" : esc(it.kind)}</p><h2>${esc(it.title)}</h2>
       ${it.author ? `<p class="by">${esc(it.author)}</p>` : ""}${it.why ? `<p class="why">${esc(it.why)}</p>` : ""}
-      <div class="meta"><span class="tag ${st === "ready" ? "ok" : ""}">${STAT[st]}</span>${offMapHTML(it)}${meta}${u ? `<span class="tag">unlocks ${u}</span>` : ""}${st === "needs" ? `<span class="tag">first: ${esc(first.map(f => D.ideaName(f.idea)).slice(0, 2).join(", "))}</span>` : ""}${helps.length ? `<span class="tag" title="Helpful, not required">helps to know: ${esc(helps.map(f => D.ideaName(f.idea)).slice(0, 2).join(", "))}</span>` : ""}${hid}</div>${goesWithHTML(it)}${pairsHTML(it)}${itemActs(it)}${v.note ? `<p class="by" style="margin-top:8px;font-size:12.5px">${esc(v.note)}</p>` : ""}`;
+      <div class="meta"><span class="tag ${st === "ready" ? "ok" : ""}">${STAT[st]}</span>${offMapHTML(it)}${meta}${u ? `<span class="tag">opens up ${plural(u, "read")}</span>` : ""}${st === "needs" ? `<span class="tag">first: ${esc(first.map(f => D.ideaName(f.idea)).slice(0, 2).join(", "))}</span>` : ""}${helps.length ? `<span class="tag" title="Helpful, not required">helpful to know: ${esc(helps.map(f => D.ideaName(f.idea)).slice(0, 2).join(", "))}</span>` : ""}${hid}</div>${itemActs(it)}${goesWithHTML(it)}${pairsHTML(it)}${v.note ? `<p class="by" style="margin-top:8px;font-size:12.5px">${esc(v.note)}</p>` : ""}`;
   }
   if (v.kind === "road") {
-    const r = v.road, its = D.items.filter(i => i.road === r.id && (r.id === "mine" || i.role === "stop")), dn = its.filter(i => RM.isDone(i.id)).length, nx = nextRead();
+    const r = v.road, its = roadReads(D, r), dn = its.filter(i => RM.isDone(i.id)).length, nx = nextRead();
     const nxHere = RM.nextUp({ n: 300, roads: [r.id] }).find(i => i.road === r.id);
-    return `<p class="eyebrow"><i style="--c:${col(r.id)}"></i>Road</p><h2>${esc(r.name)}</h2><p class="why">${esc(r.q || "")}</p><div class="meta"><span class="tag">${dn}/${its.length} done</span>${hid}</div>
-      <div class="acts">${nxHere ? `<button class="btn pri wrap" data-act="gonext">Next here: ${esc(trunc(nxHere.title, 34))}</button>` : ""}${r.id === "mine" ? "" : `<button class="btn wrap" data-act="goal" aria-pressed="${!!v.path}">Path to this goal</button>`}</div>`;
+    return `<p class="eyebrow"><i style="--c:${col(r.id)}"></i>Road</p><h2>${esc(r.name)}</h2><p class="why">${esc(r.q || "")}</p><div class="meta"><span class="tag">${dn}/${its.length} core done</span>${hid}</div>
+      <div class="acts">${nxHere ? `<button class="btn pri wrap" data-act="gonext">Next here: ${esc(trunc(nxHere.title, 34))}</button>` : ""}${r.id === "mine" ? "" : `<button class="btn wrap" data-act="goal" aria-pressed="${!!v.path}">Reading order to here</button>`}</div>${roadStepsHTML(RM, D, r, { esc, trunc })}`;
   }
   if (v.kind === "idea") {
     const i = v.idea, tn = D.items.filter(x => (x.covers || []).includes(i.id)).length, nn = D.items.filter(x => (x.needs || []).includes(i.id) && !(x.covers || []).includes(i.id)).length;
-    return `<p class="eyebrow">Idea</p><h2>${esc(i.name)}</h2>${i.def ? `<p class="why">${esc(i.def)}</p>` : ""}<div class="meta"><span class="tag">${plural(tn, "read")} teach it</span><span class="tag">${nn} need it</span>${hid}</div><div class="acts"><button class="btn wrap" data-act="goal" aria-pressed="${!!v.path}">Path to this idea</button><button class="btn wrap" data-act="ideagoal">Show it on the overview</button></div>`;
+    return `<p class="eyebrow">Idea</p><h2>${esc(i.name)}</h2>${i.def ? `<p class="why">${esc(i.def)}</p>` : ""}<div class="meta"><span class="tag">${plural(tn, "read")} teach it</span><span class="tag">${nn} need it</span>${hid}</div><div class="acts"><button class="btn wrap" data-act="goal" aria-pressed="${!!v.path}">Reading order to this idea</button><button class="btn wrap" data-act="ideagoal">Show it on the overview</button></div>`;
   }
   if (v.kind === "person") {
     const q = v.person, rs = new Set(q.items.map(i => i.road));
@@ -200,9 +209,9 @@ function cardHTML(v) {
   }
   const g = v.goal, steps = g.path.map(i => `<li class="${RM.isDone(i.id) ? "done" : ""}"><button data-act="fly" data-id="${esc(i.id)}">${esc(trunc(i.title, 44))}</button></li>`).join("");
   const nxt = g.path.find(i => !RM.isDone(i.id) && RM.status(i) === "ready") || g.path.find(i => !RM.isDone(i.id));
-  return `<p class="eyebrow">${g.custom ? "Path" : "Goal"}</p><h2>${esc(g.label)}</h2>
+  return `<p class="eyebrow">${g.custom ? "Path" : "Reading order"}</p><h2>${esc(g.label)}</h2>
     <p class="by" style="display:block">${g.path.length ? plural(g.path.length, "read") + (g.custom ? ", in your order" : ", basics first") + ", across " + plural(g.roads.length, "road") : "Nothing left to read for this goal."}${g.gaps && g.gaps.length ? " No read yet for: " + esc(g.gaps.join(", ")) : ""}</p>
-    <div class="acts">${nxt ? `<button class="btn pri wrap" data-act="fly" data-id="${esc(nxt.id)}">Start: ${esc(trunc(nxt.title, 30))}</button>` : ""}${g.custom ? '<button class="btn" data-act="hidepath">Hide path</button>' : '<button class="btn wrap" data-act="savepath">Save as my path</button><button class="btn" data-act="clear">Clear goal</button>'}</div>
+    <div class="acts">${nxt ? `<button class="btn pri wrap" data-act="fly" data-id="${esc(nxt.id)}">Start: ${esc(trunc(nxt.title, 30))}</button>` : ""}${g.custom ? '<button class="btn" data-act="hidepath">Hide path</button>' : '<button class="btn wrap" data-act="savepath">Save as my path</button><button class="btn" data-act="clear">Clear</button>'}</div>
     <ol class="steps" style="margin-top:8px">${steps}</ol>`;
 }
 function renderCard() {
@@ -215,7 +224,7 @@ $("#card").onclick = e => {
   if (e.target.closest("h2")) { cardFull = !cardFull; $("#card").classList.toggle("full", cardFull); return; }
   const b = e.target.closest("[data-act]"); if (!b) return;
   const act = b.dataset.act, v = view(), it = v && v.item;
-  if (act === "tick" && it) RM.tick(it.id, !RM.isDone(it.id));
+  if (act === "tick" && it) tickRead(it);
   else if (act === "addpath" && it) togglePath(it);
   else if (act === "focus" && it) goFocus(it.id);
   else if (act === "rm" && it) { RM.removeLink(it.id); if (mode === "atlas") { atl.sel = null; A.collapse(); } else { const n = nextRead(); n ? L.center(n.id) : goAtlas(); } toast("Removed"); }
@@ -227,6 +236,11 @@ $("#card").onclick = e => {
   else if (act === "hidepath") hidePath();
   else if (act === "savepath") { const g = v.goal, p = RM.addPath({ name: "Path to " + g.label, items: g.path.map(i => i.id) }); toast(`Saved as “${p.name}”`); openPaths(p.id); }
 };
+function tickRead(it) {
+  const done = !RM.isDone(it.id);
+  RM.tick(it.id, done);
+  if (done) toast("Marked done. Tap Next read for what comes next.");
+}
 function togglePath(it) {
   const ap = RM.paths.active();
   if (ap && ap.items.includes(it.id)) { RM.paths.drop(ap.id, it.id); toast(`Removed from “${ap.name}”`); return; }

@@ -16,7 +16,12 @@ export function validate(m) {
     return s;
   };
   const roads = uniq(m.roads, "road"), ideas = uniq(m.ideas, "idea"), items = uniq(m.items, "item");
-  for (const r of m.roads) if (!r.name) err(`road ${r.id}: missing name`);
+  for (const r of m.roads) {
+    if (!r.name) err(`road ${r.id}: missing name`);
+    // optional aka: words people use for this road, matched against a goal ("stats" -> probability road)
+    const aka = r.aka;
+    if (aka != null && !(Array.isArray(aka) && aka.every(a => typeof a === "string" && a.trim()))) err(`road ${r.id}: aka must be an array of non-empty strings`);
+  }
   // optional: idea_aliases {old: kept} (merged ideas, so old links resolve), idea.def, idea.helps / item.helps (suggestions, never gate)
   const alias = m.idea_aliases || {};
   for (const [a, b] of Object.entries(alias)) {

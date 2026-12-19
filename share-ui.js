@@ -122,7 +122,7 @@ export function confirmOps(RM, pending, { toast, onFocus } = {}) {
   return d;
 }
 
-/** Call once after loadMap: merges a progress link, keeps the URL up to date, and asks about an agent action link. */
+/** Call once after loadMap: merges a progress link (the URL never records your progress) and asks about an agent action link. */
 export function initSharing(RM, { toast, onFocus } = {}) {
   const take = first => {
     const n = RM.takeHash();
@@ -132,7 +132,6 @@ export function initSharing(RM, { toast, onFocus } = {}) {
     return n;
   };
   const n = take(true);
-  RM.keepHash();
   addEventListener("hashchange", () => take(false));
   return n;
 }

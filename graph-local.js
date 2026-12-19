@@ -34,7 +34,7 @@ export function findThings(RM, q, limit = 14) {
   for (const r of RM.data.roads) if (all(r.name)) out.push({ type: "road", id: r.id, label: r.name, sub: "road" });
   const ppl = [...peopleIndex(RM).values()].filter(p => all(p.name)).sort((a, b) => b.items.length - a.items.length);
   for (const p of ppl.slice(0, 4)) out.push({ type: "person", name: p.name, label: p.name, sub: p.items.length + (p.items.length === 1 ? " read" : " reads") });
-  for (const i of RM.data.ideas) if (all(i.name)) out.push({ type: "idea", id: i.id, label: i.name, sub: "idea" });
+  for (const i of RM.data.ideas) if (all(i.name)) out.push({ type: "idea", id: i.id, label: i.name, sub: "" });
   const seen = new Set();
   for (const it of RM.search(q)) { if (seen.has(it.id)) continue; seen.add(it.id); out.push({ type: "item", id: it.id, label: it.title, sub: (it.author || it.kind) + " · " + ((RM.data.roadById[it.road] || {}).name || it.road) }); }
   // keep a mix: roads, people, ideas first (few), then reads

@@ -2,7 +2,7 @@
 export const NO_CODE = "That is not a sync code. It is 4 words and 2 digits, "
   + "like acorn-tiger-flask-pond-42, from the Sync button on the map.";
 export const NOTHING = "Nothing is saved under this code. Ask the person to check it, "
-  + "or to tap Sync, then Turn on sync, on the map.";
+  + "or to tap Sync, then More ways, then Turn on sync, on the map.";
 export const SAVED = "Saved. Their map picks it up when it next opens or comes back into view.";
 export const READ_ABOUT = "Only when the person has given you their sync code. "
   + "Returns the reads they have done (titles, ids), "

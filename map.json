@@ -1,82 +1,238 @@
 {
  "schema": "reading-map/1",
  "title": "Reading map",
- "updated": "2026-12-11",
+ "updated": "2026-12-19",
  "roads": [
   {
    "id": "ml",
    "name": "Classical ML",
-   "q": "How a model learns rules from a table, and why it can fail on new data."
+   "q": "How a model learns rules from a table, and why it can fail on new data.",
+   "aka": [
+    "machine learning",
+    "ml",
+    "classical ml",
+    "scikit-learn",
+    "sklearn",
+    "supervised learning",
+    "regression",
+    "classification",
+    "decision tree",
+    "overfitting"
+   ]
   },
   {
    "id": "prob",
    "name": "Probability and stats",
-   "q": "Reasoning about chance and evidence by hand: Bayes, distributions, intervals, tests, experiments and causal effects."
+   "q": "Reasoning about chance and evidence by hand: Bayes, distributions, intervals, tests, experiments and causal effects.",
+   "aka": [
+    "probability",
+    "statistics",
+    "stats",
+    "statistical",
+    "bayes",
+    "bayesian",
+    "hypothesis testing",
+    "experiment",
+    "causal inference",
+    "confidence interval"
+   ]
   },
   {
    "id": "fc",
    "name": "Forecasting",
-   "q": "Predicting the next value of a series, and saying how sure the forecast is."
+   "q": "Predicting the next value of a series, and saying how sure the forecast is.",
+   "aka": [
+    "forecasting",
+    "forecast",
+    "time series",
+    "timeseries",
+    "arima",
+    "exponential smoothing"
+   ]
   },
   {
    "id": "gb",
    "name": "Gradient boosting",
-   "q": "Many small trees, each one fitted to the errors the earlier ones left."
+   "q": "Many small trees, each one fitted to the errors the earlier ones left.",
+   "aka": [
+    "gradient boosting",
+    "boosting",
+    "xgboost",
+    "lightgbm",
+    "catboost",
+    "gbm",
+    "gbdt"
+   ]
   },
   {
    "id": "tab",
    "name": "Tabular foundation models",
-   "q": "One model, pretrained on millions of made-up tables, that predicts on a new table in one pass."
+   "q": "One model, pretrained on millions of made-up tables, that predicts on a new table in one pass.",
+   "aka": [
+    "tabular",
+    "tabpfn",
+    "tabular foundation model",
+    "tabular data"
+   ]
   },
   {
    "id": "maths",
    "name": "Maths for ML",
-   "q": "Vectors, matrices, derivatives and chance, drawn as pictures before they are written as symbols."
+   "q": "Vectors, matrices, derivatives and chance, drawn as pictures before they are written as symbols.",
+   "aka": [
+    "maths",
+    "math",
+    "mathematics",
+    "linear algebra",
+    "calculus",
+    "vectors",
+    "matrices",
+    "derivatives"
+   ]
   },
   {
    "id": "dl",
    "name": "Deep learning and LLMs",
-   "q": "How neural networks learn and how transformers turn tokens into text."
+   "q": "How neural networks learn and how transformers turn tokens into text.",
+   "aka": [
+    "deep learning",
+    "dl",
+    "neural",
+    "neural network",
+    "backpropagation",
+    "cnn",
+    "rnn"
+   ]
   },
   {
    "id": "side",
    "name": "Fine-tuning and newer LLM pieces",
-   "q": "Adapting a pretrained model (fine-tuning, LoRA, quantisation, distillation), newer parts of LLMs (KV cache, MoE, RoPE, Mamba, diffusion LMs) and agents."
+   "q": "Adapting a pretrained model (fine-tuning, LoRA, quantisation, distillation), newer parts of LLMs (KV cache, MoE, RoPE, Mamba, diffusion LMs) and agents.",
+   "aka": [
+    "fine-tuning",
+    "finetuning",
+    "fine tune",
+    "lora",
+    "quantization",
+    "quantisation",
+    "distillation",
+    "mixture of experts",
+    "moe",
+    "agents",
+    "llm agents"
+   ]
   },
   {
    "id": "pytorch",
    "name": "Tensors and autograd from scratch",
-   "q": "What a tensor is, how autograd works, and PyTorch's core rebuilt one piece at a time."
+   "q": "What a tensor is, how autograd works, and PyTorch's core rebuilt one piece at a time.",
+   "aka": [
+    "pytorch",
+    "torch",
+    "tensor",
+    "autograd"
+   ]
   },
   {
    "id": "sys",
    "name": "ML systems at big companies",
-   "q": "Case studies of how large companies feed, train and serve their models in production."
+   "q": "Case studies of how large companies feed, train and serve their models in production.",
+   "aka": [
+    "ml systems",
+    "ml system design",
+    "system design",
+    "feature store",
+    "recommender",
+    "big tech ml"
+   ]
   },
   {
    "id": "mlops",
    "name": "Production, MLOps and docs",
-   "q": "Keeping a model honest after it ships (monitoring, tests, model cards) and writing the design down."
+   "q": "Keeping a model honest after it ships (monitoring, tests, model cards) and writing the design down.",
+   "aka": [
+    "mlops",
+    "ml ops",
+    "monitoring",
+    "model card",
+    "design doc",
+    "documentation",
+    "drift"
+   ]
   },
   {
    "id": "deploy",
    "name": "Shipping a web service",
-   "q": "How a request reaches your code: the internet, DNS, HTTPS, a small Python web service, containers and keeping it up."
+   "q": "How a request reaches your code: the internet, DNS, HTTPS, a small Python web service, containers and keeping it up.",
+   "aka": [
+    "deploy",
+    "deployment",
+    "shipping",
+    "web service",
+    "docker",
+    "container",
+    "dns",
+    "https",
+    "hosting"
+   ]
   },
   {
    "id": "web",
    "name": "Web pages",
-   "q": "How a page is built: HTML, CSS and JavaScript in the browser, with games to practise."
+   "q": "How a page is built: HTML, CSS and JavaScript in the browser, with games to practise.",
+   "aka": [
+    "html",
+    "css",
+    "javascript",
+    "frontend",
+    "web page",
+    "web development"
+   ]
   },
   {
    "id": "python",
    "name": "Python",
-   "q": "The language and its tooling: imports, environments and packaging."
+   "q": "The language and its tooling: imports, environments and packaging.",
+   "aka": [
+    "python",
+    "packaging",
+    "pip",
+    "virtualenv",
+    "venv",
+    "imports"
+   ]
   },
   {
    "id": "git",
    "name": "Shell, Git and editor",
-   "q": "The everyday tools around the code: the terminal, version control, a fast editor and how to keep learning."
+   "q": "The everyday tools around the code: the terminal, version control, a fast editor and how to keep learning.",
+   "aka": [
+    "git",
+    "shell",
+    "terminal",
+    "command line",
+    "vim",
+    "editor",
+    "version control"
+   ]
+  },
+  {
+   "id": "infer",
+   "name": "LLM inference",
+   "q": "What happens when you call an LLM, why it is slow, and what fixes each bottleneck",
+   "aka": [
+    "llm inference",
+    "inference optimization",
+    "inference serving",
+    "model serving",
+    "serving",
+    "vllm",
+    "kv cache",
+    "paged attention",
+    "speculative decoding",
+    "batching",
+    "gpu"
+   ]
   }
  ],
  "ideas": [
@@ -1992,6 +2148,29 @@
    "name": "Documentation",
    "def": "Tutorials, how-tos, reference and explanation as four kinds of docs (Diátaxis).",
    "needs": []
+  },
+  {
+   "id": "prefill-decode",
+   "name": "Prefill and decode",
+   "def": "An LLM call has two phases: prefill reads the whole prompt at once, decode then adds one token at a time.",
+   "needs": [
+    "transformer"
+   ]
+  },
+  {
+   "id": "memory-bound",
+   "name": "Compute-bound vs memory-bound",
+   "def": "Whether a step is limited by how fast the chip computes or by how fast it can move data from memory.",
+   "needs": []
+  },
+  {
+   "id": "llm-serving",
+   "name": "Serving an LLM (vLLM, batching)",
+   "def": "Running a model for many users at once: an engine like vLLM schedules requests, batches them and manages KV cache memory.",
+   "needs": [
+    "prefill-decode",
+    "memory-bound"
+   ]
   }
  ],
  "idea_aliases": {
@@ -8848,6 +9027,104 @@
    ],
    "needs": [],
    "why": "A repository of exercises for deliberate skill practice while working with AI tools."
+  },
+  {
+   "id": "infer-nvidia-opt",
+   "title": "Mastering LLM techniques: inference optimization",
+   "author": "NVIDIA Technical Blog",
+   "url": "https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/",
+   "road": "infer",
+   "role": "stop",
+   "order": 1,
+   "kind": "article",
+   "covers": [
+    "prefill-decode",
+    "kv-cache"
+   ],
+   "needs": [],
+   "why": "The whole picture in one read: prefill and decode, the KV cache, batching, quantisation and attention tricks. From Lan Chu's post 'Learn LLM inference engineering'.",
+   "year": 2023
+  },
+  {
+   "id": "infer-horace-brrr",
+   "title": "Making deep learning go brrrr from first principles",
+   "author": "Horace He",
+   "url": "https://horace.io/brrr_intro.html",
+   "road": "infer",
+   "role": "stop",
+   "order": 2,
+   "kind": "article",
+   "covers": [
+    "memory-bound"
+   ],
+   "needs": [],
+   "why": "Why a model is slow: compute, memory bandwidth or overhead. The idea behind every inference fix. From Lan Chu's post 'Learn LLM inference engineering'.",
+   "year": 2022
+  },
+  {
+   "id": "infer-damek-gpus",
+   "title": "Basic facts about GPUs",
+   "author": "Damek Davis",
+   "url": "https://damek.github.io/random/basic-facts-about-gpus/",
+   "road": "infer",
+   "role": "stop",
+   "order": 3,
+   "kind": "article",
+   "covers": [
+    "memory-bound"
+   ],
+   "needs": [],
+   "why": "GPU memory, HBM vs SRAM and bandwidth, with the arithmetic shown. From Lan Chu's post 'Learn LLM inference engineering'."
+  },
+  {
+   "id": "infer-gordic-vllm",
+   "title": "Inside vLLM: anatomy of a high-throughput LLM inference system",
+   "author": "Aleksa Gordić",
+   "url": "https://www.aleksagordic.com/blog/vllm",
+   "road": "infer",
+   "role": "stop",
+   "order": 4,
+   "kind": "article",
+   "covers": [
+    "llm-serving"
+   ],
+   "needs": [
+    "prefill-decode",
+    "memory-bound"
+   ],
+   "why": "How one inference engine schedules requests, batches them and manages KV cache memory. From Lan Chu's post 'Learn LLM inference engineering'.",
+   "year": 2025
+  },
+  {
+   "id": "infer-modal-guide",
+   "title": "High-performance LLM inference",
+   "author": "Modal docs",
+   "url": "https://modal.com/docs/guide/high-performance-llm-inference",
+   "road": "infer",
+   "role": "stop",
+   "order": 5,
+   "kind": "docs",
+   "covers": [
+    "llm-serving"
+   ],
+   "needs": [
+    "llm-serving"
+   ],
+   "why": "Hands-on: deploy an open model on a cloud GPU and measure it. Modal has free monthly credits. From Lan Chu's post 'Learn LLM inference engineering'."
+  },
+  {
+   "id": "infer-dlai-vllm",
+   "title": "Fast and efficient LLM inference with vLLM",
+   "author": "DeepLearning.AI",
+   "url": "https://www.deeplearning.ai/courses/fast-and-efficient-llm-inference-with-vllm",
+   "road": "infer",
+   "role": "extra",
+   "kind": "course",
+   "covers": [
+    "llm-serving"
+   ],
+   "needs": [],
+   "why": "Optional short course on serving with vLLM. From Lan Chu's post 'Learn LLM inference engineering'."
   }
  ]
 }

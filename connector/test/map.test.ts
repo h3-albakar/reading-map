@@ -263,3 +263,63 @@ describe("goes with (optional neighbours)", () => {
     expect(goesWith(ix, mg, new Set(["derivative"])).some((g) => g.why === "helps: Derivative")).toBe(false);
   });
 });
+
+describe("goal to road (aka words)", () => {
+  const roadsOf = (goal: string) => resolveGoal(ix, goal).roads;
+  it("probability and stats resolve the probability road", () => {
+    expect(roadsOf("probability")).toEqual(["prob"]);
+    expect(roadsOf("I need to learn stats")).toContain("prob");
+  });
+  it("a vague 'machine learning' goal resolves classical ML", () => {
+    expect(roadsOf("I want to get into machine learning")).toEqual(["ml"]);
+  });
+  it("short words match whole words only", () => {
+    expect(roadsOf("html is fine")).not.toContain("ml");
+    expect(roadsOf("this is a side project")).toEqual([]);
+  });
+  it("LLM inference resolves the inference road", () => {
+    expect(roadsOf("LLM inference")).toEqual(["infer"]);
+    expect(roadsOf("how does vLLM serve requests")).toContain("infer");
+  });
+  it("a goal nothing matches offers the roads", () => {
+    const r = suggestPath(ix, "tell me about stuff");
+    expect(r.path).toEqual([]);
+    expect(r.note).toContain("Classical ML (ml)");
+  });
+});
+
+describe("search_map for sentences and misses", () => {
+  it("ignores filler words in a sentence", () => {
+    const r = searchMap(ix, "I want to learn transformers, where do I start?");
+    expect(r.reads[0].match).toBe("all words");
+    expect(r.reads.map((x) => x.id)).not.toContain("git-intro");
+    expect(r.reads.every((x) => x.match === "all words")).toBe(true);
+  });
+  it("fills the limit with partial matches after the full ones", () => {
+    const r = searchMap(ix, "LLM inference", 8);
+    expect(r.reads.length).toBeGreaterThan(1);
+    expect(r.reads[0].match).toBe("all words");
+    expect(r.reads.some((x) => x.match !== "all words")).toBe(true);
+  });
+  it("lists the roads when nothing matches", () => {
+    const r = searchMap(ix, "zzzqqq");
+    expect(r.note).toContain("Roads:");
+    expect(r.note).toContain("LLM inference (infer)");
+  });
+});
+
+describe("paths", () => {
+  it("leave side reads out of road paths (they come as goes_with)", () => {
+    const sides = new Set(ix.items.filter((i) => i.role === "side").map((i) => i.id));
+    for (const road of ix.raw.roads) {
+      const r = suggestPath(ix, road.id, [], 30);
+      expect(r.path.filter((s) => sides.has(s.id)).map((s) => s.id)).toEqual([]);
+    }
+  });
+  it("say the needs rule once, not in every step", () => {
+    const r = suggestPath(ix, "understand gradient boosting");
+    expect(r.needs_note).toMatch(/needs/);
+    expect(r.path.some((s) => s.needs?.length)).toBe(true);
+    expect(r.path.every((s) => !/first \(earlier/.test(s.why))).toBe(true);
+  });
+});

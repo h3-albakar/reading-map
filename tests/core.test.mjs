@@ -174,18 +174,20 @@ test("compact link carries added links, skipped and done-on-added; legacy #sync=
   assert.equal(C.takeHash("#nothing"), null);
 });
 
-test("keepHash writes the progress into the url hash, debounced", async () => {
+test("ticking never writes progress into the url hash; takeHash still imports a #p= link", async () => {
   const calls = [];
   globalThis.location = { pathname: "/m/", search: "?a=1", hash: "" };
   globalThis.history = { replaceState: (_, __, u) => calls.push(u) };
-  const RM = await fresh();
-  const stop = RM.keepHash({ delay: 10 });
-  assert.equal(calls.length, 0);   // empty state: nothing to write
-  RM.tick(MAP.items[0].id); RM.tick(MAP.items[1].id);
+  const A = await fresh();
+  assert.equal(typeof A.keepHash, "undefined");
+  A.tick(MAP.items[0].id); A.tick(MAP.items[1].id);
   await new Promise(r => setTimeout(r, 40));
-  assert.equal(calls.length, 1);
-  assert.ok(calls[0].startsWith("/m/?a=1#p="));
-  stop(); delete globalThis.location; delete globalThis.history;
+  assert.deepEqual(calls, []);
+  const link = A.syncLink();
+  assert.ok(link.startsWith("#p="));
+  const B = await fresh();
+  assert.ok(B.takeHash(link) >= 2);
+  delete globalThis.location; delete globalThis.history;
 });
 
 // ---------- paste parsing ----------

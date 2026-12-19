@@ -3,6 +3,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { MapIndex } from "./map";
+import { saveOpSchema } from "./op-schema";
 import { getMyProgress, knownIdeas, type Doc } from "./progress-read";
 import { saveMyProgress } from "./progress-save";
 import type { SyncEnv } from "./sync-http";
@@ -11,9 +12,15 @@ import { NO_CODE, NOTHING, READ_ABOUT, SAVE_ABOUT, SAVED } from "./sync-texts";
 
 type Index = () => Promise<MapIndex>;
 
-const READ_HINTS = { readOnlyHint: true, idempotentHint: true };
-const SAVE_HINTS = { readOnlyHint: false, idempotentHint: false };
-const BOTH_HINTS = { destructiveHint: false, openWorldHint: false };
+// Saving can overwrite: "undone" removes a done mark and "focus" replaces the current focus.
+export const READ_ANNOTATIONS = {
+  title: "Get my saved progress", readOnlyHint: true, destructiveHint: false,
+  idempotentHint: true, openWorldHint: false,
+};
+export const SAVE_ANNOTATIONS = {
+  title: "Save to my progress", readOnlyHint: false, destructiveHint: true,
+  idempotentHint: false, openWorldHint: false,
+};
 
 export const codeInput = z.string().min(8).max(60)
   .describe("The person's sync code from the map's Sync button, e.g. acorn-tiger-flask-pond-42");
@@ -60,23 +67,21 @@ async function saveTool(env: SyncEnv, index: Index, a: { code: string; ops: unkn
   } catch (e) { return errorText(e); }
 }
 
-export function registerSyncTools(
-  server: McpServer, env: SyncEnv, index: Index, opSchema: z.ZodTypeAny,
-) {
+export function registerSyncTools(server: McpServer, env: SyncEnv, index: Index) {
   server.registerTool("get_my_progress", {
     title: "Get my saved progress",
     description: READ_ABOUT,
     inputSchema: z.object({ code: codeInput }),
-    annotations: { ...READ_HINTS, ...BOTH_HINTS },
+    annotations: READ_ANNOTATIONS,
   }, (a: { code: string }) => readTool(env, index, a));
 
   const path = z.object({ name: z.string().max(80), items: z.array(z.string().max(80)).max(50) });
   const pathOp = z.object({ path: path.describe("Save a named path: read ids in order") });
-  const ops = z.array(z.union([pathOp, opSchema])).min(1).max(50);
+  const ops = z.array(z.union([pathOp, saveOpSchema])).min(1).max(50);
   server.registerTool("save_my_progress", {
     title: "Save to my progress",
     description: SAVE_ABOUT,
     inputSchema: z.object({ code: codeInput, ops }),
-    annotations: { ...SAVE_HINTS, ...BOTH_HINTS },
+    annotations: SAVE_ANNOTATIONS,
   }, (a: { code: string; ops: unknown[] }) => saveTool(env, index, a));
 }

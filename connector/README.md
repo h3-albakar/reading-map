@@ -17,7 +17,7 @@ A small, stateless MCP server so people can use the reading map from Claude or C
 | `make_path_link(name, items, links?, checkpoints?, note?, by?)` | `#path=<base64url JSON>` with `{"v":1,"name","by"?,"note"?,"items":[ids],"links":[[url,title,why]],"checkpoints"?:[{after,title,url,build?}]}`. A build id inside `items` becomes a checkpoint after the read before it. |
 | `get_my_progress(code)` | With the person's sync code: done reads (titles, ids), the current focus and its next reads, and each saved path with what is next. |
 | `save_my_progress(code, ops)` | With the code and the person's go-ahead: applies `done`, `undone`, `focus`, `add` and `path` (`{name, items}`) straight to the saved progress, returns a summary. Their map picks it up when it next opens or comes back into view. |
-| `search(query)`, `fetch(id)` | The two tools ChatGPT's deep research and company-knowledge modes expect. Same data. |
+| `search(query)`, `fetch(id)` | The two tools ChatGPT's deep research and company-knowledge modes expect. Same data. Served only on the `/chatgpt` route (same worker), so Claude and others do not see them; give ChatGPT the `/chatgpt` URL. |
 
 All tools except `save_my_progress` are read-only. Limits: 50 items, 50 links, 50 ops per call; texts are length-capped; https links only; tracking params stripped.
 

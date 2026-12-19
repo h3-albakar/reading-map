@@ -7,6 +7,8 @@
 // A phone (width under 620) fits a whole expanded road on screen.
 // No libraries, no network. SVG + requestAnimationFrame springs, so everything glides.
 
+import { mountKey } from "./atlas-key.js";
+
 const NS = "http://www.w3.org/2000/svg";
 const ownNeeds = r => (r.needs || []).filter(c => !(r.covers || []).includes(c));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -99,6 +101,7 @@ export function mountAtlas(container, RM, opts = {}) {
   const ctlR = document.createElement("div"); ctlR.className = "ctl r";
   const mkb = (t, l) => { const b = document.createElement("button"); b.textContent = t; b.setAttribute("aria-label", l); ctlR.append(b); return b; };
   const bZin = mkb("+", "Zoom in"), bZout = mkb("−", "Zoom out"), bFit = mkb("⤢", "Fit to screen");
+  mountKey(container, ctlR);
   container.append(ctl, ctlR);
 
   // ---------- state ----------
@@ -132,12 +135,15 @@ export function mountAtlas(container, RM, opts = {}) {
   const readableK = () => (W < 620 ? 0.85 : 1.0);
 
   // ---------- overview layout: road bubbles linked by shared ideas ----------
+  // reads on a road that are not core (side, deep, extra): shown as "N more" so no road looks empty
+  const moreReads = id => D().items.filter(i => i.road === id && i.kind !== "build" && i.role !== "stop"
+    && i.kind !== "saved" && (!S.filters.kinds || S.filters.kinds.has(i.kind))).length;
   function roadStats() {
     const stats = {};
     for (const r of D().roads) {
       const its = D().items.filter(i => i.road === r.id && i.kind !== "build" && fpassNoStatus(i));
       const vis = its.filter(fpass);
-      stats[r.id] = { total: its.length, vis: vis.length, done: its.filter(i => RM.isDone(i.id)).length, ready: vis.filter(i => RM.status(i) === "ready" && !RM.isDone(i.id)).length };
+      stats[r.id] = { total: its.length, vis: vis.length, done: its.filter(i => RM.isDone(i.id)).length, ready: vis.filter(i => RM.status(i) === "ready" && !RM.isDone(i.id)).length, more: moreReads(r.id) };
     }
     return stats;
   }
@@ -180,7 +186,7 @@ export function mountAtlas(container, RM, opts = {}) {
       }
       // stretch to the screen's aspect, then relax overlaps
       const xs = ids.map(i => pos[i].x), ys = ids.map(i => pos[i].y), bw = Math.max(...xs) - Math.min(...xs) + 120, bh = Math.max(...ys) - Math.min(...ys) + 120;
-      const sx = clamp(Math.sqrt((aspect * 0.95) * bh / bw), 0.7, 2.4);
+      const sx = clamp(Math.sqrt((aspect * 0.95) * bh / bw), portrait ? 0.45 : 0.7, 2.4);   // a phone gets a tall layout so bubbles fill the width
       for (const id of ids) { pos[id].x *= sx; pos[id].y /= sx; }
       for (let it = 0; it < 80; it++) for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
         const p = pos[ids[i]], q = pos[ids[j]]; let dx = q.x - p.x, dy = q.y - p.y; const d = Math.hypot(dx, dy) || 0.1, min = R0[i] + R0[j] + 18;
@@ -349,20 +355,26 @@ export function mountAtlas(container, RM, opts = {}) {
     }
     return pos;
   }
+  function subLines(r, st) {   // the small print in a bubble: core reads done, then the rest
+    if (r.id === "mine") return [`${st.total} unplaced`];
+    return [`${st.done}/${st.total} core`, ...(st.more ? [`${st.more} more`] : [])];
+  }
   function paintBubble(n, r, st) {
     n.bg.setAttribute("r", n.r);
     const frac = st.total ? st.done / st.total : 0;
     n.dn.setAttribute("r", frac ? n.r * Math.sqrt(frac) : 0);
-    const key = r.name + "|" + st.done + "|" + st.total + "|" + st.ready + "|" + st.vis + "|" + (r.id === "mine");
+    const key = r.name + "|" + st.done + "|" + st.total + "|" + st.more + "|" + st.vis + "|" + (r.id === "mine");
     if (n.lines !== key) {
       n.lines = key; n.bl.replaceChildren();
       const words = (r.id === "mine" ? "My saved links" : r.name).split(" "), lines = []; let cur = "";
       for (const w of words) { if ((cur + " " + w).trim().length > 13 && cur) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim(); }
       if (cur) lines.push(cur);
-      const fs = 14, y0 = -((lines.length + 1) * fs) / 2 + fs * 0.4;
+      const subs = subLines(r, st), fs = 14, y0 = -((lines.length + subs.length) * fs) / 2 + fs * 0.4;
       lines.forEach((l, i) => { const t = mk("text", { y: y0 + i * fs }, n.bl); t.textContent = l; });
-      const sub = mk("text", { class: "sub", y: y0 + lines.length * fs + 2 }, n.bl);
-      sub.textContent = r.id === "mine" ? `${st.total} unplaced` : `${st.done}/${st.total}${st.ready ? " · " + st.ready + " ready" : ""}`;
+      for (const [k, text] of subs.entries()) {
+        const sub = mk("text", { class: "sub", y: y0 + (lines.length + k) * fs + 2 }, n.bl);
+        sub.textContent = text;
+      }
     }
     const hasNext = [...nextIds].some(id => D().byId[id] && D().byId[id].road === r.id);
     n.nx.style.display = hasNext && !S.goal ? "" : "none"; n.nx.setAttribute("transform", `translate(${n.r * 0.72},${-n.r * 0.72})`);
@@ -514,7 +526,7 @@ export function mountAtlas(container, RM, opts = {}) {
     const lf = clamp(11 / (12 * cam.k), 1, 1.5);
     for (const n of N.values()) {
       if (n.kind === "road") n.bl.setAttribute("transform", `scale(${clamp(12.5 / (13 * cam.k), 1, 1.45)})`);
-      else if (n.kind === "read") { n.lb.setAttribute("transform", `translate(0,${12 + 13 * lf}) scale(${lf})`); n.hit.setAttribute("r", clamp(26 / cam.k, 11, 26)); n.num.setAttribute("transform", `scale(1)`); }
+      else if (n.kind === "read") { n.lb.setAttribute("transform", `translate(0,${12 + 13 * lf}) scale(${lf})`); n.hit.setAttribute("r", clamp(26 / cam.k, 11, W < 620 ? 44 : 26)); n.num.setAttribute("transform", `scale(1)`); }
       else applyNode(n);
     }
   }
@@ -718,7 +730,7 @@ export function mountAtlas(container, RM, opts = {}) {
   bFit.onclick = () => fitAll();
   const hint = document.createElement("div"); hint.className = "hint"; hint.textContent = "Tap a bubble to open a road · pinch to zoom";
   container.append(hint);
-  const updateHint = () => { hint.textContent = S.goal ? "The lit path, in reading order: 1 first" : S.E.length ? "Reads go left to right, basics first · tap a dot" : "Tap a bubble to open a road · pinch to zoom"; };
+  const updateHint = () => { hint.textContent = S.goal ? "The lit path, in reading order: 1 first" : S.E.length ? "Basics first, following the arrows · tap a dot" : "Tap a bubble to open a road · pinch to zoom"; };
 
   // ---------- lifecycle ----------
   const off = RM.on(() => { if (!dead) { relayout(false); if (S.goal) { const g = refreshGoal(S.goal); if (g && g.path.length) { S.goal = g; relayout(false); opts.onGoal && opts.onGoal({ id: g.id, label: g.label, path: g.path, gaps: g.gaps.map(c => D().ideaName(c)), roads: g.roads, custom: !!g.custom }); } } } });
@@ -735,6 +747,7 @@ export function mountAtlas(container, RM, opts = {}) {
   ro.observe(container);
   // keep the hint text current
   const origState = opts.onState; opts.onState = s => { updateHint(); origState && origState(s); };
-  relayout(true); updateHint();
+  if (W) relayout(true);   // else the first resize does it, once the size is known
+  updateHint();
   return api;
 }
