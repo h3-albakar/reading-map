@@ -296,7 +296,7 @@ describe("search_map for sentences and misses", () => {
     expect(r.reads.every((x) => x.match === "all words")).toBe(true);
   });
   it("fills the limit with partial matches after the full ones", () => {
-    const r = searchMap(ix, "LLM inference", 8);
+    const r = searchMap(ix, "LLM inference", 40);
     expect(r.reads.length).toBeGreaterThan(1);
     expect(r.reads[0].match).toBe("all words");
     expect(r.reads.some((x) => x.match !== "all words")).toBe(true);

@@ -117,9 +117,7 @@
     "quantisation",
     "distillation",
     "mixture of experts",
-    "moe",
-    "agents",
-    "llm agents"
+    "moe"
    ]
   },
   {
@@ -232,6 +230,31 @@
     "speculative decoding",
     "batching",
     "gpu"
+   ]
+  },
+  {
+   "id": "agents",
+   "name": "LLM apps and agents",
+   "q": "How to build something useful on top of an LLM: an agent loop, prompting, tools, evals, context, memory and several agents working together",
+   "aka": [
+    "agents",
+    "agent",
+    "ai agent",
+    "ai agents",
+    "build an agent",
+    "agentic",
+    "llm agents",
+    "llm apps",
+    "mcp",
+    "model context protocol",
+    "rag",
+    "evals",
+    "prompting",
+    "prompt engineering",
+    "context engineering",
+    "agent memory",
+    "multi-agent",
+    "ai engineering"
    ]
   }
  ],
@@ -2170,6 +2193,68 @@
    "needs": [
     "prefill-decode",
     "memory-bound"
+   ]
+  },
+  {
+   "id": "agent-loop",
+   "name": "The agent loop",
+   "def": "An LLM called in a loop: it picks a tool, sees the result, and repeats until the task is done.",
+   "needs": []
+  },
+  {
+   "id": "agent-patterns",
+   "name": "Workflow and agent patterns",
+   "def": "Building blocks such as chaining, routing, parallel calls and orchestrator-workers, and when a fixed workflow beats a free-running agent.",
+   "needs": [
+    "agent-loop"
+   ]
+  },
+  {
+   "id": "prompting",
+   "name": "Prompt engineering",
+   "def": "Writing clear instructions, examples and structure so a model does the task reliably.",
+   "needs": []
+  },
+  {
+   "id": "tool-use",
+   "name": "Tools and MCP",
+   "def": "Letting a model call functions and outside services, through a shared protocol (the Model Context Protocol).",
+   "needs": [
+    "agent-loop"
+   ]
+  },
+  {
+   "id": "llm-evals",
+   "name": "Evals for LLM products",
+   "def": "Tests built from real failures that show whether an LLM system works, and whether a change made it better.",
+   "needs": [
+    "prompting"
+   ]
+  },
+  {
+   "id": "context-engineering",
+   "name": "Context engineering",
+   "def": "Choosing what goes into the model's limited context at each step: instructions, tools, history and retrieved data.",
+   "needs": [
+    "agent-loop"
+   ]
+  },
+  {
+   "id": "agent-memory",
+   "name": "Agent memory",
+   "def": "Keeping information outside the context window and bringing the right part back when it is needed.",
+   "needs": [
+    "context-engineering"
+   ]
+  },
+  {
+   "id": "multi-agent",
+   "name": "Multi-agent systems",
+   "def": "A lead agent splitting work across several agents, and what that costs in tokens and coordination.",
+   "needs": [
+    "agent-loop",
+    "context-engineering",
+    "agent-patterns"
    ]
   }
  ],
@@ -9125,6 +9210,363 @@
    ],
    "needs": [],
    "why": "Optional short course on serving with vLLM. From Lan Chu's post 'Learn LLM inference engineering'."
+  },
+  {
+   "id": "infer-scaling-roofline",
+   "title": "All About Rooflines",
+   "author": "Jacob Austin et al. (Google DeepMind)",
+   "url": "https://jax-ml.github.io/scaling-book/roofline/",
+   "road": "infer",
+   "role": "deep",
+   "kind": "article",
+   "covers": [
+    "memory-bound"
+   ],
+   "needs": [],
+   "why": "Chapter 1 of How to Scale Your Model: arithmetic intensity and the roofline, which say whether a chip is waiting on compute or on memory. From Bhoop Singh Gurjar's post 'LLM inference from scratch, the short list'."
+  },
+  {
+   "id": "infer-nano-vllm",
+   "title": "Nano-vLLM",
+   "author": "GeeeekExplorer",
+   "url": "https://github.com/GeeeekExplorer/nano-vllm",
+   "road": "infer",
+   "role": "deep",
+   "kind": "repo",
+   "covers": [
+    "llm-serving"
+   ],
+   "needs": [
+    "llm-serving"
+   ],
+   "why": "vLLM rebuilt in about 1,200 lines of Python: scheduling, prefix caching, tensor parallelism and CUDA graphs small enough to read in one sitting. From Bhoop Singh Gurjar's post 'LLM inference from scratch, the short list'."
+  },
+  {
+   "id": "infer-mini-sglang",
+   "title": "Mini-SGLang",
+   "author": "SGLang project",
+   "url": "https://github.com/sgl-project/mini-sglang",
+   "road": "infer",
+   "role": "deep",
+   "kind": "repo",
+   "covers": [
+    "llm-serving"
+   ],
+   "needs": [
+    "llm-serving"
+   ],
+   "why": "A compact version of SGLang in about 5,000 lines of Python, showing radix cache, chunked prefill and overlap scheduling. From Bhoop Singh Gurjar's post 'LLM inference from scratch, the short list'."
+  },
+  {
+   "id": "infer-eason-engine",
+   "title": "Building an LLM inference engine from scratch",
+   "author": "Eason Huang",
+   "url": "https://easonhuang.dev/blog/llm_inference_engine",
+   "road": "infer",
+   "role": "deep",
+   "kind": "article",
+   "covers": [
+    "llm-serving"
+   ],
+   "needs": [
+    "llm-serving"
+   ],
+   "why": "Builds an engine step by step, adding each optimisation in turn until throughput reaches vLLM's. From Bhoop Singh Gurjar's post 'LLM inference from scratch, the short list'."
+  },
+  {
+   "id": "infer-aditya-server",
+   "title": "Building an inference server from scratch",
+   "author": "Aditya Bharadwaj",
+   "url": "https://adityabharadwaj198.github.io/blog/2026/10/04/building-an-inference-server-from-scratch.html",
+   "road": "infer",
+   "role": "deep",
+   "kind": "article",
+   "covers": [
+    "kv-cache"
+   ],
+   "needs": [
+    "prefill-decode"
+   ],
+   "why": "Part 1 of a series: a small LLM server in PyTorch, and how adding a KV cache made it several times faster. From Bhoop Singh Gurjar's post 'LLM inference from scratch, the short list'."
+  },
+  {
+   "id": "infer-zero-to-sglang",
+   "title": "Zero to SGLang",
+   "author": "Datawhale and SGLang",
+   "url": "https://datawhalechina.github.io/zero-to-sglang/eng/",
+   "road": "infer",
+   "role": "extra",
+   "kind": "course",
+   "covers": [
+    "llm-serving"
+   ],
+   "needs": [],
+   "why": "Free course: build a mini SGLang from the forward pass up to continuous batching, paged KV cache and RadixAttention, then read the real source. From Bhoop Singh Gurjar's post 'LLM inference from scratch, the short list'."
+  },
+  {
+   "id": "agents-ball-build-agent",
+   "title": "How to build an agent",
+   "author": "Thorsten Ball (Amp)",
+   "url": "https://ampcode.com/notes/how-to-build-an-agent",
+   "road": "agents",
+   "role": "stop",
+   "order": 1,
+   "kind": "article",
+   "covers": [
+    "agent-loop"
+   ],
+   "needs": [],
+   "why": "An agent is a model, a loop and a few tools: a working code-editing agent in under 400 lines of Go, built up one tool at a time. From a LinkedIn post on learning agents."
+  },
+  {
+   "id": "agents-anthropic-effective",
+   "title": "Building effective agents",
+   "author": "Anthropic",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "road": "agents",
+   "role": "stop",
+   "order": 2,
+   "kind": "article",
+   "covers": [
+    "agent-patterns"
+   ],
+   "needs": [
+    "agent-loop"
+   ],
+   "why": "The common patterns (chaining, routing, parallelisation, orchestrator-workers, evaluator loops) and the advice to start with the simplest thing that works. From a LinkedIn post on learning agents.",
+   "year": 2024
+  },
+  {
+   "id": "agents-anthropic-prompt-tutorial",
+   "title": "Anthropic's interactive prompt engineering tutorial",
+   "author": "Anthropic",
+   "url": "https://github.com/anthropics/prompt-eng-interactive-tutorial",
+   "road": "agents",
+   "role": "stop",
+   "order": 3,
+   "kind": "course",
+   "covers": [
+    "prompting"
+   ],
+   "needs": [],
+   "why": "Nine chapters of notebooks with exercises: clear instructions, roles, examples, structured output and avoiding made-up answers. From a LinkedIn post on learning agents."
+  },
+  {
+   "id": "agents-mcp-intro",
+   "title": "What is the Model Context Protocol?",
+   "author": "Model Context Protocol",
+   "url": "https://modelcontextprotocol.io/",
+   "road": "agents",
+   "role": "stop",
+   "order": 4,
+   "kind": "docs",
+   "covers": [
+    "tool-use"
+   ],
+   "needs": [
+    "agent-loop"
+   ],
+   "why": "The open standard for connecting a model to tools and data: what a server and a client are and how to build one. From Ishan Dutta's post 'Learn AI engineering from zero'."
+  },
+  {
+   "id": "agents-hamel-evals",
+   "title": "Your AI Product Needs Evals",
+   "author": "Hamel Husain",
+   "url": "https://hamel.dev/blog/posts/evals/",
+   "road": "agents",
+   "role": "stop",
+   "order": 5,
+   "kind": "article",
+   "covers": [
+    "llm-evals"
+   ],
+   "needs": [
+    "prompting"
+   ],
+   "why": "Why evals decide whether an LLM product improves: unit-style tests, reading real traces and an iteration loop around them. From a LinkedIn post on learning agents.",
+   "year": 2024
+  },
+  {
+   "id": "agents-anthropic-context",
+   "title": "Effective context engineering for AI agents",
+   "author": "Anthropic",
+   "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+   "road": "agents",
+   "role": "stop",
+   "order": 6,
+   "kind": "article",
+   "covers": [
+    "context-engineering"
+   ],
+   "needs": [
+    "agent-loop"
+   ],
+   "why": "What to put in the context window and what to leave out as an agent runs for many steps: compaction, notes kept outside the window and sub-agents. From a LinkedIn post on learning agents.",
+   "year": 2025
+  },
+  {
+   "id": "agents-anthropic-multi-agent",
+   "title": "How we built our multi-agent research system",
+   "author": "Anthropic",
+   "url": "https://www.anthropic.com/research/multi-agent-research-system",
+   "road": "agents",
+   "role": "stop",
+   "order": 7,
+   "kind": "article",
+   "covers": [
+    "multi-agent"
+   ],
+   "needs": [
+    "agent-loop",
+    "context-engineering",
+    "agent-patterns"
+   ],
+   "why": "A lead agent that spawns parallel research agents: how the prompts, tools and evals were designed, and where it broke. From a LinkedIn post on learning agents.",
+   "year": 2025
+  },
+  {
+   "id": "agents-eugeneyan-patterns",
+   "title": "Patterns for Building LLM-based Systems & Products",
+   "author": "Eugene Yan",
+   "url": "https://eugeneyan.com/writing/llm-patterns",
+   "road": "agents",
+   "role": "deep",
+   "kind": "article",
+   "covers": [
+    "llm-evals"
+   ],
+   "needs": [],
+   "why": "Seven patterns (evals, retrieval, fine-tuning, caching, guardrails, defensive UX, collecting feedback) with the reasoning for each. From Ishan Dutta's post 'Learn AI engineering from zero'.",
+   "year": 2023
+  },
+  {
+   "id": "agents-hf-mcp-course",
+   "title": "Model Context Protocol course",
+   "author": "Hugging Face",
+   "url": "https://huggingface.co/learn/mcp-course",
+   "road": "agents",
+   "role": "extra",
+   "kind": "course",
+   "covers": [
+    "tool-use"
+   ],
+   "needs": [],
+   "why": "Free course: build MCP servers and clients, and use them from an agent. From a LinkedIn post on learning agents."
+  },
+  {
+   "id": "agents-letta-memory",
+   "title": "LLMs as Operating Systems: Agent Memory",
+   "author": "Letta and DeepLearning.AI",
+   "url": "https://www.deeplearning.ai/courses/llms-as-operating-systems-agent-memory",
+   "road": "agents",
+   "role": "extra",
+   "kind": "course",
+   "covers": [
+    "agent-memory"
+   ],
+   "needs": [
+    "context-engineering"
+   ],
+   "why": "Short course on giving an agent memory it manages itself, in the style of an operating system. From a LinkedIn post on learning agents."
+  },
+  {
+   "id": "agents-hf-llm-course",
+   "title": "LLM Course",
+   "author": "Hugging Face",
+   "url": "https://huggingface.co/learn/llm-course",
+   "road": "agents",
+   "role": "extra",
+   "kind": "course",
+   "covers": [],
+   "needs": [],
+   "why": "Free course on transformers, fine-tuning and sharing models with the Hugging Face libraries. From Ishan Dutta's post 'Learn AI engineering from zero'."
+  },
+  {
+   "id": "agents-cookbook-sdk-review",
+   "title": "Unblocking Code Review with the Claude Agent SDK",
+   "author": "Omeed Mariani (Anthropic)",
+   "url": "https://platform.claude.com/cookbook/claude-agent-sdk-pr-review-crew-pr-review-crew",
+   "road": "agents",
+   "role": "extra",
+   "kind": "docs",
+   "covers": [
+    "multi-agent"
+   ],
+   "needs": [
+    "agent-loop"
+   ],
+   "why": "A team of agents that reviews each pull request, proving a bug before a fix is written, built in your own process. From Omeed Mariani's post 'Unblocking Code Review'."
+  },
+  {
+   "id": "agents-cookbook-managed-review",
+   "title": "Unblocking Code Review with Claude Managed Agents",
+   "author": "Omeed Mariani (Anthropic)",
+   "url": "https://platform.claude.com/cookbook/managed-agents-cma-review-pull-requests",
+   "road": "agents",
+   "role": "extra",
+   "kind": "docs",
+   "covers": [
+    "multi-agent"
+   ],
+   "needs": [
+    "agent-loop"
+   ],
+   "why": "The same code-review crew with each agent running in a hosted sandbox, and your code deciding what counts as proof. From Omeed Mariani's post 'Unblocking Code Review'."
+  },
+  {
+   "id": "prob-brunton-intro-stats",
+   "title": "Introduction to Statistics and Data Analysis",
+   "author": "Steve Brunton",
+   "url": "https://www.youtube.com/playlist?list=PLMrJAkhIeNNT14qn1c5qdL29A1UaHamjx",
+   "road": "prob",
+   "role": "extra",
+   "kind": "series",
+   "covers": [
+    "hypothesis-testing"
+   ],
+   "needs": [],
+   "why": "Video course on sampling, hypothesis tests, fitting distributions and Bayesian statistics, about five hours. From Shirin Khosravi Jam's post 'Steve Brunton's playlists'."
+  },
+  {
+   "id": "prob-brunton-prob-bootcamp",
+   "title": "Probability Bootcamp",
+   "author": "Steve Brunton",
+   "url": "https://www.youtube.com/playlist?list=PLMrJAkhIeNNR3sNYvfgiKgcStwuPSts9V",
+   "road": "prob",
+   "role": "extra",
+   "kind": "series",
+   "covers": [
+    "probability-basics",
+    "distributions"
+   ],
+   "needs": [],
+   "why": "Video course covering counting, random variables, distributions, expected value and the central limit theorem. From Shirin Khosravi Jam's post 'Steve Brunton's playlists'."
+  },
+  {
+   "id": "ml-brunton-rl",
+   "title": "Reinforcement Learning (Steve Brunton)",
+   "author": "Steve Brunton",
+   "url": "https://www.youtube.com/playlist?list=PLMrJAkhIeNNQe1JXNvaFvURxGY4gE9k74",
+   "road": "ml",
+   "role": "extra",
+   "kind": "series",
+   "covers": [
+    "rl-kinds"
+   ],
+   "needs": [],
+   "why": "Lecture series from the overview to dynamic programming, Q-learning and deep RL. From Shirin Khosravi Jam's post 'Steve Brunton's playlists'."
+  },
+  {
+   "id": "ml-brunton-data-engineering",
+   "title": "Introduction to Data Intensive Engineering",
+   "author": "Steve Brunton",
+   "url": "https://www.youtube.com/playlist?list=PLMrJAkhIeNNTv-u25xlhIyiAIV_d7vf-8",
+   "road": "ml",
+   "role": "extra",
+   "kind": "series",
+   "covers": [],
+   "needs": [],
+   "why": "Overview of how machine learning and data methods are used on engineering problems. From Shirin Khosravi Jam's post 'Steve Brunton's playlists'."
   }
  ]
 }
