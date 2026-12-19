@@ -104,9 +104,9 @@ function registerSuggestPath(server: McpServer, env: Env) {
   server.registerTool("suggest_path", {
     title,
     description:
-      "Use first when someone wants to learn a topic, asks where to start, or wants a path. "
+      "One suggested order built from the map's needs links: an option, not the only way. "
       + "Given a goal in plain words (e.g. 'understand gradient boosting'), or a road, idea or "
-      + "read id, returns an ordered basics-first list of reads with a one-line why each, plus "
+      + "read id, returns a list of reads, needed ideas first, with a one-line why each, plus "
       + "gaps (ideas with no read on the map). A step's goes_with lists optional reads beside it "
       + "(helpful ideas, side reads): suggestions, never prerequisites. Pass `known` (read ids, "
       + "idea ids or idea names the person already has) to skip those parts, or `code` (their "

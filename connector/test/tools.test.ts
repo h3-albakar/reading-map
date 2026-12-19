@@ -31,8 +31,8 @@ describe("tool list", () => {
     expect(ops).toContain("undone");
     expect(ops).not.toMatch(/"remove"|"note"/);
   });
-  it("suggest_path is the first stop for 'where do I start'", () => {
+  it("suggest_path offers one option, not the only order", () => {
     const d = toolsFor(false).find((t) => t.name === "suggest_path")!.config.description;
-    expect(d.startsWith("Use first")).toBe(true);
+    expect(d).toContain("not the only way");
   });
 });

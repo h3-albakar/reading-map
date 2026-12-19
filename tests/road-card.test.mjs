@@ -15,22 +15,20 @@ const fresh = async () => { for (const k in mem) delete mem[k]; return loadMap(M
 const esc = s => String(s);
 const trunc = (s, n) => String(s).slice(0, n);
 
-test("a road lists its main reads sorted by order", async () => {
+test("a road lists its main reads", async () => {
   const RM = await fresh(), road = RM.data.roads[0];
   const ids = roadReads(RM.data, road).map(i => i.id);
   const want = MAP.items.filter(i => i.road === road.id && i.role === "stop").map(i => i.id);
   assert.deepEqual([...ids].sort(), [...want].sort());
-  const orders = roadReads(RM.data, road).map(i => i.order ?? 500);
-  assert.deepEqual(orders, [...orders].sort((a, b) => a - b));
   assert.ok(ids.length > 0);
 });
 
-test("the road card list is numbered, taps open a read, done reads are ticked", async () => {
+test("the road card lists reads, taps open a read, done reads are ticked", async () => {
   const RM = await fresh(), road = RM.data.roads[0];
   const first = roadReads(RM.data, road)[0];
   RM.tick(first.id, true);
   const html = roadStepsHTML(RM, RM.data, road, { esc, trunc });
-  assert.ok(html.includes("<ol"));
+  assert.ok(html.includes("<ul"));
   assert.ok(html.includes(`data-act="fly" data-id="${first.id}"`));
   assert.ok(html.includes('<li class="done">'));
   assert.equal((html.match(/<li/g) || []).length, roadReads(RM.data, road).length);

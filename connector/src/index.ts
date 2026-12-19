@@ -6,7 +6,8 @@ import { registerMapTools } from "./tools";
 
 const INSTRUCTIONS =
   "Helps someone use a public reading map (roads of subjects, ideas, and reads). " +
-  "For 'where do I start with X' or 'make me a path for X', call suggest_path first. " +
+  "The map links reads by the ideas they teach and need; it has no one right order. " +
+  "Offer options and let the person choose (light reads, depth, code). " +
   "Their progress lives in their browser. To change their map or share a path, build a link with make_map_link or make_path_link and hand it over; the person opens it and confirms. " +
   "The map's Sync button can give them a sync code (4 words and 2 digits). Only if they share that code with you, you can read their progress with get_my_progress, " +
   "save changes straight to it with save_my_progress (after they agree to the change), and pass it to suggest_path to skip what they have read. " +
