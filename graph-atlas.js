@@ -56,7 +56,7 @@ const CSS = `
 .atl .rd.fresh .dot{stroke:#c98f00}
 .atl .rd .num{display:none;text-anchor:middle;font-weight:700;font-size:11px;fill:var(--card,#fff);stroke:none}
 .atl .rd.path .num{display:block}
-.atl .rd.path .dot{fill:var(--fg,#1d1d1b);stroke:var(--c);stroke-width:3}
+.atl .rd.path .dot{fill:var(--fg,#1d1d1b);fill-opacity:1;stroke:var(--c);stroke-width:3;stroke-dasharray:none}
 .atl .rd.path.st-done .dot{fill:var(--c)}
 .atl .rd.path .ck{display:none}
 .atl .rd.dead,.atl .bub.dead{pointer-events:none}
@@ -246,6 +246,23 @@ export function mountAtlas(container, RM, opts = {}) {
     return { R, items, pos, w: x + PADX - COLW + 100, h: HEAD + 2 * half + 70 };
   }
 
+  // on a followed path, drop an opening the titles share ("Gradient boosting: ..."), so each stop's label says what is different
+  function stopLabel(it) {
+    const head = t => t.split(": ")[0], twins = S.goal && S.goal.custom ? S.goal.path.filter(x => head(x.title) === head(it.title)) : [];
+    const rest = it.title.slice(head(it.title).length + 2) || it.title;
+    return trunc(twins.length > 1 ? rest[0].toUpperCase() + rest.slice(1) : it.title, 18);
+  }
+  // a path you follow reads like a trail: left to right, then back, in the path's own order
+  function layoutTrail(R, items) {
+    const PER = Math.min(3, items.length), STEP = 165, ROW = 78, TOP = 118, PAD = 70, order = S.goal.custom;
+    items = items.slice().sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    const pos = new Map(items.map((it, i) => {
+      const row = Math.floor(i / PER), col = row % 2 ? PER - 1 - i % PER : i % PER;
+      return [it.id, { x: PAD + col * STEP, y: TOP + row * ROW }];
+    }));
+    return { R, items, pos, w: PAD * 2 + (PER - 1) * STEP, h: TOP + Math.ceil(items.length / PER) * ROW };
+  }
+
   // ---------- node creation ----------
   function mkRoadNode(r) {
     const n = { kind: "road", key: rkey(r.id), id: r.id, x: 0, y: 0, s: 1, o: 1, tx: 0, ty: 0, ts: 1, to: 1, v: {}, r: 60, lines: "" };
@@ -284,7 +301,7 @@ export function mountAtlas(container, RM, opts = {}) {
     blocks = S.E.map(R => {
       let items = d.items.filter(i => i.road === R);
       items = S.goal ? items.filter(i => S.goal.ids.has(i.id)) : items.filter(passes);
-      return layoutBlock(R, items, !!S.goal);
+      return S.goal && S.goal.custom ? layoutTrail(R, items) : layoutBlock(R, items, !!S.goal);
     });
     const gap = 80, maxW = Math.max(0, ...blocks.map(b => b.w)), totH = blocks.reduce((s, b) => s + b.h, 0) + gap * Math.max(0, blocks.length - 1);
     let C = { x: 0, y: 0 };
@@ -296,7 +313,7 @@ export function mountAtlas(container, RM, opts = {}) {
       const bk = N.get("b:" + b.R) || mkBlockNode(b.R); blockKeys.add(bk.key);
       Object.assign(bk, { tx: left, ty: cy, tw: maxW, th: b.h, to: 1 });
       if (bk.o < 0.01) { bk.x = left; bk.y = cy; bk.w = maxW; bk.h = b.h; }
-      const r = d.roadById[b.R]; bk.t1.textContent = r.name + (b.R === "mine" ? " (unplaced)" : ""); bk.t2.textContent = trunc(r.q || "", 90);
+      const r = d.roadById[b.R]; bk.t1.textContent = r.name + (b.R === "mine" ? " (unplaced)" : ""); bk.t2.textContent = trunc(r.q || "", S.goal && S.goal.custom ? 58 : 90);
       for (const [id, p] of b.pos) wanted.set(id, { x: left + p.x, y: cy + p.y });
       cy += b.h + gap;
     }
@@ -395,6 +412,7 @@ export function mountAtlas(container, RM, opts = {}) {
       if (n.to === 0) cls.push("dead");
       n.el.setAttribute("class", cls.join(" "));
       if (inPath) { const i = S.goal.path.findIndex(x => x.id === it.id); n.num.textContent = i + 1; }
+      n.lb.textContent = stopLabel(it);
     }
   }
   const selNeighbors = new Set();

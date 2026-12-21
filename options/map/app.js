@@ -207,6 +207,7 @@ function cardHTML(v) {
     const q = v.person, rs = new Set(q.items.map(i => i.road));
     return `<p class="eyebrow">Person</p><h2>${esc(q.name)}</h2><div class="meta"><span class="tag">${plural(q.items.length, "read")}</span><span class="tag">${plural(rs.size, "road")}</span>${hid}</div><p class="by" style="font-size:13px">Tap one of their reads to see what it needs and unlocks.</p>`;
   }
+  if (v.goal.custom) return pathCardHTML(v.goal);
   const g = v.goal, steps = g.path.map(i => `<li class="${RM.isDone(i.id) ? "done" : ""}"><button data-act="fly" data-id="${esc(i.id)}">${esc(trunc(i.title, 44))}</button></li>`).join("");
   const nxt = g.path.find(i => !RM.isDone(i.id) && RM.status(i) === "ready") || g.path.find(i => !RM.isDone(i.id));
   return `<p class="eyebrow">${g.custom ? "Path" : "Reading order"}</p><h2>${esc(g.label)}</h2>
@@ -214,11 +215,21 @@ function cardHTML(v) {
     <div class="acts">${nxt ? `<button class="btn pri wrap" data-act="fly" data-id="${esc(nxt.id)}">Start: ${esc(trunc(nxt.title, 30))}</button>` : ""}${g.custom ? '<button class="btn" data-act="hidepath">Hide path</button>' : '<button class="btn wrap" data-act="savepath">Save as my path</button><button class="btn" data-act="clear">Clear</button>'}</div>
     <ol class="steps" style="margin-top:8px">${steps}</ol>`;
 }
+// a path you follow: every read as a numbered stop, with its full title, author and why it is there
+function pathCardHTML(g) {
+  const done = g.path.filter(i => RM.isDone(i.id)).length, next = g.path.find(i => !RM.isDone(i.id));
+  const stops = g.path.map((i, n) => `<li class="${RM.isDone(i.id) ? "done" : i === next ? "next" : ""}"><button data-act="fly" data-id="${esc(i.id)}">
+    <b class="num">${RM.isDone(i.id) ? "✓" : n + 1}</b><span><strong>${esc(i.title)}</strong><small>${esc(i.author || "")}</small><em>${esc(i.why || "")}</em></span></button></li>`).join("");
+  return `<p class="eyebrow">Your path</p><h2>${esc(g.label)}</h2>
+    <p class="prog">${done} of ${plural(g.path.length, "read")} done</p><div class="bar"><i style="width:${g.path.length ? 100 * done / g.path.length : 0}%"></i></div>
+    <ol class="stops">${stops}</ol>
+    <div class="acts pathacts">${next ? `<button class="btn pri" data-act="fly" data-id="${esc(next.id)}">${done ? "Next read" : "Start"}</button>` : ""}<button class="btn" data-act="hidepath">Hide path</button></div>`;
+}
 function renderCard() {
   const v = view(), el = $("#card"); updateNext();
   if (!v) { el.hidden = true; el.innerHTML = ""; cardKey = ""; return; }
   const k = viewKey(v); if (k !== cardKey) { cardKey = k; cardFull = false; }
-  el.hidden = false; el.classList.toggle("full", cardFull); el.innerHTML = cardHTML(v);
+  el.hidden = false; el.classList.toggle("pathcard", v.kind === "goal" && !!v.goal.custom); el.classList.toggle("full", cardFull); el.innerHTML = cardHTML(v);
 }
 $("#card").onclick = e => {
   if (e.target.closest("h2")) { cardFull = !cardFull; $("#card").classList.toggle("full", cardFull); return; }
@@ -402,7 +413,7 @@ function showBanner() {
 $("#banner").onclick = e => {
   const b = e.target.closest("button"); if (!b || !incoming) return;
   const p = incoming;
-  if (b.hasAttribute("data-f")) { const sp = RM.addPath({ ...p, followed: true }); toast(`Following “${sp.name}”` + (sp.skipped ? ` (${sp.skipped} skipped)` : "")); done(); showPathById(sp.id); }
+  if (b.hasAttribute("data-f")) { const sp = RM.addPath({ ...p, followed: true }); if (sp.skipped) toast(`${sp.skipped} reads skipped`); done(); showPathById(sp.id); }
   else if (b.hasAttribute("data-c")) { const sp = RM.addPath({ ...p, name: trunc(p.name, 66) + " (my copy)", by: "", note: "", followed: false }); done(); toast("Saved as your own path"); openPaths(sp.id); }
   else if (b.hasAttribute("data-x")) done();
   function done() { RM.clearPendingPath(); incoming = null; showBanner(); dropPathParam(); }

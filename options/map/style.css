@@ -162,3 +162,23 @@ i.sq,.eyebrow i.sq{border-radius:2px}
   .card .acts .btn{min-height:44px}
   .btn.sm{min-height:44px}
 }
+
+/* ---- a followed path: the reads as numbered stops on one line ---- */
+.prog{margin:2px 0 6px;font-size:14px;color:var(--mut)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:0 0 12px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.stops{list-style:none;margin:0;padding:0}
+.stops li{position:relative;padding:0 0 14px}
+.stops li:not(:last-child)::before{content:"";position:absolute;left:15px;top:30px;bottom:-2px;width:3px;border-radius:2px;background:var(--acc);opacity:.5}
+.stops button{display:flex;gap:12px;width:100%;min-height:44px;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+.stops .num{flex:none;width:33px;height:33px;border-radius:50%;border:2px solid var(--acc);background:var(--card);display:grid;place-items:center;font-size:15px;position:relative}
+.stops .next .num,.stops .done .num{background:var(--acc);color:var(--accfg)}
+.stops strong,.stops small,.stops em{display:block;font-style:normal}
+.stops strong{font-size:17px;line-height:1.25}
+.stops small{color:var(--mut);font-size:13.5px;margin:1px 0 2px}
+.stops em{font-size:14.5px;line-height:1.35}
+.stops .done strong{color:var(--mut);text-decoration:line-through}
+.card.pathcard{padding-bottom:0}
+.pathacts{position:sticky;bottom:0;padding:8px 0 calc(12px + env(safe-area-inset-bottom));background:var(--card)}
+.pathacts .pri{flex:3 1 60%}
+@media (max-width:899px){.card.pathcard{max-height:58dvh}.app:has(.pathcard) .intro,.app:has(.pathcard) .strip,.app:has(.pathcard) .ctl{display:none}}
